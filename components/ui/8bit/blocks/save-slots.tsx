@@ -1,8 +1,8 @@
 "use client";
 
-import * as React from "react";
-
+import { Button as UiButton } from "@ui-sdk/react/button";
 import { cva } from "class-variance-authority";
+import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,14 @@ export interface SaveSlot {
 
 export interface SaveSlotsProps extends React.ComponentProps<"div"> {
     slots: SaveSlot[];
+    /** Called when a slot is pressed (it becomes the selected slot), and by LOAD unless `onSlotLoad` is set. */
     onSlotClick?: (slot: SaveSlot) => void;
+    /** Called by a filled slot's LOAD button. Defaults to `onSlotClick`. */
+    onSlotLoad?: (slot: SaveSlot) => void;
+    /** Shows a DELETE button on filled slots. Agents must ask a person to press it. */
+    onSlotDelete?: (slot: SaveSlot) => void;
+    /** Shows a SAVE button on empty slots. */
+    onSlotSave?: (slot: SaveSlot) => void;
     layout?: "vertical" | "grid";
     maxSlots?: number;
     maxVisibleSlots?: number;
@@ -48,12 +55,19 @@ const slotItemVariants = cva(
                 filled:
                     "border-border hover:border-primary hover:bg-accent/50 bg-muted/30",
             },
+            selected: {
+                true: "border-primary bg-accent/50",
+                false: "",
+            },
         },
         defaultVariants: {
             state: "empty",
+            selected: false,
         },
     }
 );
+
+const slotActionClassName = "text-xs h-auto py-1 px-2";
 
 const previewFrameVariants = cva(
     "flex items-center justify-center border-4 overflow-hidden flex-shrink-0",
@@ -154,46 +168,109 @@ function SlotPreview({
     );
 }
 
+interface SlotItemProps {
+    index: number;
+    onClick?: (slot: SaveSlot) => void;
+    onDelete?: (slot: SaveSlot) => void;
+    onLoad?: (slot: SaveSlot) => void;
+    onSave?: (slot: SaveSlot) => void;
+    selected: boolean;
+    showPreview: boolean;
+    showTimestamp: boolean;
+    slot: SaveSlot;
+}
+
+function SlotActions({
+    slot,
+    slotNumber,
+    onDelete,
+    onLoad,
+    onSave,
+}: Pick<SlotItemProps, "slot" | "onDelete" | "onLoad" | "onSave"> & {
+    slotNumber: number;
+}) {
+    // Buttons inside the slot must not also press the slot itself.
+    const run =
+        (handler?: (slot: SaveSlot) => void) =>
+        (event: React.MouseEvent<HTMLElement>) => {
+            event.stopPropagation();
+            handler?.(slot);
+        };
+
+    if (slot.isEmpty) {
+        return onSave ? (
+            <Button
+                aria-label={`Save to slot ${slotNumber}`}
+                className={slotActionClassName}
+                onClick={run(onSave)}
+                size="sm"
+                type="button"
+                variant="ghost"
+            >
+                SAVE
+            </Button>
+        ) : null;
+    }
+
+    return (
+        <>
+            <Button
+                aria-label={`Load save from slot ${slotNumber}`}
+                className={slotActionClassName}
+                onClick={run(onLoad)}
+                size="sm"
+                type="button"
+                variant="ghost"
+            >
+                LOAD
+            </Button>
+            {onDelete && (
+                <Button
+                    aria-label={`Delete save from slot ${slotNumber}`}
+                    className={slotActionClassName}
+                    data-agent-confirm={`Deletes the save in slot ${slotNumber} for good`}
+                    onClick={run(onDelete)}
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                >
+                    DELETE
+                </Button>
+            )}
+        </>
+    );
+}
+
 function SlotItem({
     slot,
     index,
+    selected,
     showPreview,
     showTimestamp,
     onClick,
-}: {
-    slot: SaveSlot;
-    index: number;
-    showPreview: boolean;
-    showTimestamp: boolean;
-    onClick?: (slot: SaveSlot) => void;
-}) {
+    onDelete,
+    onLoad,
+    onSave,
+}: SlotItemProps) {
     const state = slot.isEmpty ? "empty" : "filled";
     const slotNumber = index + 1;
     const displayName = slot.name || `Slot ${slotNumber}`;
-
-    const handleClick = () => {
-        onClick?.(slot);
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClick?.(slot);
-        }
-    };
+    const hasActions = !slot.isEmpty || onSave !== undefined;
 
     return (
-        <div
-            className={cn(slotItemVariants({ state }), "overflow-hidden")}
-            onClick={handleClick}
-            onKeyDown={handleKeyDown}
-            role="button"
-            tabIndex={0}
+        // A UI SDK Button rendered as the slot's row, so agents can press
+        // (select) a slot by its name.
+        <UiButton
             aria-label={
                 slot.isEmpty
                     ? `Empty save slot ${slotNumber}`
                     : `Save slot ${slotNumber}: ${displayName}`
             }
+            aria-pressed={selected}
+            className={cn(slotItemVariants({ state, selected }), "overflow-hidden")}
+            data-save-slot={slot.id}
+            onClick={() => onClick?.(slot)}
+            render={<div />}
         >
             {showPreview && (
                 <SlotPreview
@@ -242,29 +319,32 @@ function SlotItem({
                 )}
             </div>
 
-            {!slot.isEmpty && (
-                <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-xs h-auto py-1 px-2"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onClick?.(slot);
-                        }}
-                        aria-label={`Load save from slot ${slotNumber}`}
-                    >
-                        LOAD
-                    </Button>
+            {hasActions && (
+                <div
+                    className={cn(
+                        "flex items-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity",
+                        selected && "opacity-100"
+                    )}
+                >
+                    <SlotActions
+                        onDelete={onDelete}
+                        onLoad={onLoad ?? onClick}
+                        onSave={onSave}
+                        slot={slot}
+                        slotNumber={slotNumber}
+                    />
                 </div>
             )}
-        </div>
+        </UiButton>
     );
 }
 
 export function SaveSlots({
     slots,
     onSlotClick,
+    onSlotLoad,
+    onSlotDelete,
+    onSlotSave,
     layout = "vertical",
     maxSlots = 10,
     maxVisibleSlots = 4,
@@ -274,6 +354,16 @@ export function SaveSlots({
     showPreview = true,
     ...props
 }: SaveSlotsProps) {
+    const [selectedId, setSelectedId] = React.useState<string | null>(null);
+
+    const handleSlotClick = React.useCallback(
+        (slot: SaveSlot) => {
+            setSelectedId(slot.id);
+            onSlotClick?.(slot);
+        },
+        [onSlotClick]
+    );
+
     const displaySlots = React.useMemo(() => {
         return slots.slice(0, maxSlots);
     }, [slots, maxSlots]);
@@ -306,7 +396,11 @@ export function SaveSlots({
                     <SlotItem
                         key={slot.id}
                         index={index}
-                        onClick={onSlotClick}
+                        onClick={handleSlotClick}
+                        onDelete={onSlotDelete}
+                        onLoad={onSlotLoad}
+                        onSave={onSlotSave}
+                        selected={slot.id === selectedId}
                         showPreview={showPreview}
                         showTimestamp={showTimestamp}
                         slot={slot}

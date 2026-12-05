@@ -4,6 +4,7 @@ description: Displays an 8-bit save/load game interface with slot previews and t
 ---
 
 import { SaveSlots } from "@/components/ui/8bit/blocks/save-slots";
+import { SaveSlotsExample } from "@/components/examples/save-slots";
 import CopyCommandButton from "@/components/copy-command-button";
 import InstallationCommands from "@/components/installation-commands";
 import ComponentPreview from "@/components/component-preview";
@@ -54,6 +55,10 @@ import ComponentPreview from "@/components/component-preview";
     layout="vertical"
     className="w-full max-w-[600px]"
   />
+</ComponentPreview>
+
+<ComponentPreview title="Save slots in play" name="save-slots">
+  <SaveSlotsExample />
 </ComponentPreview>
 
 ## Installation
