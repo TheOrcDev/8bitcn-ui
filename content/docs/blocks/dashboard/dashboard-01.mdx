@@ -5,6 +5,8 @@ description: Displays an 8-bit complete dashboard with sidebar and charts.
 
 import CopyCommandButton from "@/components/copy-command-button";
 import InstallationCommands from "@/components/installation-commands";
+import ComponentPreview from "@/components/component-preview";
+import Dashboard from "@/app/dashboard/page";
 
 <div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
   <CopyCommandButton
@@ -13,14 +15,13 @@ import InstallationCommands from "@/components/installation-commands";
   />
 </div>
 
-<div className="border rounded-lg p-4 my-4">
-  <div className="text-sm text-muted-foreground mb-4">
-    A complete 8-bit dashboard template with sidebar navigation, charts, data tables, and stat cards. Perfect for admin panels and data-driven applications.
+A complete 8-bit dashboard template with sidebar navigation, charts, data tables, and stat cards. Perfect for admin panels and data-driven applications.
+
+<ComponentPreview fullPageHref="/dashboard" title="8-bit Dashboard block" name="dashboard-01">
+  <div className="relative h-[720px] w-full overflow-auto [transform:translateZ(0)] [&_[data-slot=sidebar-container]]:h-full [&_[data-slot=sidebar-wrapper]]:min-h-0">
+    <Dashboard />
   </div>
-  <a href="/dashboard" target="_blank" className="text-primary hover:underline">
-    View full Dashboard demo →
-  </a>
-</div>
+</ComponentPreview>
 
 ## Features
 

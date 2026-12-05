@@ -13,7 +13,6 @@ import {
 } from "@dnd-kit/core";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
-  arrayMove,
   SortableContext,
   useSortable,
   verticalListSortingStrategy,
@@ -44,6 +43,12 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
+import {
+  type PartProps,
+  type PrimitiveHandle,
+  usePart,
+  usePrimitive,
+} from "@ui-sdk/react/primitive";
 import { useCallback, useId, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { toast } from "sonner";
@@ -77,6 +82,7 @@ import {
 } from "@/components/ui/8bit/dropdown-menu";
 import { Input } from "@/components/ui/8bit/input";
 import { Label } from "@/components/ui/8bit/label";
+import { sortableRows } from "@/components/ui/8bit/primitives/sortable-rows";
 import {
   Select,
   SelectContent,
@@ -220,7 +226,7 @@ function InlineNumberForm({
       onSubmit={handleSubmit}
     >
       <Label className="sr-only" htmlFor={inputId}>
-        {label}
+        {label} for {item.header}
       </Label>
       <div className="flex items-start gap-2">
         <Input
@@ -278,7 +284,7 @@ function createColumns(onUpdate: UpdateItem): ColumnDef<DataTableItem>[] {
       cell: ({ row }) => (
         <div className="flex items-center justify-center pr-2">
           <Checkbox
-            aria-label="Select row"
+            aria-label={`Select ${row.original.header}`}
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
           />
@@ -346,7 +352,7 @@ function createColumns(onUpdate: UpdateItem): ColumnDef<DataTableItem>[] {
         return (
           <>
             <Label className="sr-only" htmlFor={`${row.original.id}-reviewer`}>
-              Reviewer
+              Reviewer for {row.original.header}
             </Label>
             <Select
               onValueChange={(reviewer) => {
@@ -423,6 +429,33 @@ function DraggableRow({ row }: { row: Row<DataTableItem> }) {
   );
 }
 
+const VIEWS = [
+  { value: "outline", label: "Outline" },
+  { value: "past-performance", label: "Past Performance" },
+  { value: "key-personnel", label: "Key Personnel" },
+  { value: "focus-documents", label: "Focus Documents" },
+] as const;
+
+/** `items` in the order of `labels`; rows that share a header keep their order. */
+function reorderByLabels(items: DataTableItem[], labels: readonly string[]) {
+  const pool = [...items];
+  const ordered: DataTableItem[] = [];
+  for (const label of labels) {
+    const index = pool.findIndex((item) => item.header === label);
+    if (index !== -1) {
+      ordered.push(...pool.splice(index, 1));
+    }
+  }
+  return [...ordered, ...pool];
+}
+
+function RowOrder({
+  handle,
+  ...props
+}: { handle: PrimitiveHandle<typeof sortableRows> } & PartProps<"div">) {
+  return usePart(handle, "root", {}, props, "div");
+}
+
 export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
   const [data, setData] = useState(() => initialData);
   const [rowSelection, setRowSelection] = useState({});
@@ -434,6 +467,18 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
     pageSize: 10,
   });
   const [activeView, setActiveView] = useState("outline");
+  // The tab strip is hidden in narrow layouts, so an agent may name a view by
+  // its label ("Past Performance"); keep the view's value either way.
+  const selectView = useCallback((view: string | null) => {
+    const found = VIEWS.find(
+      (entry) =>
+        entry.value === view ||
+        entry.label.toLowerCase() === view?.toLowerCase()
+    );
+    if (found) {
+      setActiveView(found.value);
+    }
+  }, []);
   const sortableId = useId();
   const sensors = useSensors(
     useSensor(MouseSensor, {}),
@@ -480,28 +525,33 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   });
 
+  const rowLabels = useMemo(() => data.map((item) => item.header), [data]);
+  // Agents reorder through `move(row, position)`; drags go through `drag`.
+  const rowOrder = usePrimitive(sortableRows, {
+    order: rowLabels,
+    onOrderChange: (order) => {
+      setData((currentData) => reorderByLabels(currentData, order));
+    },
+  });
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (active && over && active.id !== over.id) {
-      setData((currentData) => {
-        const oldIndex = dataIds.indexOf(active.id);
-        const newIndex = dataIds.indexOf(over.id);
-        return arrayMove(currentData, oldIndex, newIndex);
-      });
+      rowOrder.api.drag(dataIds.indexOf(active.id), dataIds.indexOf(over.id));
     }
   }
 
   return (
     <Tabs
       className="w-full flex-col justify-start gap-6"
-      onValueChange={setActiveView}
+      onValueChange={selectView}
       value={activeView}
     >
       <div className="flex flex-col gap-6 px-4 lg:px-6">
         <Label className="sr-only" htmlFor="view-selector">
           View
         </Label>
-        <Select onValueChange={setActiveView} value={activeView}>
+        <Select onValueChange={selectView} value={activeView}>
           <SelectTrigger
             className="flex @4xl/main:hidden w-fit"
             id="view-selector"
@@ -515,7 +565,10 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
           </SelectContent>
         </Select>
 
-        <TabsList className="@4xl/main:flex hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:px-1">
+        <TabsList
+          aria-label="Report tabs"
+          className="@4xl/main:flex hidden **:data-[slot=badge]:size-5 **:data-[slot=badge]:px-1"
+        >
           <TabsTrigger value="outline">Outline</TabsTrigger>
           <TabsTrigger
             className="flex items-center gap-3"
@@ -572,7 +625,11 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
         className="relative flex flex-col gap-4 overflow-auto px-4 lg:px-6"
         value="outline"
       >
-        <div className="max-w-screen">
+        <RowOrder
+          aria-label="Row order"
+          className="max-w-screen"
+          handle={rowOrder}
+        >
           <DndContext
             collisionDetection={closestCenter}
             id={sortableId}
@@ -620,7 +677,7 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
               </TableBody>
             </Table>
           </DndContext>
-        </div>
+        </RowOrder>
         <div className="flex items-center justify-between px-4">
           <div className="hidden flex-1 text-muted-foreground text-sm lg:flex">
             {table.getFilteredSelectedRowModel().rows.length} of{" "}
@@ -837,7 +894,13 @@ function TableCellViewer({
           {!isMobile && (
             <>
               <div className="relative border-foreground border-y-6 dark:border-ring">
-                <ChartContainer className="rounded-none" config={chartConfig}>
+                <ChartContainer
+                  aria-label="Visitor trend"
+                  className="rounded-none"
+                  config={chartConfig}
+                  data={chartData}
+                  labelKey="month"
+                >
                   <AreaChart
                     accessibilityLayer
                     data={chartData}
