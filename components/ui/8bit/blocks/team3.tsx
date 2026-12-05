@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
@@ -97,9 +97,30 @@ export default function Team3({
 
                 {item.cta && (
                   <div>
-                    <Button className="w-full" size="sm" variant="outline">
-                      {item.cta}
-                    </Button>
+                    {item.href ? (
+                      <Button
+                        asChild
+                        className="w-full"
+                        size="sm"
+                        variant="outline"
+                      >
+                        <Link
+                          aria-label={`${item.cta} ${item.title}`}
+                          href={item.href}
+                        >
+                          {item.cta}
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        aria-label={`${item.cta} ${item.title}`}
+                        className="w-full"
+                        size="sm"
+                        variant="outline"
+                      >
+                        {item.cta}
+                      </Button>
+                    )}
                   </div>
                 )}
               </CardContent>
