@@ -1,13 +1,11 @@
 "use client";
 
+import { Toggle as UiToggle } from "@ui-sdk/react/toggle";
+import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 
-import type * as TogglePrimitive from "@radix-ui/react-toggle";
-import { type VariantProps, cva } from "class-variance-authority";
-
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
-
-import { Toggle as ShadcnToggle } from "@/components/ui/toggle";
 
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -35,41 +33,84 @@ const toggleVariants = cva("", {
   },
 });
 
-export interface BitToggleProps
-  extends React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>,
-    VariantProps<typeof toggleVariants> {}
+// The base look the Radix version got from shadcn's toggle, kept inline so
+// the item no longer needs the shadcn `toggle` registry dependency.
+const baseToggleVariants = cva(
+  "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors hover:bg-muted hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 data-pressed:bg-accent data-pressed:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        default: "bg-transparent",
+        outline:
+          "border border-input bg-transparent shadow-sm hover:bg-accent hover:text-accent-foreground",
+      },
+      size: {
+        default: "h-9 px-2 min-w-9",
+        sm: "h-8 px-1.5 min-w-8",
+        lg: "h-10 px-2.5 min-w-10",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+);
 
-function Toggle({ children, font, ...props }: BitToggleProps) {
-  const { variant, className } = props;
+type UiToggleProps = React.ComponentProps<typeof UiToggle>;
+
+export interface BitToggleProps
+  extends Omit<UiToggleProps, "children" | "className">,
+    VariantProps<typeof toggleVariants> {
+  /** Radix-era: render the only child as the toggle element. */
+  asChild?: boolean;
+  children?: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * `pressed`, `defaultPressed`, `onPressedChange(pressed)` and `disabled` work
+ * as with Radix.
+ */
+function Toggle({
+  asChild = false,
+  children,
+  className,
+  font,
+  size,
+  variant,
+  ...props
+}: BitToggleProps) {
+  const { render, children: content } = asChildProps(asChild, children);
 
   return (
-    <ShadcnToggle
+    <UiToggle
       {...props}
       className={cn(
+        baseToggleVariants({ variant, size }),
         "rounded-none active:translate-y-1 transition-transform relative border-none active:translate-x-1",
-        "data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
+        "data-pressed:bg-primary data-pressed:text-primary-foreground",
         font !== "normal" && "retro",
         className
       )}
+      render={render}
     >
-      {children}
+      {content}
 
-      <>
-        {variant === "outline" && (
-          <>
-            <div
-              className="absolute inset-0 border-y-6 -my-1.5 border-foreground dark:border-ring pointer-events-none"
-              aria-hidden="true"
-            />
+      {variant === "outline" && (
+        <>
+          <span
+            className="absolute inset-0 border-y-6 -my-1.5 border-foreground dark:border-ring pointer-events-none"
+            aria-hidden="true"
+          />
 
-            <div
-              className="absolute inset-0 border-x-6 -mx-1.5 border-foreground dark:border-ring pointer-events-none"
-              aria-hidden="true"
-            />
-          </>
-        )}
-      </>
-    </ShadcnToggle>
+          <span
+            className="absolute inset-0 border-x-6 -mx-1.5 border-foreground dark:border-ring pointer-events-none"
+            aria-hidden="true"
+          />
+        </>
+      )}
+    </UiToggle>
   );
 }
 
