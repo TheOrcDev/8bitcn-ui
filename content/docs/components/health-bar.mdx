@@ -18,24 +18,20 @@ import ComponentPreview from "@/components/component-preview";
 <ComponentPreview title="8-bit Health Bar component" name="health-bar">
   <div className="md:min-w-[300px] min-w-[200px] flex flex-col gap-8">
     <div>
-      <p className="text-sm text-muted-foreground mb-2">
-        Default health bar
-      </p>
+      <p className="text-sm text-muted-foreground mb-2">Default health bar</p>
       <div className="flex justify-between text-sm mb-2 retro">
         <span>Health</span>
         <span>75%</span>
       </div>
-      <HealthBar value={75} />
+      <HealthBar value={75} aria-label="Default health" />
     </div>
     <div>
-      <p className="text-sm text-muted-foreground mb-2">
-        Retro health bar
-      </p>
+      <p className="text-sm text-muted-foreground mb-2">Retro health bar</p>
       <div className="flex justify-between text-sm mb-2 retro">
         <span>Health</span>
         <span>45%</span>
       </div>
-      <HealthBar value={45} variant="retro" />
+      <HealthBar value={45} variant="retro" aria-label="Retro health" />
     </div>
   </div>
 </ComponentPreview>

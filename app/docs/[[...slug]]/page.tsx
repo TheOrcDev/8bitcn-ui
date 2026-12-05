@@ -10,6 +10,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import z from "zod";
+import {
+  BehaviorsSection,
+  behaviorsItemForSlug,
+} from "@/components/behaviors-section";
 import { DocsCopyPage } from "@/components/docs-copy-page";
 import { DocsTableOfContents } from "@/components/docs-toc";
 import { JsonLd } from "@/components/json-ld";
@@ -159,6 +163,7 @@ export default async function Page(props: {
   const MDX = doc.body;
   const neighbours = findNeighbour(source.pageTree, page.url);
   const isBlockPage = params.slug?.[0] === "blocks";
+  const behaviorsItem = behaviorsItemForSlug(params.slug);
   const structuredDescription = docsMetaDescription({
     title: doc.title,
     description: doc.description ?? doc.title,
@@ -275,6 +280,7 @@ export default async function Page(props: {
             <Suspense fallback={<Skeleton className="size-full" />}>
               <MDX components={mdxComponents} />
             </Suspense>
+            {behaviorsItem ? <BehaviorsSection name={behaviorsItem} /> : null}
           </div>
         </div>
         <div

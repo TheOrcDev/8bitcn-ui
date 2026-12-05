@@ -1,0 +1,24 @@
+{
+  "item": "mana-bar",
+  "set": {
+    "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-mana-bar for one release cycle."
+  },
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24"
+  ],
+  "removeFiles": ["components/ui/8bit/progress.tsx"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/primitives/hud-bar.ts",
+      "type": "registry:component",
+      "target": "components/ui/8bit/primitives/hud-bar.ts"
+    },
+    {
+      "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+    }
+  ],
+  "legacy": true
+}

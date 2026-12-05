@@ -66,7 +66,9 @@ instead):
 - `package.json`, `pnpm-lock.yaml` (every dependency was added in Phase 0;
   if you need another one, ask)
 - `components/component-preview.tsx`, `components/behaviors/*`
-- `lib/behaviors/*`, `scripts/*`
+- `lib/behaviors/*`, `lib/behaviors-describe.ts`, `lib/webmcp-behavior-tools.ts`, `scripts/*`
+- `components/behaviors-section.tsx`, `components/webmcp-tools.tsx`, `app/llms.txt/route.ts`
+- `content/docs/agents.mdx` and `content/docs/migration-ui-sdk.mdx`: report your item's mapped and dropped props instead, and the integrator corrects its row
 - `playwright.config.ts`, `test/behaviors.e2e.ts`, `.github/*`
 - `behaviors/coverage-allowlist.json` (the integrator prunes it at merge)
 - `app/globals.css`, `app/docs/layout.tsx`, `tsconfig.json`, `biome.jsonc`
@@ -276,8 +278,10 @@ The per-item rule:
 
 1. **Automatic, don't hand-write unless you want it explicit:**
    `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
-   pinned version, the `components/ui/8bit/lib/compat.ts` file entry and the
-   layer `docs` note to **every** item whose shipped files import them. That
+   pinned version and the layer `docs` note to **every** item whose shipped
+   files import UI SDK, and every `components/ui/8bit/lib/*` or
+   `components/ui/8bit/primitives/*` file a shipped file imports
+   (transitively). That
    includes items that only bundle a copy of a rebased file (combo-box ships
    `8bit/button.tsx`).
 2. `addDependencies`: npm packages your file now imports directly that the

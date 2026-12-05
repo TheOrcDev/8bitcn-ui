@@ -1,0 +1,116 @@
+---
+title: Migrate to UI SDK
+description: 8bitcn components are moving from Radix UI to UI SDK. What changes, the one CSS line and React 19 requirement, a per-component prop table, and the legacy fallback.
+---
+
+8bitcn components are being rebased from Radix UI onto [UI SDK](https://ui-sdk.dev) (`@ui-sdk/react` and `@ui-sdk/core`). Same file paths, same exported names, same pixel borders. What you gain: components an [agent can read and drive](/docs/agents), popups that render in place, and change callbacks that tell you who made the change.
+
+This is a minor release. Your call sites keep working: 8bitcn keeps today's props through a compat layer (`asChild`, `onOpenChange(open)`, the same part names). You only touch your code if you pass Radix-only props, override state styles with `data-[state=…]` selectors, or want the new features.
+
+## Requirements
+
+- **React 19** and React DOM 19 or newer. UI SDK's peer dependencies are `react >= 19`, `react-dom >= 19` and, for TypeScript, `@types/react >= 19.2.10`. On React 18, stay on the [legacy components](#legacy-fallback) until you upgrade.
+- **The `ui-sdk` CSS layer.** Add one line at the top of your global stylesheet, above Tailwind:
+
+```css title="app/globals.css"
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+```
+
+It declares the `ui-sdk` cascade layer first, so your own styles and the 8bit classes always win over UI SDK's few base rules (keeping a closed popup hidden, dimming the page behind a sheet). Where your build can't import CSS from a package, `@layer ui-sdk;` as the first line does the same.
+
+## Checklist
+
+1. Upgrade to React 19 and React DOM 19.
+2. Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` yourself. The shadcn CLI prints this reminder after install, but it can't place the line above Tailwind for you.
+3. Re-add each component you use, which installs `@ui-sdk/react` and `@ui-sdk/core`: `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`.
+4. Replace the Radix-only props you pass, using the [table below](#props-per-component).
+5. Rewrite `data-[state=…]` selectors in your own `className` overrides ([State selectors](#state-selectors)).
+6. Remove portal assumptions. Popups render in place: check that a popup inside an `overflow: hidden` or low `z-index` parent still shows on top.
+7. Give every control a name with a `<Label>` or `aria-label`. Screen readers and agents both find components by it.
+8. Optional: turn on the [agent bridge](/docs/agents) with `createAgent()`.
+
+Stuck on one component? Install its [legacy version](#legacy-fallback) and migrate it later.
+
+## What stays the same
+
+- `asChild` still works through compat. UI SDK calls it `render`.
+- `onOpenChange(open)` still works. UI SDK adds a second argument: `onOpenChange(open, details)`.
+- `onCheckedChange`, `onValueChange` and `onPressedChange` get the same first argument, plus `details`: `details.source` is `"agent"` for an agent's change, and `details.cancel()` keeps the old value.
+- Part names (`DialogContent`, `SelectItem`, `TabsTrigger`, …) stay and map to the UI SDK parts.
+- `variant`, `size`, `font` and every other 8bit prop are unchanged.
+
+## Props per component
+
+Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8bitcn keeps through compat are marked "kept".
+
+- **Accordion**: `type="single" | "multiple"` → `multiple` (kept) · `onValueChange(value)` → `(value[], details)` (single value kept) · `AccordionContent forceMount` → `keepMounted` · `--radix-accordion-content-height` → `--accordion-panel-height`
+- **Alert Dialog**: `AlertDialogOverlay` → `AlertDialogBackdrop` · `AlertDialogPortal` → removed · `onOpenAutoFocus` / `onCloseAutoFocus` → `initialFocus` / `finalFocus` · `onEscapeKeyDown` → `dismissible` + `onDismissAttempt`
+- **Avatar**: `AvatarFallback delayMs` → `delay` (kept) · `AvatarImage onLoadingStatusChange(status)` → `Avatar onLoadingStatusChange(status, details)`
+- **Button**: `asChild` → `render` (kept) · `type` still defaults to `"submit"` like a native button (UI SDK's own Button defaults to `"button"`) · New: `focusableWhenDisabled`, and an async `onClick` sets `data-pending`
+- **Button Group**: Becomes a `toolbar`: one tab stop, arrow keys move focus · `ButtonGroupSeparator orientation` → removed (derived)
+- **Calendar**: `selected` / `onSelect(Date)` → `value` / `onValueChange` with ISO date strings · `disabled` matchers, `fromDate`, `toDate` → `unavailable`, `min`, `max` · `numberOfMonths` → `months` · `classNames`, `components` → removed (style the parts)
+- **Carousel**: `opts={{ loop, align, dragFree }}` → top-level `loop`, `align`, `dragFree` · `setApi` → `controller`, or `page` + `onPageChange` (pages count from 1) · Autoplay plugin → `playing` + `interval`
+- **Checkbox**: `onCheckedChange(checked)` → `(checked, details)` (kept) · Indicator `forceMount` → `keepMounted`
+- **Collapsible**: `forceMount` → `keepMounted` · `data-slot="collapsible-content"` → `collapsible-panel` · `--radix-collapsible-content-height` → `--collapsible-panel-height`
+- **Combo Box**: Rebuilt on `Combobox`: the input is the anchor · `CommandItem onSelect` → `ComboboxItem value` + root `onValueChange(value, details)`
+- **Command**: `CommandInput value` / `onValueChange` → root `query` / `onQueryChange` · `shouldFilter={false}` → `filter={false}` · `CommandItem onSelect(value)` → root `onAction(value, details)` · `[cmdk-*]` selectors → `[data-slot=command-*]`
+- **Context Menu**: `ContextMenuPortal` → removed · `ContextMenuLabel` → `MenuGroupLabel` (kept) · Checkbox and radio items need a `value` · `textValue` → `label`
+- **Date Picker**: Rebuilt on `DatePicker` with a typed input · `selected` / `onSelect(Date)` → ISO `value` / `onValueChange` · Range `{ from, to }` → `[start, end]`
+- **Dialog**: `DialogTrigger asChild` and `DialogClose asChild` (kept) · `DialogContent` draws its own backdrop and close button, as before (8bitcn never exported `DialogOverlay` or `DialogPortal`) · `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside` → `dismissible`, `closeOnOutsidePress`, `onDismissAttempt` on `Dialog` · `onOpenAutoFocus` / `onCloseAutoFocus` → `initialFocus` / `finalFocus` · `forceMount` → `keepMounted`
+- **Drawer**: vaul `direction` → `side` on the root · `activeSnapPoint` / `setActiveSnapPoint` → `snapPoint` / `onSnapPointChange` · `shouldScaleBackground`, `onDrag`, `onRelease` → removed
+- **Dropdown Menu**: `DropdownMenuPortal` → removed · `variant="destructive"` → `destructive` · `avoidCollisions`, `sticky`, `hideWhenDetached` → removed · Checkbox items need a `value`
+- **Hover Card**: `openDelay` → `delay` · `forceMount` → `keepMounted`
+- **Input**: New: `onValueChange(value, details)` next to `onChange` · Unused `asChild` → removed
+- **Input OTP**: `onChange(value)` → `onValueChange(value, details)` · `onComplete` → `onValueCommit` · `pattern={REGEXP_ONLY_DIGITS}` → `pattern="digits"` · `InputOTPSlot index` is required
+- **Label**: `asChild` → `render` (kept) · `htmlFor` now names any UI SDK control, not only native inputs
+- **Menubar**: `Menubar value` / `onValueChange` → removed (use each menu's `open`) · `MenubarLabel` → `MenuGroupLabel` (kept) · Checkbox items need a `value`; `"indeterminate"` → removed
+- **Navigation Menu**: Closed value `""` → `null` · `delayDuration` → `delay` · `NavigationMenuLink active` → `current` · `--radix-navigation-menu-viewport-*` → `--viewport-width` / `--viewport-height`
+- **Pagination**: Becomes stateful: `PaginationLink isActive` → `page`, with root `page` + `pageCount` · Per-link `href` → root `getHref(page)` · `PaginationContent` → `PaginationList` (kept)
+- **Popover**: `PopoverAnchor` → `anchor` prop on `PopoverContent` · Dismiss handlers → `dismissible` + `onDismissAttempt` · `forceMount` → `keepMounted`
+- **Progress**: `getValueLabel(value, max)` → `getValueLabel(value, details)`
+- **Radio Group**: `onValueChange(value)` → `(value | null, details)` (kept) · `orientation`, `dir` → removed
+- **Resizable**: `defaultLayout` object → `number[]` · `onLayoutChanged` → `onLayoutCommit` · `groupRef`, `panelRef` → `controller`
+- **Scroll Area**: `dir` → removed · `ScrollBar forceMount` → `type="always"`
+- **Select**: `SelectLabel` is still the group heading (kept; UI SDK calls it `SelectGroupLabel`) · New `SelectFieldLabel` names the trigger (UI SDK's `SelectLabel`), or use `<Label htmlFor>` with an `id` on `SelectTrigger` · Empty value `""` and `onValueChange(value: string)` (kept; UI SDK uses `null`) · `position` → ignored: the list always opens under the trigger · `SelectValue placeholder` takes text, not elements · `SelectItem textValue` → `label` · `--radix-select-trigger-width` → `--anchor-width`
+- **Separator**: `data-slot="separator-root"` → `separator`
+- **Sheet**: `SheetContent side` → `Drawer side` · `SheetOverlay` → `DrawerBackdrop` · Dismiss handlers → `dismissible` + `onDismissAttempt` · Sheets become swipeable
+- **Slider**: `value` / `defaultValue` as `[n]` and `onValueChange` / `onValueCommit` in the shape you passed (kept; UI SDK takes `n` for one thumb) · `<Label htmlFor>` with an `id` still names the thumb (kept) · `inverted`, `dir` → removed · Thumb `focus-visible:` → `has-[:focus-visible]:`
+- **Switch**: `onCheckedChange(checked)` → `(checked, details)` (kept) · `<Label htmlFor>` with an `id` names it (kept)
+- **Tabs**: `activationMode="manual"` → `activation="manual"` · `forceMount` → `keepMounted` · `data-slot` `tabs-trigger` / `tabs-content` → `tabs-tab` / `tabs-panel`
+- **Textarea**: `asChild` → `render` (kept) · New: `autoResize`
+- **Toast**: `<Toaster position="bottom-right" />` → `<ToastRegion side="bottom" align="end" />` · `richColors`, `theme`, `closeButton` → removed · `toast("…")` keeps working
+- **Toggle**: `onPressedChange(pressed)` → `(pressed, details)` (kept)
+- **Toggle Group**: `type="single"` → segmented control (the chosen item can't be unpressed) · Cleared value `""` → `null` · `rovingFocus` → removed
+- **Tooltip**: `TooltipProvider` → no longer needed · `delayDuration` → `delay` · `avoidCollisions`, `sticky`, `forceMount` → removed
+
+Badge, Card, Alert, Skeleton, Kbd, Spinner, Empty, Item and Table are static markup: no changes.
+
+## State selectors
+
+UI SDK sets plain data attributes instead of Radix's `data-state`. Update the selectors in your own `className` overrides; the 8bit classes are already updated.
+
+| Old (Radix) | New (UI SDK) |
+| --- | --- |
+| `data-[state=open]:` / `data-[state=closed]:` | `data-open:` / `data-closed:` |
+| `data-[state=checked]:` / `data-[state=unchecked]:` | `data-checked:` / `data-unchecked:` |
+| `data-[state=on]:` (Toggle) | `data-pressed:` |
+| `data-[disabled]:` | `data-disabled:` |
+| `data-[state=checked]:` on a Select item | `data-selected:` |
+| `data-[state=active]:` (Tabs) | `data-selected:` |
+| `data-[state=on]:` in a single Toggle Group | `data-checked:` |
+| `data-[state=indeterminate]:` (Progress) | `data-indeterminate:` |
+| `data-[state=open]:animate-in` | `data-starting-style:` |
+| `data-[state=closed]:animate-out` | `data-ending-style:` |
+| `--radix-*-transform-origin` | `--transform-origin` |
+| `--radix-*-available-height` | `--available-height` |
+
+## Legacy fallback
+
+Every rebased component keeps its Radix version as `@8bitcn/legacy-<name>` for one release cycle. It installs the old file at the same path, so imports don't change:
+
+```bash
+pnpm dlx shadcn@latest add @8bitcn/legacy-dialog --overwrite
+```
+
+Swap back to the UI SDK version when you're ready with `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`. The legacy items are removed in the release after next, so plan the move.
