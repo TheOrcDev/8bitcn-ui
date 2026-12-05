@@ -23,7 +23,8 @@ export default defineBehaviors({
       intent: "Back out with Cancel",
       steps: [{ ref: "Cancel", action: "press" }],
       expect: [
-        { ref: "alert-dialog", state: { open: false } },
+        // Back to the trigger's name once it has faded out.
+        { ref: "Open", state: { component: "alert-dialog", open: false } },
         { change: { key: "open", value: false } },
       ],
     },
@@ -46,6 +47,7 @@ export default defineBehaviors({
       intent:
         "Check focus on Cancel, the name, the description and Escape against the ARIA alert dialog pattern",
       ciOnly: true,
+      // Last: the pattern presses Escape, which also stops the player.
       steps: [{ ref: "Open", action: "setOpen", args: [true] }],
       expect: [],
       pattern: { name: "alertdialog", ref: "alert-dialog" },
