@@ -73,14 +73,18 @@ function QuestItem({ quest }: { quest: Quest }) {
                 <h3 className="text-sm font-medium text-center sm:text-left">
                   {quest.title}
                 </h3>
-                <p className="text-xs text-muted-foreground mt-1">
+                {/* data-agent-hidden keeps the summary and status out of the
+                    item's agent label, so an agent names a quest by its title.
+                    Screen readers still read them. */}
+                <p className="text-xs text-muted-foreground mt-1" data-agent-hidden>
                   {shortDescription}
                 </p>
               </div>
 
               <Badge
-                variant={getStatusBadgeVariant(quest.status)}
                 className="text-[9px]"
+                data-agent-hidden
+                variant={getStatusBadgeVariant(quest.status)}
               >
                 {quest.status.toUpperCase()}
               </Badge>
@@ -136,7 +140,7 @@ export function QuestLog({
           <EmptyState message={emptyStateMessage} />
         ) : (
           <ScrollArea className="w-full h-[400px]">
-            <Accordion type="multiple" className="w-full">
+            <Accordion aria-label="Quest Log" className="w-full" type="multiple">
               {sortedQuests.map((quest) => (
                 <QuestItem key={quest.id} quest={quest} />
               ))}
