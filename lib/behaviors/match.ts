@@ -329,7 +329,11 @@ export function queryDom(root: Element, query: DomQuery): Element[] {
 }
 
 export function describeDomQuery(query: DomQuery) {
-  return Object.entries(query)
-    .map(([key, value]) => `${key}=${JSON.stringify(value)}`)
-    .join(" ");
+  const parts = [
+    query.role ? `role ${query.role}` : "",
+    query.selector ?? "",
+    query.name ? `named "${query.name}"` : "",
+    query.text ? `with "${query.text}"` : "",
+  ];
+  return parts.filter(Boolean).join(" ");
 }

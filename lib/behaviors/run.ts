@@ -371,13 +371,13 @@ function checkDom(
         ok: true,
         expected: query,
         actual: found.length,
-        message: `renders ${describeDomQuery(query)}`,
+        message: `found ${describeDomQuery(query)}`,
       }
     : {
         ok: false,
         expected: query,
         actual: found.length,
-        message: `Found ${found.length} of ${count} for ${describeDomQuery(query)}`,
+        message: `Found ${found.length} of ${count}: ${describeDomQuery(query)}`,
       };
 }
 
