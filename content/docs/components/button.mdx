@@ -68,6 +68,26 @@ import ComponentPreview from "@/components/component-preview";
 </Button>
 ```
 
+### States
+
+A disabled button can't be pressed. With `asChild`, the button styles the element you pass, such as a link.
+
+<ComponentPreview title="Button states" name="button">
+  <div className="flex flex-wrap items-center justify-center gap-4">
+    <Button disabled>Disabled</Button>
+    <Button asChild variant="outline">
+      <a href="#installation">Go to installation</a>
+    </Button>
+  </div>
+</ComponentPreview>
+
+```tsx
+<Button disabled>Disabled</Button>
+<Button asChild variant="outline">
+  <a href="#installation">Go to installation</a>
+</Button>
+```
+
 ### Fonts
 
 <ComponentPreview title="Button fonts" name="button">

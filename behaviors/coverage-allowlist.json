@@ -26,19 +26,11 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "audio-settings",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "avatar",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
       "name": "breadcrumb",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "button",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -111,10 +103,6 @@
     },
     {
       "name": "date-picker",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "dialog",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -374,10 +362,6 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "select",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "separator",
       "reason": "Not migrated yet (Phase 1-3)"
     },
@@ -394,10 +378,6 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "slider",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "social-proof1",
       "reason": "Not migrated yet (Phase 1-3)"
     },
@@ -411,10 +391,6 @@
     },
     {
       "name": "spinner",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "switch",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
