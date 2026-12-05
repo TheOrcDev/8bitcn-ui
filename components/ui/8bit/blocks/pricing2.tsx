@@ -106,6 +106,7 @@ export default function Pricing2({
         {/* Toggle */}
         <div className="mb-10 flex items-center justify-center gap-4">
           <Button
+            aria-pressed={!yearly}
             onClick={() => setYearly(false)}
             size="sm"
             variant={yearly ? "outline" : "default"}
@@ -113,6 +114,7 @@ export default function Pricing2({
             MONTHLY
           </Button>
           <Button
+            aria-pressed={yearly}
             onClick={() => setYearly(true)}
             size="sm"
             variant={yearly ? "default" : "outline"}
