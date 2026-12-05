@@ -1513,7 +1513,7 @@
       "type": "registry:block",
       "title": "8-bit Login Form",
       "description": "A simple 8-bit login form component",
-      "registryDependencies": ["button", "card", "input", "label"],
+      "registryDependencies": ["card"],
       "categories": ["authentication"],
       "files": [
         {
@@ -1554,7 +1554,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1563,7 +1564,7 @@
       "type": "registry:block",
       "title": "8-bit Login Form 2",
       "description": "A simple 8-bit login form component",
-      "registryDependencies": ["button", "card", "input", "label"],
+      "registryDependencies": ["card"],
       "categories": ["authentication"],
       "files": [
         {
@@ -1604,7 +1605,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1613,7 +1615,7 @@
       "type": "registry:block",
       "title": "8-bit Login Form with Image",
       "description": "A simple 8-bit login form component with image",
-      "registryDependencies": ["button", "card", "input", "label"],
+      "registryDependencies": ["card"],
       "categories": ["authentication"],
       "files": [
         {
@@ -1654,7 +1656,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1663,7 +1666,7 @@
       "type": "registry:page",
       "title": "8-bit Login Page",
       "description": "A simple 8-bit login page component",
-      "registryDependencies": ["button", "card", "input", "label"],
+      "registryDependencies": ["card"],
       "categories": ["authentication"],
       "files": [
         {
@@ -1709,7 +1712,9 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2066,8 +2071,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/sidebar.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/primitives/sidebar.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "accordion",
@@ -2441,23 +2456,7 @@
       "type": "registry:page",
       "title": "8-bit Dashboard 01",
       "description": "A complete 8-bit styled dashboard with sidebar navigation, stats cards, charts, and data table with drag-and-drop functionality.",
-      "registryDependencies": [
-        "sidebar",
-        "button",
-        "card",
-        "badge",
-        "skeleton",
-        "chart",
-        "checkbox",
-        "drawer",
-        "dropdown-menu",
-        "input",
-        "label",
-        "select",
-        "separator",
-        "table",
-        "tabs"
-      ],
+      "registryDependencies": ["sidebar", "card", "badge", "skeleton", "table"],
       "categories": ["dashboard"],
       "dependencies": [
         "@dnd-kit/core",
@@ -2466,10 +2465,13 @@
         "@dnd-kit/utilities",
         "@tabler/icons-react",
         "@tanstack/react-table",
-        "sonner",
         "zod",
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "@radix-ui/react-slot",
+        "lucide-react",
+        "recharts"
       ],
       "files": [
         {
@@ -2596,6 +2598,11 @@
           "path": "components/ui/8bit/toast.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/toast.tsx"
+        },
+        {
+          "path": "components/ui/8bit/primitives/sortable-rows.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/primitives/sortable-rows.ts"
         }
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."

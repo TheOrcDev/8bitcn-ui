@@ -235,7 +235,7 @@ function SheetContent({
       <UiDrawerBackdrop className={overlayClassName} />
       <UiDrawerContent
         className={cn(
-          "bg-background relative z-50 m-0 flex flex-col gap-4 p-0 shadow-lg",
+          "bg-background relative z-50 m-0 whitespace-normal text-start flex flex-col gap-4 p-0 shadow-lg",
           (side === "right" || side === "left") && "h-full w-3/4 sm:max-w-sm",
           (side === "top" || side === "bottom") && "h-auto w-full",
           sheetVariants({

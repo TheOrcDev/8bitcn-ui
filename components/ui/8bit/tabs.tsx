@@ -8,6 +8,7 @@ import {
 } from "@ui-sdk/react/tabs";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
@@ -49,9 +50,45 @@ export interface BitTabsProps
   value?: string;
 }
 
+const WHITESPACE = /\s+/g;
+
+function normalize(text: string | null | undefined) {
+  return (text ?? "").replace(WHITESPACE, " ").trim().toLowerCase();
+}
+
+/**
+ * The value of the tab `next` names: its value, its name, or the start of its
+ * name ("Past Performance" for a tab that reads "Past Performance 3"). An
+ * agent names tabs by their label, and while the tab strip is hidden (a
+ * narrow layout that shows a select instead) UI SDK passes that label on as
+ * it is, which would select no panel. `undefined` when no tab fits.
+ */
+function tabValue(root: HTMLElement | null, next: string) {
+  const tabs = Array.from(
+    root?.querySelectorAll<HTMLElement>("[data-tab-value]") ?? []
+  ).filter((tab) => tab.closest("[data-slot='tabs']") === root);
+  if (tabs.length === 0) {
+    return next;
+  }
+  const byValue = tabs.find((tab) => tab.dataset.tabValue === next);
+  if (byValue) {
+    return next;
+  }
+  const wanted = normalize(next);
+  const names = tabs.map((tab) => ({
+    name: normalize(tab.getAttribute("aria-label") ?? tab.textContent),
+    value: tab.dataset.tabValue,
+  }));
+  const exact = names.filter((tab) => tab.name === wanted);
+  const starts = names.filter((tab) => tab.name.startsWith(`${wanted} `));
+  const [found] = exact.length === 1 ? exact : starts;
+  return exact.length === 1 || starts.length === 1 ? found.value : undefined;
+}
+
 /**
  * `value`, `defaultValue`, `onValueChange(value)`, `orientation` and
- * `activationMode` work as with Radix.
+ * `activationMode` work as with Radix. A tab's label also selects it, so an
+ * agent can name "Past Performance" whether or not the tab strip shows.
  */
 function Tabs({
   activation,
@@ -70,6 +107,24 @@ function Tabs({
     asChild,
     children as React.ReactNode
   );
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Tabs always pass UI SDK a value, so a label can become its tab's value
+  // before it's stored, controlled or not.
+  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? null);
+  const controlled = value !== undefined;
+  const handleValueChange = useCallback(
+    (next: string | null, details: unknown) => {
+      const mapped = next === null ? null : tabValue(rootRef.current, next);
+      if (mapped === undefined) {
+        return;
+      }
+      if (!controlled) {
+        setUncontrolled(mapped);
+      }
+      onValueChange?.(mapped ?? "", details);
+    },
+    [controlled, onValueChange]
+  );
   return (
     <UiTabs<string>
       {...props}
@@ -80,15 +135,11 @@ function Tabs({
         font !== "normal" && "retro",
         className
       )}
-      defaultValue={defaultValue}
-      onValueChange={
-        onValueChange
-          ? (next: string | null, details: unknown) =>
-              onValueChange(next ?? "", details)
-          : undefined
-      }
+      data-slot="tabs"
+      onValueChange={handleValueChange}
+      ref={rootRef}
       render={render}
-      value={value}
+      value={controlled ? value || null : uncontrolled}
     >
       {content}
     </UiTabs>
@@ -152,6 +203,7 @@ function TabsTrigger({
   asChild,
   className,
   children,
+  value,
   ...props
 }: BitTabsTriggerProps) {
   const { render, children: content } = asChildProps(
@@ -165,7 +217,9 @@ function TabsTrigger({
         "border-none data-selected:bg-accent data-selected:text-foreground text-muted-foreground rounded-none",
         className
       )}
+      data-tab-value={value}
       render={render}
+      value={value}
       {...props}
     >
       {content}

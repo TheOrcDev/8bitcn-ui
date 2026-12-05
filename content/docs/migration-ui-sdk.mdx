@@ -26,7 +26,7 @@ It declares the `ui-sdk` cascade layer first, so your own styles and the 8bit cl
 3. Re-add each component you use, which installs `@ui-sdk/react` and `@ui-sdk/core`: `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`.
 4. Replace the Radix-only props you pass, using the [table below](#props-per-component).
 5. Rewrite `data-[state=…]` selectors in your own `className` overrides ([State selectors](#state-selectors)).
-6. Remove portal assumptions. Popups render in place: check that a popup inside an `overflow: hidden` or low `z-index` parent still shows on top.
+6. Remove portal assumptions. Popups render in place: check that a popup inside an `overflow: hidden` or low `z-index` parent still shows on top, and that it doesn't inherit text styles from where it sits. The 8-bit popups reset `white-space` and `text-align`, so a drawer opened from a `whitespace-nowrap` table cell still wraps.
 7. Give every control a name with a `<Label>` or `aria-label`. Screen readers and agents both find components by it.
 8. Optional: turn on the [agent bridge](/docs/agents) with `createAgent()`.
 
@@ -79,7 +79,7 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 - **Sheet**: Built on UI SDK's drawer · `SheetContent side` (kept; the drawer takes it on the root) · `open`, `onOpenChange(open)`, `modal` as before · `SheetContent` draws its own backdrop, as before · Dismiss handlers → `dismissible` + `onDismissAttempt`
 - **Slider**: `value` / `defaultValue` as `[n]` and `onValueChange` / `onValueCommit` in the shape you passed (kept; UI SDK takes `n` for one thumb) · `<Label htmlFor>` with an `id` still names the thumb (kept) · `inverted`, `dir` → removed · Thumb `focus-visible:` → `has-[:focus-visible]:`
 - **Switch**: `onCheckedChange(checked)` → `(checked, details)` (kept) · `<Label htmlFor>` with an `id` names it (kept)
-- **Tabs**: `activationMode="manual"` → `activation="manual"` · `forceMount` → `keepMounted` · `data-slot` `tabs-trigger` / `tabs-content` → `tabs-tab` / `tabs-panel`
+- **Tabs**: A tab's label also selects it (`setValue("Past Performance")`), even while the tab strip is hidden · `activationMode="manual"` → `activation="manual"` · `forceMount` → `keepMounted` · `data-slot` `tabs-trigger` / `tabs-content` → `tabs-tab` / `tabs-panel`
 - **Textarea**: `value`, `onChange` and every native prop (kept) · New: `onValueChange(value, details)`, `autoResize` · `asChild` (kept; it never changed the element)
 - **Toast**: Rebuilt on UI SDK without Sonner · No Toaster needed: `toast()` mounts its own region the first time it runs · `toast(title, options?)` returns the id; options take `type` and `duration` (4000 ms by default) · New: `toast.dismiss(id?)` closes one toast, or every toast without an id · To move the stack, render the exported `Toaster` with `side` and `align` (Sonner's `position="bottom-right"` → `side="bottom" align="end"`, the default) · `richColors`, `theme`, `closeButton` → removed
 - **Toggle**: `onPressedChange(pressed)` (kept; `details` is extra) · `asChild` → `render` (kept)
@@ -99,6 +99,9 @@ Blocks keep their props. These are new and optional:
 - **Leaderboard**: Sorts a copy of `players`, so your array keeps its order
 - **CTA 2**, **Team 3**: An item's `href` now makes its button a link (it was ignored before) · Team 3's buttons are named "`cta` `title`", such as "READ MORE PixelForge Studio"
 - **Pricing 2**: The Monthly and Yearly buttons set `aria-pressed`
+- **Login Form**, **Login Form 2**, **Login Form with Image**, **Login Page**: The submit button reads "Sign in" (was "Login") · Submitting no longer reloads the page: it shows who signed in and calls the new `onLogin(email)` (typed by the exported `LoginFormProps`) · Field ids come from `useId`, so two forms on a page don't clash · Social sign-in buttons are `type="button"`, so they no longer submit the form
+- **Sidebar**: `AppSidebar` is unchanged · New exports `SidebarNav`, `SidebarNavTrigger` and `SidebarNavItem` make the navigation agent-drivable
+- **Dashboard 01** (Data Table): Row controls are named per row ("Select Cover page", "Reviewer for Cover page") · The row menu's Make a copy and Delete work · Rows reorder without a keyboard or drag through the `sortable-rows` primitive's `move(row, position)` (1 is the top); dnd-kit drags end in the same `onOrderChange` · Toasts use the 8-bit `toast`, not Sonner
 
 ## State selectors
 

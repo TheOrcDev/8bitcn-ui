@@ -305,7 +305,10 @@ function DrawerContent({
       <UiDrawerContent
         className={cn(
           "border-foreground dark:border-ring rounded-none",
-          "group/drawer-content bg-background relative z-50 m-0 flex h-auto flex-col p-0",
+          // UI SDK keeps the drawer in place in the DOM, so it would inherit
+          // its trigger's text styles (a table cell's nowrap). vaul portalled
+          // it to <body>; whitespace-normal and text-start match that.
+          "group/drawer-content bg-background relative z-50 m-0 whitespace-normal text-start flex h-auto flex-col p-0",
           "data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l-4 data-[side=right]:sm:max-w-sm",
           "data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r-4 data-[side=left]:sm:max-w-sm",
           "data-[side=top]:max-h-[80vh] data-[side=top]:w-full data-[side=top]:border-b-4",

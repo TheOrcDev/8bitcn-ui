@@ -180,6 +180,12 @@ export function scopeStep(
     );
     found = able.length > 0 ? able : found;
   }
+  // A press with an argument names an item ("status" in a menu), which a
+  // plain button can't take: a menu labelled by its trigger is the one meant.
+  if (found.length > 1 && step.action === "press" && step.args?.length) {
+    const withItems = found.filter(({ entry }) => entry.component !== "button");
+    found = withItems.length > 0 ? withItems : found;
+  }
   if (found.length === 1) {
     return {
       element: found[0].element ?? null,

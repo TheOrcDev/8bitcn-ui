@@ -3,7 +3,8 @@
   "addDependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "@ui-sdk/core@0.1.0-beta.24",
-    "class-variance-authority"
+    "class-variance-authority",
+    "lucide-react"
   ],
   "removeRegistryDependencies": ["button", "input", "label"]
 }

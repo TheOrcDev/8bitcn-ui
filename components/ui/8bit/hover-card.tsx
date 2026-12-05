@@ -87,7 +87,7 @@ function HoverCardContent({
     <UiHoverCardContent
       align={align}
       className={cn(
-        "z-50 m-0 w-64 origin-(--transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        "z-50 m-0 whitespace-normal text-start w-64 origin-(--transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
         "relative",
         hoverCardVariants({
           font,

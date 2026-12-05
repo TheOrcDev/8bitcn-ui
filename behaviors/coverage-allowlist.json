@@ -2,31 +2,7 @@
   "$comment": "Registry items without behaviors/<name>.behaviors.ts yet. This list may only shrink. Remove an item in the same change that adds its behaviors file.",
   "items": [
     {
-      "name": "dashboard-01",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "login-form",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "login-form-2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "login-form-with-image",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "login-page",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "profile-card",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "sidebar",
       "reason": "Not migrated yet (Phase 1-3)"
     }
   ]

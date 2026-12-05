@@ -113,7 +113,7 @@ function AlertDialogContent({
       <UiAlertDialogBackdrop className={overlayClassName} />
       <UiAlertDialogContent
         className={cn(
-          "bg-background text-foreground fixed top-[50%] left-[50%] z-50 m-0 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:max-w-lg",
+          "bg-background text-foreground fixed top-[50%] left-[50%] z-50 m-0 whitespace-normal text-start grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg transition-[opacity,scale] duration-200 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:max-w-lg",
           "rounded-none border-y-6 border-foreground dark:border-ring",
           font !== "normal" && "retro",
           className

@@ -126,7 +126,7 @@ function PopoverContent({
       align={align}
       anchor={anchor ?? anchorElement}
       className={cn(
-        "bg-popover text-popover-foreground z-50 m-0 w-72 origin-(--transform-origin) rounded-md border p-4 shadow-md outline-hidden transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+        "bg-popover text-popover-foreground z-50 m-0 whitespace-normal text-start w-72 origin-(--transform-origin) rounded-md border p-4 shadow-md outline-hidden transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
         "relative bg-card border-y-6 border-foreground dark:border-ring rounded-none",
         font !== "normal" && "retro",
         className,

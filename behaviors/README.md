@@ -57,7 +57,9 @@ concrete ref (`c7`) **inside this preview**, so two previews on one page that
 both have a "Theme" select never clash. Names it can't pin down (a button's
 text, a field behind a closed tab) go to the bridge as written. A label that
 names two components in the preview that both take the step's action fails
-the behavior: use a more specific ref (`"dialog > Name"`) instead.
+the behavior: use a more specific ref (`"dialog > Name"`) instead. One tie is
+settled for you: a `press` with an argument (an item) skips plain buttons, so
+`"Customize Columns"` with `args: ["status"]` reaches the menu, not its trigger.
 
 Behaviors run in order and share state: behavior 3 starts where behavior 2
 left off. The player remounts the preview before each full run, so every run

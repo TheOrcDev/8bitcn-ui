@@ -3,8 +3,12 @@
   "addDependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "@ui-sdk/core@0.1.0-beta.24",
-    "class-variance-authority"
+    "class-variance-authority",
+    "@radix-ui/react-slot",
+    "lucide-react",
+    "recharts"
   ],
+  "removeDependencies": ["sonner"],
   "removeRegistryDependencies": [
     "button",
     "chart",

@@ -64,7 +64,7 @@ function TooltipContent({
       <UiTooltipContent
         {...props}
         className={cn(
-          "bg-primary text-primary-foreground z-50 m-0 w-fit origin-(--transform-origin) rounded-md px-3 py-1.5 text-xs text-balance transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+          "bg-primary text-primary-foreground z-50 m-0 whitespace-normal text-start w-fit origin-(--transform-origin) rounded-md px-3 py-1.5 text-xs text-balance transition-[opacity,scale] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
           "rounded-none",
           color,
           className

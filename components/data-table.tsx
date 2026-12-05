@@ -448,13 +448,6 @@ function DraggableRow({ row }: { row: Row<DataTableItem> }) {
   );
 }
 
-const VIEWS = [
-  { value: "outline", label: "Outline" },
-  { value: "past-performance", label: "Past Performance" },
-  { value: "key-personnel", label: "Key Personnel" },
-  { value: "focus-documents", label: "Focus Documents" },
-] as const;
-
 /** `items` in the order of `labels`; rows that share a header keep their order. */
 function reorderByLabels(items: DataTableItem[], labels: readonly string[]) {
   const pool = [...items];
@@ -486,16 +479,9 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
     pageSize: 10,
   });
   const [activeView, setActiveView] = useState("outline");
-  // The tab strip is hidden in narrow layouts, so an agent may name a view by
-  // its label ("Past Performance"); keep the view's value either way.
-  const selectView = useCallback((view: string | null) => {
-    const found = VIEWS.find(
-      (entry) =>
-        entry.value === view ||
-        entry.label.toLowerCase() === view?.toLowerCase()
-    );
-    if (found) {
-      setActiveView(found.value);
+  const selectView = useCallback((view: string) => {
+    if (view) {
+      setActiveView(view);
     }
   }, []);
   const sortableId = useId();

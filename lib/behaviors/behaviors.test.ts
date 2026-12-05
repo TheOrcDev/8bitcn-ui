@@ -132,6 +132,38 @@ describe("scoping", () => {
     expect(scoped.step.ref).toBe("c2");
   });
 
+  it("sends a press with an item to the menu, not its trigger", () => {
+    document.body.innerHTML = `<button id="t">Columns</button><div id="m"></div>`;
+    const elements: Record<string, HTMLElement | null> = {
+      c1: document.getElementById("t"),
+      c2: document.getElementById("m"),
+    };
+    const snapshot: AgentComponent[] = [
+      { ref: "c1", component: "button", label: "Columns", actions: ["press"] },
+      {
+        ref: "c2",
+        component: "menu",
+        label: "Columns",
+        actions: ["setOpen", "press"],
+      },
+    ];
+    const elementOf = (ref: string) => elements[ref] ?? null;
+    const withItem = scopeStep(
+      { ref: "Columns", action: "press", args: ["status"] },
+      snapshot,
+      elementOf,
+      document.body
+    );
+    expect(withItem.step.ref).toBe("c2");
+    const bare = scopeStep(
+      { ref: "Columns", action: "press" },
+      snapshot,
+      elementOf,
+      document.body
+    );
+    expect(bare.error).toContain("names 2 components");
+  });
+
   it("fails a label that names two components in the preview", () => {
     const { elementOf, snapshot } = fixture();
     const scoped = scopeStep(
