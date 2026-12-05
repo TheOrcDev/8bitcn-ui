@@ -87,6 +87,17 @@ export default function DuelBlock({
     setRound((r) => r + 1);
   }, [round, winner, left.name, right.name]);
 
+  // The bars are controlled: damage, heals and an agent's setValue on a
+  // fighter's bar land here, so the HP text and the winner follow them.
+  const setLeftHp = useCallback(
+    (hp: number) => setLeft((f) => ({ ...f, hp })),
+    []
+  );
+  const setRightHp = useCallback(
+    (hp: number) => setRight((f) => ({ ...f, hp })),
+    []
+  );
+
   const handleReset = useCallback(() => {
     setLeft(leftFighter);
     setRight(rightFighter);
@@ -118,7 +129,13 @@ export default function DuelBlock({
                   {left.hp}/{left.maxHp}
                 </span>
               </div>
-              <HealthBar value={(left.hp / left.maxHp) * 100} variant="retro" />
+              <HealthBar
+                aria-label={left.name}
+                max={left.maxHp}
+                onValueChange={setLeftHp}
+                value={left.hp}
+                variant="retro"
+              />
             </div>
             <Image
               alt={left.name}
@@ -161,7 +178,13 @@ export default function DuelBlock({
                   {right.hp}/{right.maxHp}
                 </span>
               </div>
-              <HealthBar value={(right.hp / right.maxHp) * 100} variant="retro" />
+              <HealthBar
+                aria-label={right.name}
+                max={right.maxHp}
+                onValueChange={setRightHp}
+                value={right.hp}
+                variant="retro"
+              />
             </div>
             <Image
               alt={right.name}
@@ -189,7 +212,13 @@ export default function DuelBlock({
                   {left.hp}/{left.maxHp}
                 </span>
               </div>
-              <HealthBar value={(left.hp / left.maxHp) * 100} variant="retro" />
+              <HealthBar
+                aria-label={left.name}
+                max={left.maxHp}
+                onValueChange={setLeftHp}
+                value={left.hp}
+                variant="retro"
+              />
             </div>
             <Image
               alt={left.name}
@@ -231,7 +260,13 @@ export default function DuelBlock({
                   {right.hp}/{right.maxHp}
                 </span>
               </div>
-              <HealthBar value={(right.hp / right.maxHp) * 100} variant="retro" />
+              <HealthBar
+                aria-label={right.name}
+                max={right.maxHp}
+                onValueChange={setRightHp}
+                value={right.hp}
+                variant="retro"
+              />
             </div>
             <Image
               alt={right.name}
