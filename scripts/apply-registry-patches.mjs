@@ -33,9 +33,12 @@ const KNOWN_KEYS = new Set([
   "legacy",
 ]);
 
-const COMPAT_PATH = "components/ui/8bit/lib/compat.ts";
 const UI_SDK_IMPORT = /from\s+["']@ui-sdk\/(?:react|core)[/"']/;
-const COMPAT_IMPORT = /from\s+["']@\/components\/ui\/8bit\/lib\/compat["']/;
+// Shared support files an 8bit file can import: the compat adapter and the
+// custom primitives. An item ships every one its files import, transitively.
+const SUPPORT_IMPORT =
+  /from\s+["']@\/(components\/ui\/8bit\/(lib|primitives)\/[\w-]+)["']/g;
+const SUPPORT_EXTENSIONS = [".ts", ".tsx"];
 const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
 const LAYER_DOCS =
   'Built on UI SDK. Put @import "@ui-sdk/core/layer.css"; on the first line of your global CSS, above @import "tailwindcss" (the shadcn CLI can\'t place it there for you).';
@@ -180,7 +183,14 @@ const patchPaths = existsSync(dir)
         (file) =>
           only.length === 0 || only.includes(file.slice(0, -SUFFIX.length))
       )
-      .sort()
+      // legacy-<name> items exist only after <name>'s patch creates them, so
+      // patches for legacy items run last ("legacy-mana-bar" sorts before
+      // "mana-bar").
+      .sort(
+        (a, b) =>
+          Number(a.startsWith("legacy-")) - Number(b.startsWith("legacy-")) ||
+          a.localeCompare(b)
+      )
   : [];
 
 for (const file of patchPaths) {
@@ -199,25 +209,46 @@ const uiSdkDeps = ["@ui-sdk/react", "@ui-sdk/core"].map(
   (name) => `${name}@${pkg.dependencies[name]}`
 );
 
-function shippedSources(item) {
-  return item.files
-    .map((entry) => join(root, entry.path))
-    .filter((path) => SOURCE_FILE.test(path) && existsSync(path))
-    .map((path) => readFileSync(path, "utf8"));
+function readSource(path) {
+  const full = join(root, path);
+  return SOURCE_FILE.test(path) && existsSync(full)
+    ? readFileSync(full, "utf8")
+    : "";
+}
+
+/** `components/ui/8bit/primitives/hud-bar` → its file entry, if it exists. */
+function supportEntry(base, folder) {
+  const path = SUPPORT_EXTENSIONS.map((ext) => base + ext).find((candidate) =>
+    existsSync(join(root, candidate))
+  );
+  if (!path) {
+    return;
+  }
+  const type = folder === "lib" ? "registry:lib" : "registry:component";
+  return { path, type, target: path };
+}
+
+/** Adds the support files the item's files import, following their imports. */
+function addSupportFiles(item) {
+  const queue = item.files.map((entry) => entry.path);
+  // for...of also visits paths pushed while it runs.
+  for (const path of queue) {
+    for (const match of readSource(path).matchAll(SUPPORT_IMPORT)) {
+      const entry = supportEntry(match[1], match[2]);
+      if (entry && !item.files.some((file) => file.path === entry.path)) {
+        item.files = [...item.files, entry];
+        queue.push(entry.path);
+      }
+    }
+  }
 }
 
 function syncUiSdk(item) {
-  const sources = shippedSources(item);
+  addSupportFiles(item);
+  const sources = item.files.map((entry) => readSource(entry.path));
   if (sources.some((source) => UI_SDK_IMPORT.test(source))) {
     item.dependencies = addDeps(item.dependencies, uiSdkDeps);
     item.docs ??= LAYER_DOCS;
-  }
-  const needsCompat = sources.some((source) => COMPAT_IMPORT.test(source));
-  if (needsCompat && !item.files.some((entry) => entry.path === COMPAT_PATH)) {
-    item.files = [
-      ...item.files,
-      { path: COMPAT_PATH, type: "registry:lib", target: COMPAT_PATH },
-    ];
   }
 }
 

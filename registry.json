@@ -698,20 +698,31 @@
           "target": "components/ui/8bit/enemy-health-display.tsx"
         },
         {
-          "path": "components/ui/8bit/health-bar.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/health-bar.tsx"
-        },
-        {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/enemy-health-display.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/enemy-health-display.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-enemy-health-display for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -719,7 +730,7 @@
       "type": "registry:component",
       "title": "8-bit Health Bar",
       "description": "A simple 8-bit health bar component",
-      "registryDependencies": ["progress"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/health-bar.tsx",
@@ -727,15 +738,25 @@
           "target": "components/ui/8bit/health-bar.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-health-bar for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ]
     },
     {
@@ -751,15 +772,25 @@
           "target": "components/ui/8bit/mana-bar.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-mana-bar for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ]
     },
     {
@@ -775,15 +806,25 @@
           "target": "components/ui/8bit/xp-bar.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-xp-bar for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ]
     },
     {
@@ -791,7 +832,11 @@
       "type": "registry:block",
       "title": "8-bit Game Progress",
       "description": "A simple 8-bit game progress component",
-      "dependencies": ["@radix-ui/react-progress"],
+      "dependencies": [
+        "@radix-ui/react-progress",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "categories": ["gaming"],
       "registryDependencies": ["card", "progress"],
       "files": [
@@ -823,8 +868,19 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "dialogue",
@@ -1849,8 +1905,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "quest-log",
@@ -2300,8 +2371,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "victory-screen",
@@ -3781,6 +3867,107 @@
           "path": "components/ui/8bit/legacy/switch.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/switch.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-enemy-health-display",
+      "type": "registry:component",
+      "title": "8-bit Enemy Health Display (legacy Radix)",
+      "description": "A retro-styled enemy health display component with health bar, name, and level. Radix-based version kept for one release cycle; prefer @8bitcn/enemy-health-display.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/enemy-health-display.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/enemy-health-display.tsx"
+        },
+        {
+          "path": "components/ui/8bit/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/legacy/health-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/health-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "legacy-health-bar",
+      "type": "registry:component",
+      "title": "8-bit Health Bar (legacy Radix)",
+      "description": "A simple 8-bit health bar component. Radix-based version kept for one release cycle; prefer @8bitcn/health-bar.",
+      "registryDependencies": ["progress"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/health-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/health-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-mana-bar",
+      "type": "registry:component",
+      "title": "8-bit Mana Bar (legacy Radix)",
+      "description": "A simple 8-bit mana bar component. Radix-based version kept for one release cycle; prefer @8bitcn/mana-bar.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/mana-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/mana-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-xp-bar",
+      "type": "registry:component",
+      "title": "8-bit XP Bar (legacy Radix)",
+      "description": "A simple 8-bit XP bar component with level up animation. Radix-based version kept for one release cycle; prefer @8bitcn/xp-bar.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/xp-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/xp-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",
