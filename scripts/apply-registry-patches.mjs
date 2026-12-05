@@ -18,6 +18,7 @@ const registryPath = join(root, "registry.json");
 const dir = join(root, "behaviors");
 const SUFFIX = ".registry.json";
 const LEGACY_DIR = "components/ui/8bit/legacy";
+const TRAILING_PERIOD = /\.$/;
 const KNOWN_KEYS = new Set([
   "$schema",
   "item",
@@ -79,7 +80,7 @@ function legacyCopy(item) {
     ...item,
     name,
     title: `${item.title} (legacy Radix)`,
-    description: `${item.description} Radix-based version kept for one release cycle; prefer @8bitcn/${item.name}.`,
+    description: `${item.description.replace(TRAILING_PERIOD, "")}. Radix-based version kept for one release cycle; prefer @8bitcn/${item.name}.`,
     files: item.files.map((file) => {
       const own = file.path === `components/ui/8bit/${item.name}.tsx`;
       return own ? { ...file, path: `${LEGACY_DIR}/${item.name}.tsx` } : file;
