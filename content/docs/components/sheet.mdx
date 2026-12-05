@@ -35,13 +35,11 @@ import ComponentPreview from "@/components/component-preview";
     <SheetContent>
       <SheetHeader>
         <SheetTitle>Edit profile</SheetTitle>
-        <SheetDescription className="text-xs">
-          Make changes to your profile here. Click save when you&apos;re done.
-        </SheetDescription>
+        <SheetDescription className="text-xs">Make changes to your profile here. Click save when you&apos;re done.</SheetDescription>
       </SheetHeader>
       <div className="p-4 flex flex-col gap-4">
-        <Label>Name</Label>
-        <Input placeholder="Project name" />
+        <Label htmlFor="sheet-name">Name</Label>
+        <Input id="sheet-name" placeholder="Project name" />
       </div>
       <SheetFooter className="flex-row-reverse">
         <SheetClose asChild>
@@ -50,6 +48,29 @@ import ComponentPreview from "@/components/component-preview";
       </SheetFooter>
     </SheetContent>
   </Sheet>
+</ComponentPreview>
+
+<ComponentPreview title="Sheet sides" name="sheet">
+  <div className="flex flex-wrap gap-4">
+    {[
+      { side: "top", label: "Top", title: "Quest alerts", text: "A new quest is waiting at the guild hall." },
+      { side: "right", label: "Right", title: "Inventory", text: "3 potions, 1 iron sword, 120 gold." },
+      { side: "bottom", label: "Bottom", title: "Party chat", text: "Mage: Ready when you are." },
+      { side: "left", label: "Left", title: "World map", text: "You are in the Pixel Forest." },
+    ].map(({ side, label, title, text }) => (
+      <Sheet key={side}>
+        <SheetTrigger asChild>
+          <Button variant="outline">{label}</Button>
+        </SheetTrigger>
+        <SheetContent side={side}>
+          <SheetHeader>
+            <SheetTitle>{title}</SheetTitle>
+            <SheetDescription className="text-xs">{text}</SheetDescription>
+          </SheetHeader>
+        </SheetContent>
+      </Sheet>
+    ))}
+  </div>
 </ComponentPreview>
 
 ## Installation
