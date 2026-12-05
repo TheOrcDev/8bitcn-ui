@@ -1,0 +1,11 @@
+{
+  "item": "date-picker",
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "removeRegistryDependencies": ["button", "calendar", "popover", "select"],
+  "removeFiles": ["components/ui/8bit/popover.tsx"]
+}

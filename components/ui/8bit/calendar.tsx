@@ -117,13 +117,13 @@ export type CalendarProps = Omit<
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-const toISODate = (date: Date) =>
+export const toISODate = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 const toISOMonth = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}`;
 
-const fromISODate = (iso: string) => {
+export const fromISODate = (iso: string) => {
   const [year, month, day = 1] = iso.split("-").map(Number);
   return new Date(year, month - 1, day);
 };
@@ -409,6 +409,89 @@ function CaptionDropdowns({
   );
 }
 
+export interface CalendarMonthsProps {
+  captionLayout?: CaptionLayout;
+  endMonth?: Date;
+  /** The first month shown, like `"2026-10"`, for the selects and captions. */
+  month?: string;
+  months?: number;
+  /** Shows a month the caption selects picked. */
+  onMonthSelect?: (month: string) => void;
+  startMonth?: Date;
+}
+
+/**
+ * The 8-bit nav, captions and grids, for any UI SDK calendar root: a
+ * `Calendar` or a Date Picker's popup.
+ */
+export function CalendarMonths({
+  captionLayout = "label",
+  endMonth,
+  month,
+  months = 1,
+  onMonthSelect,
+  startMonth,
+}: CalendarMonthsProps) {
+  const offsets = Array.from({ length: months }, (_, offset) => offset);
+  const hasDropdowns = captionLayout !== "label" && month !== undefined;
+
+  return (
+    <div className="relative flex flex-col gap-4 md:flex-row">
+      <div className="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
+        <CalendarPrevious className={navButtonClass}>
+          <ChevronLeft />
+        </CalendarPrevious>
+        <CalendarNext className={navButtonClass}>
+          <ChevronRight />
+        </CalendarNext>
+      </div>
+      {offsets.map((offset) => (
+        <div className="flex w-full flex-col gap-4" key={offset}>
+          <div className="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
+            {hasDropdowns && offset === 0 ? (
+              <CaptionDropdowns
+                endMonth={endMonth}
+                layout={captionLayout}
+                month={month}
+                onMonthChange={(next) => onMonthSelect?.(next)}
+                startMonth={startMonth}
+              />
+            ) : null}
+            {!hasDropdowns && months === 1 ? (
+              <CalendarHeading className="font-medium text-xs" />
+            ) : null}
+            {!hasDropdowns && months > 1 && month ? (
+              <span aria-hidden="true" className="font-medium text-xs">
+                {monthLabel(month, offset)}
+              </span>
+            ) : null}
+          </div>
+          <CalendarGrid className="w-full border-collapse" offset={offset}>
+            <CalendarWeekdays className="[&>tr]:flex">
+              {(index) => (
+                <CalendarWeekday
+                  className="flex-1 select-none rounded-md font-normal text-[0.8rem] text-muted-foreground"
+                  index={index}
+                />
+              )}
+            </CalendarWeekdays>
+            <CalendarWeeks className="[&>tr>td]:w-full [&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full">
+              {(cell) => (
+                <CalendarDay className={dayCellClass} value={cell.date}>
+                  {(day) => <DayButton state={day} />}
+                </CalendarDay>
+              )}
+            </CalendarWeeks>
+          </CalendarGrid>
+        </div>
+      ))}
+      {!hasDropdowns && months > 1 ? (
+        <CalendarHeading className="sr-only" />
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * A UI SDK calendar with react-day-picker's props: `mode`, `selected` and
  * `onSelect` take `Date`s, and `disabled` takes its matchers. Agents pick with
@@ -445,7 +528,6 @@ function Calendar(props: CalendarProps) {
   const [controller] = useState(() => createCalendarController());
   const isControlled = "selected" in props;
   const months = Math.max(1, Math.floor(numberOfMonths));
-  const offsets = Array.from({ length: months }, (_, offset) => offset);
 
   return (
     <div
@@ -498,59 +580,14 @@ function Calendar(props: CalendarProps) {
         weekStartsOn={weekStartsOn}
       >
         {(state) => (
-          <div className="relative flex flex-col gap-4 md:flex-row">
-            <div className="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
-              <CalendarPrevious className={navButtonClass}>
-                <ChevronLeft />
-              </CalendarPrevious>
-              <CalendarNext className={navButtonClass}>
-                <ChevronRight />
-              </CalendarNext>
-            </div>
-            {offsets.map((offset) => (
-              <div className="flex w-full flex-col gap-4" key={offset}>
-                <div className="flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)">
-                  {captionLayout !== "label" && offset === 0 ? (
-                    <CaptionDropdowns
-                      endMonth={endMonth}
-                      layout={captionLayout}
-                      month={state.month}
-                      onMonthChange={(next) => controller.setMonth(next)}
-                      startMonth={startMonth}
-                    />
-                  ) : null}
-                  {captionLayout === "label" && months === 1 ? (
-                    <CalendarHeading className="font-medium text-xs" />
-                  ) : null}
-                  {captionLayout === "label" && months > 1 ? (
-                    <span aria-hidden="true" className="font-medium text-xs">
-                      {monthLabel(state.month, offset)}
-                    </span>
-                  ) : null}
-                </div>
-                <CalendarGrid className="w-full border-collapse" offset={offset}>
-                  <CalendarWeekdays className="[&>tr]:flex">
-                    {(index) => (
-                      <CalendarWeekday
-                        className="flex-1 select-none rounded-md font-normal text-[0.8rem] text-muted-foreground"
-                        index={index}
-                      />
-                    )}
-                  </CalendarWeekdays>
-                  <CalendarWeeks className="[&>tr>td]:w-full [&>tr]:mt-2 [&>tr]:flex [&>tr]:w-full">
-                    {(cell) => (
-                      <CalendarDay className={dayCellClass} value={cell.date}>
-                        {(day) => <DayButton state={day} />}
-                      </CalendarDay>
-                    )}
-                  </CalendarWeeks>
-                </CalendarGrid>
-              </div>
-            ))}
-            {captionLayout === "label" && months > 1 ? (
-              <CalendarHeading className="sr-only" />
-            ) : null}
-          </div>
+          <CalendarMonths
+            captionLayout={captionLayout}
+            endMonth={endMonth}
+            month={state.month}
+            months={months}
+            onMonthSelect={(next) => controller.setMonth(next)}
+            startMonth={startMonth}
+          />
         )}
       </UiCalendar>
 
