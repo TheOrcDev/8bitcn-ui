@@ -1,0 +1,4 @@
+{
+  "item": "player-profile-card",
+  "removeRegistryDependencies": ["avatar", "progress"]
+}
