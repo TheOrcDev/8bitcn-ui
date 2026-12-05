@@ -71,8 +71,11 @@ function AlertDialogPortal({ children }: { children?: React.ReactNode }) {
   return <>{children}</>;
 }
 
+// The Radix version stacked two bg-black/50 overlays (its own and shadcn's
+// inside AlertDialogContent), so the page dimmed to 75%. One layer at 75%
+// keeps that look.
 const overlayClassName =
-  "fixed inset-0 z-50 bg-black/50 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0";
+  "fixed inset-0 z-50 bg-black/75 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0";
 
 /** Dims the page. AlertDialogContent already renders one, as Radix's did. */
 function AlertDialogOverlay({
