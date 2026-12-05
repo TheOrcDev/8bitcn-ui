@@ -1,53 +1,98 @@
-import { type BitProgressProps, Progress } from "@/components/ui/8bit/progress";
+"use client";
+
+import type { HudBarReason } from "@/components/ui/8bit/primitives/hud-bar";
+import {
+  HudBarBorder,
+  HudBarFrame,
+  HudBarTrack,
+  hudTrackClassName,
+  useHudBar,
+} from "@/components/ui/8bit/primitives/hud-bar-parts";
+import type { ChangeDetails } from "@ui-sdk/core";
+
 import { cn } from "@/lib/utils";
 
-interface XpBarProps extends React.ComponentProps<"div"> {
+import "@/components/ui/8bit/styles/retro.css";
+
+interface XpBarProps extends Omit<React.ComponentProps<"div">, "defaultValue"> {
   className?: string;
-  props?: BitProgressProps;
-  variant?: "retro" | "default";
-  value?: number;
+  /** Uncontrolled start, when `value` is left out. */
+  defaultValue?: number;
   levelUpMessage?: string;
+  /** Percent at or under which the bar reads low (`data-low`). Defaults to 30. */
+  lowThreshold?: number;
+  /** Defaults to 100. */
+  max?: number;
+  /** Makes `value` controlled: changes (also an agent's) ask here. */
+  onValueChange?: (value: number, details: ChangeDetails<HudBarReason>) => void;
+  /** @deprecated Ignored, as it always was. Kept so existing call sites compile. */
+  props?: object;
+  value?: number;
+  variant?: "retro" | "default";
 }
 
 export default function XpBar({
   className,
   variant,
   value,
+  defaultValue,
+  max,
+  lowThreshold,
+  onValueChange,
   levelUpMessage = "LEVEL UP!",
+  props: _ignored,
   ...props
 }: XpBarProps) {
-  const isLevelUp = value === 100;
+  const bar = useHudBar({
+    value,
+    defaultValue,
+    max,
+    lowThreshold,
+    onValueChange,
+  });
+
+  // The track's height stays h-2, as before: `className` sizes the outer box.
+  const track = (
+    <HudBarTrack
+      aria-label="XP"
+      {...props}
+      className={cn(hudTrackClassName, "h-2", "retro")}
+      fillClassName="bg-yellow-500"
+      handle={bar}
+      variant={variant}
+    />
+  );
 
   return (
-    <div className={cn("relative", className)}>
-      <Progress
-        {...props}
-        value={value}
-        variant={variant}
-        className={cn(isLevelUp && "animate-pulse")}
-        progressBg="bg-yellow-500"
-      />
-      {isLevelUp && (
-        <div
-          className={cn(
-            "retro",
-            "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
-            "text-[0.625rem] text-black",
-            "pointer-events-none whitespace-nowrap z-10",
-            "drop-shadow-[1px_1px_0_#fff] [text-shadow:1px_1px_0_#fff,-1px_-1px_0_#fff,1px_-1px_0_#fff,-1px_1px_0_#fff]",
-            "animate-[blink_0.5s_step-end_infinite]"
-          )}
-        >
-          {levelUpMessage}
-        </div>
-      )}
-      <style>{`
+    <HudBarFrame className={cn("relative", className)} handle={bar}>
+      {(state) => (
+        <>
+          <div className={cn("relative w-full", state.full && "animate-pulse")}>
+            {track}
+            <HudBarBorder />
+          </div>
+          {state.full ? (
+            <div
+              className={cn(
+                "retro",
+                "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
+                "text-[0.625rem] text-black",
+                "pointer-events-none whitespace-nowrap z-10",
+                "drop-shadow-[1px_1px_0_#fff] [text-shadow:1px_1px_0_#fff,-1px_-1px_0_#fff,1px_-1px_0_#fff,-1px_1px_0_#fff]",
+                "animate-[blink_0.5s_step-end_infinite]"
+              )}
+            >
+              {levelUpMessage}
+            </div>
+          ) : null}
+          <style>{`
         @keyframes blink {
           0%, 100% { opacity: 1; }
           50% { opacity: 0; }
         }
       `}</style>
-    </div>
+        </>
+      )}
+    </HudBarFrame>
   );
 }
-

@@ -1,0 +1,11 @@
+{
+  "item": "legacy-enemy-health-display",
+  "removeFiles": ["components/ui/8bit/health-bar.tsx"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/legacy/health-bar.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/health-bar.tsx"
+    }
+  ]
+}

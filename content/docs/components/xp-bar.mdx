@@ -23,7 +23,7 @@ import ComponentPreview from "@/components/component-preview";
         <span>XP</span>
         <span>65%</span>
       </div>
-      <XpBar value={65} />
+      <XpBar value={65} aria-label="Default XP" />
     </div>
     <div>
       <p className="text-sm text-muted-foreground mb-2">Retro XP bar</p>
@@ -31,7 +31,7 @@ import ComponentPreview from "@/components/component-preview";
         <span>XP</span>
         <span>45%</span>
       </div>
-      <XpBar value={45} variant="retro" />
+      <XpBar value={45} variant="retro" aria-label="Retro XP" />
     </div>
     <div>
       <p className="text-sm text-muted-foreground mb-2">Level Up! (100%)</p>
@@ -39,7 +39,7 @@ import ComponentPreview from "@/components/component-preview";
         <span>XP</span>
         <span>100%</span>
       </div>
-      <XpBar value={100} />
+      <XpBar value={100} aria-label="Level up XP" />
     </div>
   </div>
 </ComponentPreview>

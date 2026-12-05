@@ -18,24 +18,20 @@ import ComponentPreview from "@/components/component-preview";
 <ComponentPreview title="8-bit Mana Bar component" name="mana-bar">
   <div className="md:min-w-[300px] min-w-[200px] flex flex-col gap-8">
     <div>
-      <p className="text-sm text-muted-foreground mb-2">
-        Default mana bar
-      </p>
+      <p className="text-sm text-muted-foreground mb-2">Default mana bar</p>
       <div className="flex justify-between text-sm mb-2 retro">
         <span>Mana</span>
         <span>75%</span>
       </div>
-      <ManaBar value={75} />
+      <ManaBar value={75} aria-label="Default mana" />
     </div>
     <div>
-      <p className="text-sm text-muted-foreground mb-2">
-        Retro mana bar
-      </p>
+      <p className="text-sm text-muted-foreground mb-2">Retro mana bar</p>
       <div className="flex justify-between text-sm mb-2 retro">
         <span>Mana</span>
         <span>45%</span>
       </div>
-      <ManaBar value={45} variant="retro" />
+      <ManaBar value={45} variant="retro" aria-label="Retro mana" />
     </div>
   </div>
 </ComponentPreview>
