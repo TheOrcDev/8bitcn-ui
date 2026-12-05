@@ -17,7 +17,7 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Radio Group component" name="radio-group">
-  <RadioGroup defaultValue="comfortable">
+  <RadioGroup aria-label="Density" defaultValue="comfortable">
     <div className="flex items-center space-x-2">
       <RadioGroupItem value="default" id="r1" />
       <Label htmlFor="r1">Default</Label>
@@ -49,7 +49,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/8bit/radio-group"
 ```
 
 ```tsx
-<RadioGroup defaultValue="comfortable">
+<RadioGroup aria-label="Density" defaultValue="comfortable">
   <div className="flex items-center space-x-2">
     <RadioGroupItem value="default" id="r1" />
     <Label htmlFor="r1">Default</Label>
