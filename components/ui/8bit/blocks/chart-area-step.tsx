@@ -1,6 +1,7 @@
 "use client";
 
 import { Activity } from "lucide-react";
+import type { ComponentProps } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 import {
@@ -29,9 +30,11 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export default function ChartAreaStep() {
+export default function ChartAreaStep(
+  props: Omit<ComponentProps<"div">, "children">
+) {
   return (
-    <ChartContainer config={chartConfig}>
+    <ChartContainer config={chartConfig} {...props}>
       <AreaChart
         data={chartData}
         margin={{

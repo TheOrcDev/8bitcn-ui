@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 
 import {
@@ -31,9 +32,11 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export default function ChartBarMultiple() {
+export default function ChartBarMultiple(
+  props: Omit<ComponentProps<"div">, "children">
+) {
   return (
-    <ChartContainer config={chartConfig}>
+    <ChartContainer config={chartConfig} {...props}>
       <BarChart data={chartData}>
         <CartesianGrid vertical={false} />
         <XAxis

@@ -1,9 +1,14 @@
 "use client";
 
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import * as React from "react";
 
 import * as RechartsPrimitive from "recharts";
 
+import {
+  type ChartRow,
+  chart,
+} from "@/components/ui/8bit/primitives/chart";
 import { cn } from "@/lib/utils";
 
 // Format: { THEME_NAME: CSS_SELECTOR }
@@ -21,6 +26,8 @@ export type ChartConfig = {
 
 type ChartContextProps = {
   config: ChartConfig;
+  /** The point `highlight` picked, whose tooltip stays shown. */
+  highlighted: number | null;
 };
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
@@ -35,38 +42,61 @@ function useChart() {
   return context;
 }
 
+function dataOf(children: React.ReactNode): readonly ChartRow[] | undefined {
+  if (!React.isValidElement(children)) {
+    return;
+  }
+  const { data } = children.props as { data?: unknown };
+  return Array.isArray(data) ? (data as ChartRow[]) : undefined;
+}
+
 function ChartContainer({
   id,
   className,
   children,
   config,
+  data,
+  labelKey,
   ...props
-}: React.ComponentProps<"div"> & {
+}: Omit<React.ComponentProps<"div">, "children"> & {
   config: ChartConfig;
   children: React.ComponentProps<
     typeof RechartsPrimitive.ResponsiveContainer
   >["children"];
+  /** The plotted rows, for the agent snapshot. Defaults to the chart's own `data`. */
+  data?: readonly ChartRow[];
+  /** The row field that names each point. Defaults to the first text field. */
+  labelKey?: string;
 }) {
   const uniqueId = React.useId();
   const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+  const handle = usePrimitive(chart, {
+    config,
+    data: data ?? dataOf(children),
+    labelKey,
+  });
 
-  return (
-    <ChartContext.Provider value={{ config }}>
-      <div
-        data-slot="chart"
-        data-chart={chartId}
-        className={cn(
-          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
-          className
-        )}
-        {...props}
-      >
-        <ChartStyle id={chartId} config={config} />
-        <RechartsPrimitive.ResponsiveContainer>
-          {children}
-        </RechartsPrimitive.ResponsiveContainer>
-      </div>
-    </ChartContext.Provider>
+  return usePart(
+    handle,
+    "root",
+    {},
+    {
+      ...({ "data-chart": chartId } as React.ComponentProps<"div">),
+      className: cn(
+        "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+        className
+      ),
+      ...props,
+      children: ({ highlighted }) => (
+        <ChartContext.Provider value={{ config, highlighted }}>
+          <ChartStyle id={chartId} config={config} />
+          <RechartsPrimitive.ResponsiveContainer>
+            {children}
+          </RechartsPrimitive.ResponsiveContainer>
+        </ChartContext.Provider>
+      ),
+    },
+    "div"
   );
 }
 
@@ -103,7 +133,27 @@ ${colorConfig
   );
 };
 
-const ChartTooltip = RechartsPrimitive.Tooltip;
+/**
+ * Recharts' Tooltip, held open on the point the chart's `highlight` action
+ * picked. Without a highlight it follows the pointer and keyboard as usual.
+ */
+function ChartTooltip(
+  props: React.ComponentProps<typeof RechartsPrimitive.Tooltip>
+) {
+  const highlighted = React.useContext(ChartContext)?.highlighted ?? null;
+
+  if (highlighted === null) {
+    return <RechartsPrimitive.Tooltip {...props} />;
+  }
+
+  return (
+    <RechartsPrimitive.Tooltip
+      {...props}
+      active={props.active ?? true}
+      defaultIndex={highlighted}
+    />
+  );
+}
 
 function ChartTooltipContent({
   active,
