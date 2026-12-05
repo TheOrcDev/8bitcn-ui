@@ -1,0 +1,147 @@
+# Behaviors
+
+Every 8bitcn registry item declares what a person (or an agent) can do with it
+in `behaviors/<item>.behaviors.ts`. The same file drives three things:
+
+- **The ▶ Test button** on the item's docs page, which plays the behaviors live
+  on the real preview, step by step, with pass or fail per behavior.
+- **CI**: `test/behaviors.e2e.ts` opens the built docs and runs the same
+  behaviors through `window.__8bitcn.behaviors.run(name)`.
+- **Agent-first docs** later (Phase 4): published as `/r/behaviors/<item>.json`.
+
+Behaviors never ship into user projects. They live in this folder, not next to
+the component.
+
+## The shape of a file
+
+```ts
+// behaviors/switch.behaviors.ts
+import { defineBehaviors } from "@/lib/behaviors/define";
+
+export default defineBehaviors({
+  item: "switch", // registry name, must match the file name
+  behaviors: [
+    {
+      id: "turn-on", // kebab-case, unique in the file
+      title: "Turn on Airplane mode", // shown in the player
+      intent: "Enable the setting", // one line for agents
+      steps: [{ ref: "Airplane mode", action: "setChecked", args: [true] }],
+      expect: [{ ref: "Airplane mode", state: { checked: true } }],
+    },
+  ],
+});
+```
+
+`defineBehaviors` validates the file when it loads, so a mistake fails
+`pnpm test` (see `lib/behaviors/behavior-files.test.ts`) before it reaches the
+player.
+
+### Steps
+
+Steps are exactly UI SDK `act()` steps: `{ ref, action, args }`, nothing else.
+An outside agent can replay them as written. See
+`node_modules/@ui-sdk/react/docs/agents.md` (sections "act" and "How a Step
+Finds Its Component").
+
+- `ref` is a label (`"Theme"`), a kind (`"slider"`), a place and a label
+  (`"dialog > Name"`, `"Email > Weekly digest"`), or a button's text for
+  `press` (`"Open Dialog"`). Labels match whole words, ignoring case and
+  accents.
+- `action` is one the component lists in `agent.snapshot()`:
+  `press`, `setValue`, `setChecked`, `setOpen`, `clear`, `toggle`, `next`, …
+  The built-in `expect` action checks a value without changing it.
+- `args` is always a list: `args: [true]`, `args: ["Dark"]`.
+
+The runner sends steps one at a time and first rewrites each label to the
+concrete ref (`c7`) **inside this preview**, so two previews on one page that
+both have a "Theme" select never clash. Names it can't pin down (a button's
+text, a field behind a closed tab) go to the bridge as written.
+
+Behaviors run in order and share state: behavior 3 starts where behavior 2
+left off. The player remounts the preview before each full run.
+
+### Expectations
+
+Checked after the steps. The runner polls for up to 1.5 s, so popups that
+animate and parents that commit late still pass.
+
+| Expectation | Passes when |
+| --- | --- |
+| `{ ref, state: { open: true } }` | The snapshot entry contains these keys and values (subset match; strings ignore case). Add `component: "dialog"` to pick between a trigger and its popup. |
+| `{ ref, absent: true }` | Nothing in the preview has that name any more (a closed popup that unmounts). |
+| `{ ref, refused: "No item \"Sepia\"" }` | A step failed and the bridge's error contains this text. Use it to prove bounds and closed lists. |
+| `{ change: { key: "value", ref: "Theme", value: "dark", source: "agent" } }` | A change with these fields was reported through `subscribe()` while the steps ran. |
+| `{ dom: { selector, role, name, text, count } }` | The preview's DOM has at least `count` (default 1) matching elements. For static items. |
+
+### Inputs and placeholders
+
+```ts
+inputs: { name: { type: "string", default: "Hyrule" } },
+steps: [{ ref: "dialog > Name", action: "setValue", args: ["{{name}}"] }],
+expect: [{ ref: "dialog > Name", state: { value: "{{name}}" } }],
+```
+
+A string that is exactly `"{{name}}"` becomes the typed input value (a number
+stays a number). Every placeholder needs a declared input.
+
+### Flags
+
+- `needsPerson: true`: the target carries `data-agent-confirm`. The player
+  shows "needs a person" and skips it; CI skips it too.
+- `ciOnly: true` with `pattern: { name: "dialog", ref: "Edit profile" }`: runs
+  `checkPattern` from `@ui-sdk/core/testing` (ARIA roles and keyboard) in CI
+  only. Hidden in the player. Patterns: listbox, menu, menubar, tabs,
+  radio-group, toolbar, tree, dialog, alertdialog, disclosure, accordion,
+  combobox, slider, switch, checkbox.
+- `previewTitle: "Button variants"`: run in that preview instead of the first
+  preview with this item's name. A docs page often has several previews with
+  the same `name` (button has four). Without `previewTitle`, a behavior runs in
+  the first one.
+- Spec-level `preview: "other-name"`: when the docs previews use a `name`
+  different from the registry item. Rare.
+
+## Static items (decision Q4)
+
+Items with no interactions (card, badge, alert, skeleton, kbd, …) get a 1–2
+behavior render check with `steps: []` and a `dom` expectation. Value displays
+(progress, HUD bars, avatar) expose a read-only primitive instead and use
+`state` expectations. `badge.behaviors.ts` is the reference render check.
+
+## Writing good behaviors
+
+- One behavior is one thing a user does: "Choose Dark", not "Test select".
+- Cover the happy path, one refusal (unknown item, out of range, disabled),
+  and closing or resetting.
+- Name previews so agents can find them. If the docs preview's control has no
+  label, add a `<Label>` or `aria-label` in the MDX. The bridge finds
+  components by accessible name.
+- Never expect a secret value (OTP, password). It reads `"[redacted]"`. Expect
+  the filled state or the app's result instead.
+- Keep `title` short enough for one line in the player.
+
+## Run them
+
+```sh
+pnpm dev                                    # then press ▶ Test on the docs page
+pnpm test                                   # validates every behaviors file
+pnpm build && BEHAVIORS_ITEMS=switch pnpm test:behaviors   # CI's check, one item
+BEHAVIORS_BASE_URL=http://localhost:3000 BEHAVIORS_ITEMS=switch pnpm test:behaviors  # against pnpm dev
+```
+
+In the browser console on a docs page:
+
+```js
+await window.__8bitcn.behaviors.list()
+await window.__8bitcn.behaviors.run("switch")             // first preview
+await window.__8bitcn.behaviors.run("button", { title: "Button variants" })
+window.__8bitcn.agent.snapshot()                           // what the bridge sees
+```
+
+## Files in this folder
+
+| File | Owner | Purpose |
+| --- | --- | --- |
+| `<item>.behaviors.ts` | The worker for that item | The behaviors. |
+| `<item>.registry.json` | The worker for that item | The item's `registry.json` change, applied by the integrator. See `docs/ui-sdk-worker-guide.md`. |
+| `coverage-allowlist.json` | Integrator | Items without behaviors yet. It only shrinks; the integrator prunes it when a batch merges (`pnpm behaviors:coverage --strict`). |
+| `index.ts` | Generated, git-ignored | Name → lazy import map. Rebuilt by `pnpm dev`, `pnpm build`, `pnpm test` and `pnpm install`. |

@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 // Coverage gate: every registry item needs behaviors/<name>.behaviors.ts,
 // unless behaviors/coverage-allowlist.json lists it. The allowlist may only
-// shrink: an item that has a behaviors file must be taken off it.
+// shrink. Workers don't edit it: an allowlisted item that now has behaviors
+// is a warning, and the integrator prunes it when merging the batch
+// (--strict turns the warning into an error).
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const strict = process.argv.includes("--strict");
 const registry = JSON.parse(readFileSync(join(root, "registry.json"), "utf8"));
 const allowlist = JSON.parse(
   readFileSync(join(root, "behaviors/coverage-allowlist.json"), "utf8")
@@ -54,8 +57,9 @@ if (missing.length > 0) {
   );
 }
 if (stale.length > 0) {
-  failed = true;
-  console.error(
+  failed ||= strict;
+  const log = strict ? console.error : console.warn;
+  log(
     `\nRemove from behaviors/coverage-allowlist.json (they have behaviors now):\n  ${stale.join("\n  ")}`
   );
 }
