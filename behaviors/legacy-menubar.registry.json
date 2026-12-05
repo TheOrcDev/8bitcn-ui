@@ -1,4 +1,8 @@
 {
   "item": "legacy-menubar",
-  "addDependencies": ["@radix-ui/react-menubar"]
+  "addDependencies": [
+    "@radix-ui/react-menubar",
+    "class-variance-authority",
+    "lucide-react"
+  ]
 }

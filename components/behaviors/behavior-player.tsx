@@ -396,10 +396,11 @@ export function BehaviorPlayer({
     }
   }, [autoplay]);
 
-  // Esc stops the run.
+  // Esc stops the run. Only a person's key counts: the runner's own
+  // synthetic Escape (closing a popup in a step) must not stop it.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && abortRef.current) {
+      if (event.key === "Escape" && event.isTrusted && abortRef.current) {
         stop();
       }
     };

@@ -46,7 +46,6 @@ import {
 } from "@tanstack/react-table";
 import { useCallback, useId, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
-import { toast } from "sonner";
 import { z } from "zod";
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
@@ -99,6 +98,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/8bit/tabs";
+import { toast } from "@/components/ui/8bit/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const SAVE_DELAY_MS = 600;
@@ -203,10 +203,10 @@ function InlineNumberForm({
         field === "target" ? { target: result.data } : { limit: result.data };
       onUpdate(item.id, changes);
       setValue(result.data);
-      toast.success(`${label} saved`);
+      toast(`${label} saved`, { type: "success" });
     } catch {
       setError(`Could not save ${label.toLowerCase()}. Try again.`);
-      toast.error(`Could not save ${label.toLowerCase()}`);
+      toast(`Could not save ${label.toLowerCase()}`, { type: "error" });
     } finally {
       setIsPending(false);
     }
@@ -802,9 +802,9 @@ function TableCellViewer({
       await waitForSave();
       onUpdate(item.id, result.data);
       setValues(result.data);
-      toast.success("Section saved");
+      toast("Section saved", { type: "success" });
     } catch {
-      toast.error("Could not save section");
+      toast("Could not save section", { type: "error" });
       setFormError("Could not save changes. Try again.");
     } finally {
       setIsPending(false);

@@ -29,13 +29,21 @@ function Detail({ label, lines }: { label: string; lines: string[] }) {
   if (lines.length === 0) {
     return null;
   }
+  // A step can repeat ("Show Toast · press()" twice), so a line's key counts
+  // the copies before it.
+  const seen = new Map<string, number>();
+  const keyed = lines.map((line) => {
+    const copy = seen.get(line) ?? 0;
+    seen.set(line, copy + 1);
+    return { key: `${line}#${copy}`, line };
+  });
   return (
     <div className="flex flex-col gap-1.5">
       <dt className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
         {label}
       </dt>
-      {lines.map((line) => (
-        <dd className="text-xs leading-relaxed" key={line}>
+      {keyed.map(({ key, line }) => (
+        <dd className="text-xs leading-relaxed" key={key}>
           {code(line)}
         </dd>
       ))}

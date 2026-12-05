@@ -123,7 +123,7 @@
       "type": "registry:component",
       "title": "8-bit Toast",
       "description": "A simple 8-bit toast component",
-      "registryDependencies": ["sonner"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/toast.tsx",
@@ -135,6 +135,11 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-toast for one release cycle. toast() mounts its own region the first time it runs, so you no longer need Sonner's Toaster in your layout; render the exported Toaster yourself to change its side or align.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ]
     },
     {
@@ -2586,6 +2591,11 @@
           "path": "components/ui/8bit/primitives/chart.ts",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/chart.ts"
+        },
+        {
+          "path": "components/ui/8bit/toast.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/toast.tsx"
         }
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
@@ -5186,7 +5196,7 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-context-menu"]
+      "dependencies": ["@radix-ui/react-context-menu", "lucide-react"]
     },
     {
       "name": "legacy-drawer",
@@ -5263,7 +5273,11 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-menubar"]
+      "dependencies": [
+        "@radix-ui/react-menubar",
+        "class-variance-authority",
+        "lucide-react"
+      ]
     },
     {
       "name": "legacy-navigation-menu",
@@ -5333,6 +5347,25 @@
           "path": "components/ui/8bit/legacy/tooltip.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/tooltip.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-toast",
+      "type": "registry:component",
+      "title": "8-bit Toast (legacy Radix)",
+      "description": "A simple 8-bit toast component. Radix-based version kept for one release cycle; prefer @8bitcn/toast.",
+      "registryDependencies": ["sonner"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/toast.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/toast.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",

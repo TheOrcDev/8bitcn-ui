@@ -160,13 +160,15 @@ export function locateInPreview(
  * Rewrites a step's label to the concrete `c#` ref inside this preview, so
  * pages with several previews never clash. Names the runner can't pin down
  * (a button's text, an item behind a closed tab) go to the bridge as written.
+ * A label that fits several components that all take the action is an
+ * `error`: passing it on would let the bridge pick one outside the preview.
  */
 export function scopeStep(
   step: AgentStep,
   snapshot: AgentComponent[],
   elementOf: ElementOf,
   root: Element
-): { element: Element | null; step: AgentStep } {
+): { element: Element | null; error?: string; step: AgentStep } {
   if (isRef(step.ref)) {
     return { element: elementOf(step.ref) ?? null, step };
   }
@@ -182,6 +184,15 @@ export function scopeStep(
     return {
       element: found[0].element ?? null,
       step: { ...step, ref: found[0].entry.ref },
+    };
+  }
+  if (found.length > 1) {
+    return {
+      element: null,
+      error: `"${step.ref}" names ${found.length} components that take ${step.action}: ${found
+        .map(({ entry }) => `${entry.ref} ${entry.label ?? entry.component}`)
+        .join(", ")}`,
+      step,
     };
   }
 
@@ -569,6 +580,18 @@ export async function runBehavior(
         options.elementOf,
         root
       );
+      // Ambiguous even where a refusal is expected: no step ran to refuse.
+      if (scoped.error) {
+        return {
+          ...base,
+          status: "failed",
+          message: scoped.error,
+          checks: [
+            { ok: false, expected: "one component", message: scoped.error },
+          ],
+          durationMs: Date.now() - started,
+        };
+      }
       const info: StepInfo = {
         behavior,
         behaviorIndex,

@@ -1,4 +1,4 @@
 {
   "item": "legacy-context-menu",
-  "addDependencies": ["@radix-ui/react-context-menu"]
+  "addDependencies": ["@radix-ui/react-context-menu", "lucide-react"]
 }

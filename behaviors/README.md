@@ -55,10 +55,15 @@ Finds Its Component").
 The runner sends steps one at a time and first rewrites each label to the
 concrete ref (`c7`) **inside this preview**, so two previews on one page that
 both have a "Theme" select never clash. Names it can't pin down (a button's
-text, a field behind a closed tab) go to the bridge as written.
+text, a field behind a closed tab) go to the bridge as written. A label that
+names two components in the preview that both take the step's action fails
+the behavior: use a more specific ref (`"dialog > Name"`) instead.
 
 Behaviors run in order and share state: behavior 3 starts where behavior 2
-left off. The player remounts the preview before each full run.
+left off. The player remounts the preview before each full run, so every run
+must pass again without a reload. State that lives outside the preview (a toast
+region, a page-wide setting) survives that remount: have the demo own it, as
+`components/examples/toast.tsx` owns its `Toaster`, or put it back as it was.
 
 ### Expectations
 

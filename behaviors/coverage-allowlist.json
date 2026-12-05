@@ -28,10 +28,6 @@
     {
       "name": "sidebar",
       "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "toast",
-      "reason": "Not migrated yet (Phase 1-3)"
     }
   ]
 }

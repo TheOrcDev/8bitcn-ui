@@ -4,7 +4,6 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { z } from "zod";
 import { SubmitSuccessCard } from "@/components/submit-success-card";
 import { Button } from "@/components/ui/8bit/button";
@@ -17,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/8bit/card";
 import { Input } from "@/components/ui/8bit/input";
+import { toast } from "@/components/ui/8bit/toast";
 import {
   Field,
   FieldDescription,
@@ -88,11 +88,13 @@ export function SubmitProjectForm() {
         });
 
         if (typeof newProject === "string") {
-          toast.error(newProject);
+          toast(newProject, { type: "error" });
           return;
         }
 
-        toast.success("Project submitted successfully. Good luck!");
+        toast("Project submitted successfully. Good luck!", {
+          type: "success",
+        });
         setIsSubmited(true);
         form.reset();
       } catch {

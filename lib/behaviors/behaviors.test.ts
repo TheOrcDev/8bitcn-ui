@@ -132,6 +132,20 @@ describe("scoping", () => {
     expect(scoped.step.ref).toBe("c2");
   });
 
+  it("fails a label that names two components in the preview", () => {
+    const { elementOf, snapshot } = fixture();
+    const scoped = scopeStep(
+      { ref: "Theme", action: "setValue", args: ["dark"] },
+      snapshot,
+      elementOf,
+      document.body
+    );
+    expect(scoped.step.ref).toBe("Theme");
+    expect(scoped.error).toBe(
+      '"Theme" names 2 components that take setValue: c1 Theme, c2 Theme'
+    );
+  });
+
   it("queries the preview DOM for render checks", () => {
     fixture();
     const root = document.getElementById("b") as Element;
