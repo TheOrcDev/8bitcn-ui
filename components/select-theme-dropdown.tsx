@@ -39,6 +39,19 @@ const themeLabel = (name: Theme) =>
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
 
+function ThemeOption({ color, name }: { color: string; name: Theme }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span
+        aria-hidden
+        className="inline-block h-3 w-3 border border-foreground"
+        style={{ backgroundColor: color }}
+      />
+      <span>{themeLabel(name)}</span>
+    </div>
+  );
+}
+
 export function SelectThemeDropdown({
   activeTheme,
   label = "Theme",
@@ -49,13 +62,20 @@ export function SelectThemeDropdown({
   label?: string;
   setActiveTheme: (theme: Theme) => void;
 }) {
+  const activeSwatch = themes.find((theme) => theme.name === activeTheme);
+
   return (
     <Select
       onValueChange={(val: string) => setActiveTheme(val as Theme)}
       value={activeTheme}
     >
       <SelectTrigger aria-label={label} className="w-full">
-        <SelectValue font="retro" placeholder="Select theme" />
+        <SelectValue font="retro" placeholder="Select theme">
+          {/* Like Radix, show the chosen item's swatch with its name. */}
+          {activeSwatch ? (
+            <ThemeOption color={activeSwatch.color} name={activeSwatch.name} />
+          ) : undefined}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {themes.map((theme) => (
@@ -65,14 +85,7 @@ export function SelectThemeDropdown({
             label={themeLabel(theme.name)}
             value={theme.name}
           >
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden
-                className="inline-block h-3 w-3 border border-foreground"
-                style={{ backgroundColor: theme.color }}
-              />
-              <span>{themeLabel(theme.name)}</span>
-            </div>
+            <ThemeOption color={theme.color} name={theme.name} />
           </SelectItem>
         ))}
       </SelectContent>
