@@ -1,0 +1,4 @@
+{
+  "item": "friend-list",
+  "removeRegistryDependencies": ["avatar", "scroll-area"]
+}
