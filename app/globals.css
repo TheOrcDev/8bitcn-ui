@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/suspicious/noDuplicateCustomProperties: We're overriding for dark mode */
 
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
