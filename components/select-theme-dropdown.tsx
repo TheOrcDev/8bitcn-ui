@@ -33,36 +33,45 @@ const themes = [
   { name: Theme.AncientRunes, color: "#009688" },
 ];
 
+const themeLabel = (name: Theme) =>
+  name
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+
 export function SelectThemeDropdown({
   activeTheme,
+  label = "Theme",
   setActiveTheme,
 }: {
   activeTheme: Theme;
+  /** The select's accessible name. Give each dropdown on a page its own. */
+  label?: string;
   setActiveTheme: (theme: Theme) => void;
 }) {
   return (
     <Select
-      onValueChange={(val) => setActiveTheme(val as Theme)}
+      onValueChange={(val: string) => setActiveTheme(val as Theme)}
       value={activeTheme}
     >
-      <SelectTrigger aria-label="Theme" className="w-full">
+      <SelectTrigger aria-label={label} className="w-full">
         <SelectValue font="retro" placeholder="Select theme" />
       </SelectTrigger>
       <SelectContent>
         {themes.map((theme) => (
-          <SelectItem key={theme.name} value={theme.name}>
+          <SelectItem
+            key={theme.name}
+            // The item holds a swatch too, so name it for typeahead and agents.
+            label={themeLabel(theme.name)}
+            value={theme.name}
+          >
             <div className="flex items-center gap-2">
               <span
                 aria-hidden
                 className="inline-block h-3 w-3 border border-foreground"
                 style={{ backgroundColor: theme.color }}
               />
-              <span>
-                {theme.name
-                  .split("-")
-                  .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                  .join(" ")}
-              </span>
+              <span>{themeLabel(theme.name)}</span>
             </div>
           </SelectItem>
         ))}

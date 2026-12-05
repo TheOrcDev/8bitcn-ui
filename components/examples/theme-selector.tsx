@@ -24,6 +24,7 @@ export default function ThemeSelectorExample() {
           <div className="w-64">
             <SelectThemeDropdown
               activeTheme={activeTheme}
+              label="Page skin"
               setActiveTheme={setActiveTheme}
             />
           </div>
