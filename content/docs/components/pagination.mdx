@@ -24,27 +24,25 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Pagination component" name="pagination">
-  <Pagination>
+  <Pagination aria-label="Dungeon floors" defaultPage={2} pageCount={10}>
     <PaginationContent>
       <PaginationItem>
-        <PaginationPrevious href="#" />
+        <PaginationPrevious />
       </PaginationItem>
       <PaginationItem>
-        <PaginationLink href="#">1</PaginationLink>
+        <PaginationLink page={1} />
       </PaginationItem>
       <PaginationItem>
-        <PaginationLink href="#" isActive>
-          2
-        </PaginationLink>
+        <PaginationLink page={2} />
       </PaginationItem>
       <PaginationItem>
-        <PaginationLink href="#">3</PaginationLink>
+        <PaginationLink page={3} />
       </PaginationItem>
       <PaginationItem>
         <PaginationEllipsis />
       </PaginationItem>
       <PaginationItem>
-        <PaginationNext href="#" />
+        <PaginationNext />
       </PaginationItem>
     </PaginationContent>
   </Pagination>
