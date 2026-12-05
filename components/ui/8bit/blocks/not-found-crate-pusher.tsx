@@ -1,17 +1,8 @@
-/** biome-ignore-all lint/a11y/noNoninteractiveElementInteractions: The focus-scoped game fieldset intentionally owns keyboard input. */
-/** biome-ignore-all lint/a11y/noNoninteractiveTabindex: The game fieldset must receive focus without a global listener. */
 "use client";
 
+import { createParts, usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import Link from "next/link";
-import {
-  type ComponentPropsWithoutRef,
-  type KeyboardEvent as ReactKeyboardEvent,
-  useId,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { type ComponentPropsWithoutRef, useId } from "react";
 
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
@@ -22,31 +13,20 @@ import {
   CardHeader,
 } from "@/components/ui/8bit/card";
 import { Kbd, KbdGroup } from "@/components/ui/8bit/kbd";
-import {
-  type CratePusherState,
-  createCratePusherState,
-  type Direction,
-  moveCratePusher,
-  type ParsedCratePusherLevel,
-  type PositionKey,
-  parseCratePusherLevel,
-  resetCratePusher,
-  startCratePusher,
-  undoCratePusher,
-} from "@/lib/games/crate-pusher";
-import {
-  CRATE_PUSHER_LEVELS,
-  type CratePusherLevelDefinition,
-  type CratePusherShuffleBag,
-  createCratePusherShuffleBag,
-  drawCratePusherShuffleBag,
-} from "@/lib/games/crate-pusher-levels";
+import { cratePusher } from "@/components/ui/8bit/primitives/crate-pusher";
+import type { CratePusherState, PositionKey } from "@/lib/games/crate-pusher";
+import { CRATE_PUSHER_LEVELS } from "@/lib/games/crate-pusher-levels";
 import { cn } from "@/lib/utils";
 
 import "@/components/ui/8bit/styles/retro.css";
 
+const { Board: CratePusherBoardRegion } = createParts(cratePusher, {
+  board: "fieldset",
+  root: "section",
+});
+
 export interface NotFoundCratePusherProps
-  extends ComponentPropsWithoutRef<"section"> {
+  extends Omit<ComponentPropsWithoutRef<"section">, "children"> {
   badge?: string;
   cta?: string;
   description?: string;
@@ -58,10 +38,8 @@ export interface NotFoundCratePusherProps
 }
 
 interface CratePusherGameProps
-  extends Omit<NotFoundCratePusherProps, "level" | "seed"> {
-  readonly catalogMode: boolean;
-  readonly initialLevel: ParsedCratePusherLevel;
-  readonly seed?: number;
+  extends Omit<NotFoundCratePusherProps, "level"> {
+  readonly level: readonly string[] | undefined;
 }
 
 interface BoardTileProps {
@@ -70,114 +48,8 @@ interface BoardTileProps {
   readonly state: CratePusherState;
 }
 
-type CratePusherAction =
-  | {
-      readonly announcement: string;
-      readonly level: ParsedCratePusherLevel;
-      readonly type: "load";
-    }
-  | { readonly type: "move"; readonly direction: Direction }
-  | { readonly type: "restart" }
-  | { readonly type: "start" }
-  | { readonly type: "undo" };
-
-const KEY_DIRECTIONS: Readonly<Record<string, Direction | undefined>> = {
-  a: "left",
-  arrowdown: "down",
-  arrowleft: "left",
-  arrowright: "right",
-  arrowup: "up",
-  d: "right",
-  s: "down",
-  w: "up",
-};
-
-const INTERACTIVE_SELECTOR =
-  "a, button, input, textarea, select, [contenteditable=''], [contenteditable='true']";
-
-const PARSED_CRATE_PUSHER_LEVELS = Object.freeze(
-  CRATE_PUSHER_LEVELS.map((level) => parseCratePusherLevel(level.lines))
-);
-
 function createPositionKey(row: number, column: number): PositionKey {
   return `${row}:${column}`;
-}
-
-function cratePusherReducer(
-  state: CratePusherState,
-  action: CratePusherAction
-): CratePusherState {
-  switch (action.type) {
-    case "load": {
-      const startedState = startCratePusher(resetCratePusher(action.level));
-
-      return {
-        ...startedState,
-        announcement: `${action.announcement} ${startedState.announcement}`,
-      };
-    }
-    case "move":
-      return moveCratePusher(state, action.direction);
-    case "restart":
-      return startCratePusher(resetCratePusher(state.level));
-    case "start":
-      return startCratePusher(state);
-    case "undo":
-      return undoCratePusher(state);
-    default:
-      return state;
-  }
-}
-
-function createInitialGameState({
-  catalogMode,
-  initialLevel,
-}: {
-  readonly catalogMode: boolean;
-  readonly initialLevel: ParsedCratePusherLevel;
-}): CratePusherState {
-  const state = createCratePusherState(initialLevel);
-
-  if (!catalogMode) {
-    return state;
-  }
-
-  return {
-    ...state,
-    announcement: `${CRATE_PUSHER_LEVELS.length} puzzles ready. Select Start Shift to load a random route.`,
-  };
-}
-
-function createRuntimeSeed(): number {
-  const randomValue = new Uint32Array(1);
-
-  if (typeof globalThis.crypto?.getRandomValues === "function") {
-    globalThis.crypto.getRandomValues(randomValue);
-    return randomValue[0] ?? 0;
-  }
-
-  return Math.floor(Math.random() * 4_294_967_296);
-}
-
-function getCatalogLevel(levelIndex: number): {
-  readonly definition: CratePusherLevelDefinition;
-  readonly parsedLevel: ParsedCratePusherLevel;
-} {
-  const definition = CRATE_PUSHER_LEVELS[levelIndex];
-  const parsedLevel = PARSED_CRATE_PUSHER_LEVELS[levelIndex];
-
-  if (!(definition && parsedLevel)) {
-    throw new Error(`Crate Pusher puzzle ${levelIndex + 1} was not found.`);
-  }
-
-  return { definition, parsedLevel };
-}
-
-function createPuzzleAnnouncement(
-  definition: CratePusherLevelDefinition,
-  levelIndex: number
-): string {
-  return `${definition.name}. Puzzle ${levelIndex + 1} of ${CRATE_PUSHER_LEVELS.length}. ${definition.difficulty} route loaded.`;
 }
 
 function getPuzzleDisplayMetadata(
@@ -204,20 +76,14 @@ function getPuzzleDisplayMetadata(
     };
   }
 
-  const { definition } = getCatalogLevel(activeLevelIndex);
+  const definition = CRATE_PUSHER_LEVELS[activeLevelIndex];
   const puzzleNumber = activeLevelIndex + 1;
 
   return {
-    boardLabel: `Crate Pusher puzzle ${puzzleNumber} of ${CRATE_PUSHER_LEVELS.length}, ${definition.difficulty} game board`,
-    difficultyLabel: definition.difficulty.toUpperCase(),
+    boardLabel: `Crate Pusher puzzle ${puzzleNumber} of ${CRATE_PUSHER_LEVELS.length}, ${definition?.difficulty} game board`,
+    difficultyLabel: definition?.difficulty.toUpperCase() ?? "RANDOM",
     puzzleLabel: `PUZZLE ${puzzleNumber}/${CRATE_PUSHER_LEVELS.length}`,
   };
-}
-
-function isInteractiveTarget(target: EventTarget | null): boolean {
-  return (
-    target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null
-  );
 }
 
 function getPhaseLabel(state: CratePusherState): string {
@@ -363,326 +229,242 @@ function CratePusherBoard({ state }: { readonly state: CratePusherState }) {
 
 function CratePusherGame({
   badge = "ROUTE LOST",
-  catalogMode,
   className,
   cta = "RETURN HOME",
   description,
   headingAs: Heading = "h1",
   href = "/",
-  initialLevel,
+  level,
   seed,
   title = "404: CRATE RESCUE",
   ...sectionProps
 }: CratePusherGameProps) {
-  const [state, dispatch] = useReducer(
-    cratePusherReducer,
-    { catalogMode, initialLevel },
-    createInitialGameState
-  );
-  const [activeLevelIndex, setActiveLevelIndex] = useState<number | null>(null);
-  const boardReference = useRef<HTMLFieldSetElement>(null);
-  const shuffleBagReference = useRef<CratePusherShuffleBag | null>(null);
+  const game = usePrimitive(cratePusher, { level, seed });
   const componentId = useId();
   const headingId = `${componentId}-heading`;
   const instructionsId = `${componentId}-instructions`;
+  const catalogMode = level === undefined;
   const resolvedDescription =
     description ??
     (catalogMode
       ? "Push every lost crate onto a portal across 20 randomized routes, or return home now."
       : "Push every lost crate onto a portal, or return home now.");
-  const filledPortals = countFilledPortals(state);
-  const movementIsActive = state.phase === "playing";
-  const { boardLabel, difficultyLabel, puzzleLabel } = getPuzzleDisplayMetadata(
-    catalogMode,
-    activeLevelIndex
-  );
 
-  const focusBoard = () => {
-    boardReference.current?.focus();
-  };
-
-  const loadNextRandomPuzzle = () => {
-    const shuffleBag =
-      shuffleBagReference.current ??
-      createCratePusherShuffleBag(seed ?? createRuntimeSeed());
-    const draw = drawCratePusherShuffleBag(shuffleBag);
-    const nextLevel = getCatalogLevel(draw.levelIndex);
-
-    shuffleBagReference.current = draw.shuffleBag;
-    setActiveLevelIndex(draw.levelIndex);
-    dispatch({
-      announcement: createPuzzleAnnouncement(
-        nextLevel.definition,
-        draw.levelIndex
-      ),
-      level: nextLevel.parsedLevel,
-      type: "load",
-    });
-    focusBoard();
-  };
-
-  const handleStart = () => {
-    if (catalogMode && activeLevelIndex === null) {
-      loadNextRandomPuzzle();
-      return;
-    }
-
-    dispatch({ type: "start" });
-    focusBoard();
-  };
-
-  const handleRestart = () => {
-    dispatch({ type: "restart" });
-    focusBoard();
-  };
-
-  const handleMove = (direction: Direction) => {
-    dispatch({ direction, type: "move" });
-  };
-
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLFieldSetElement>) => {
-    if (
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.repeat ||
-      event.currentTarget !== event.target ||
-      isInteractiveTarget(event.target)
-    ) {
-      return;
-    }
-
-    const key = event.key.toLowerCase();
-    const direction = KEY_DIRECTIONS[key];
-
-    if (direction) {
-      if (!movementIsActive) {
-        return;
-      }
-
-      event.preventDefault();
-      handleMove(direction);
-      return;
-    }
-
-    if (key === "u" && state.phase !== "idle") {
-      event.preventDefault();
-      dispatch({ type: "undo" });
-      return;
-    }
-
-    if (key === "r" && state.phase !== "idle") {
-      event.preventDefault();
-      handleRestart();
-    }
-  };
-
-  return (
-    <section
-      {...sectionProps}
-      aria-labelledby={headingId}
-      className={cn(
+  return usePart(
+    game,
+    "root",
+    {},
+    {
+      ...sectionProps,
+      "aria-labelledby": headingId,
+      className: cn(
         "retro w-full bg-background px-4 py-12 text-foreground sm:px-6 sm:py-16",
         className
-      )}
-    >
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-        <header className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <Badge>{badge}</Badge>
-            <Button asChild variant="outline">
-              <Link href={href}>{cta}</Link>
-            </Button>
-          </div>
+      ),
+      children: ({ game: state, puzzle }) => {
+        const filledPortals = countFilledPortals(state);
+        const movementIsActive = state.phase === "playing";
+        const { boardLabel, difficultyLabel, puzzleLabel } =
+          getPuzzleDisplayMetadata(
+            catalogMode,
+            puzzle === null ? null : puzzle - 1
+          );
 
-          <div className="space-y-3">
-            <p aria-hidden="true" className="font-bold text-6xl sm:text-8xl">
-              404
-            </p>
-            <Heading className="font-bold text-2xl sm:text-4xl" id={headingId}>
-              {title}
-            </Heading>
-            <p className="max-w-2xl text-muted-foreground text-xs">
-              {resolvedDescription}
-            </p>
-          </div>
-        </header>
-
-        <Card className="w-full">
-          <CardHeader className="gap-4">
-            <div className="flex flex-wrap gap-3">
-              <Badge variant="secondary">MOVES {state.moves}</Badge>
-              <Badge variant="secondary">PUSHES {state.pushes}</Badge>
-              <Badge variant="secondary">
-                PORTALS {filledPortals}/{state.level.portals.size}
-              </Badge>
-              <Badge variant="secondary">{puzzleLabel}</Badge>
-              <Badge variant="outline">LEVEL {difficultyLabel}</Badge>
-              <Badge variant="outline">PHASE {getPhaseLabel(state)}</Badge>
-            </div>
-          </CardHeader>
-
-          <CardContent className="flex flex-col gap-5">
-            <fieldset
-              aria-describedby={instructionsId}
-              aria-keyshortcuts="ArrowUp ArrowRight ArrowDown ArrowLeft W A S D U R"
-              aria-label={boardLabel}
-              className="mx-auto w-full min-w-0 max-w-2xl border-0 p-0 outline-none focus-visible:ring-4 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-              data-phase={state.phase}
-              onKeyDown={handleKeyDown}
-              ref={boardReference}
-              tabIndex={0}
-            >
-              <CratePusherBoard state={state} />
-            </fieldset>
-
-            <p className="text-muted-foreground text-xs" id={instructionsId}>
-              Start the shift, then use Arrow keys or WASD to move. Push every
-              crate onto a portal. Press U to undo or R to restart. Random
-              routes can be skipped without losing the rest of the queue.
-            </p>
-
-            <div className="hidden flex-wrap items-center gap-4 md:flex">
-              <KbdGroup>
-                <Kbd>ARROWS</Kbd>
-                <span className="text-muted-foreground text-xs">OR</span>
-                <Kbd>WASD</Kbd>
-                <span className="text-muted-foreground text-xs">MOVE</span>
-              </KbdGroup>
-              <KbdGroup>
-                <Kbd>U</Kbd>
-                <span className="text-muted-foreground text-xs">UNDO</span>
-              </KbdGroup>
-              <KbdGroup>
-                <Kbd>R</Kbd>
-                <span className="text-muted-foreground text-xs">RESTART</span>
-              </KbdGroup>
-            </div>
-
-            <fieldset
-              aria-label="Movement controls"
-              className="mx-auto grid w-full max-w-64 grid-cols-3 gap-3 border-0 p-0"
-            >
-              <Button
-                aria-label="Move up"
-                className="col-start-2 min-h-11"
-                disabled={!movementIsActive}
-                onClick={() => handleMove("up")}
-                type="button"
-              >
-                UP
-              </Button>
-              <Button
-                aria-label="Move left"
-                className="col-start-1 min-h-11"
-                disabled={!movementIsActive}
-                onClick={() => handleMove("left")}
-                type="button"
-              >
-                LEFT
-              </Button>
-              <Button
-                aria-label="Move down"
-                className="min-h-11"
-                disabled={!movementIsActive}
-                onClick={() => handleMove("down")}
-                type="button"
-              >
-                DOWN
-              </Button>
-              <Button
-                aria-label="Move right"
-                className="min-h-11"
-                disabled={!movementIsActive}
-                onClick={() => handleMove("right")}
-                type="button"
-              >
-                RIGHT
-              </Button>
-            </fieldset>
-
-            <div className="border-2 border-foreground bg-muted p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-xs">ROUTE TERMINAL</span>
-                <span className="text-primary text-xs">
-                  {getTerminalStatus(state)}
-                </span>
-              </div>
-              <p
-                aria-atomic="true"
-                aria-live="polite"
-                className="mt-2 text-muted-foreground text-xs"
-                role="status"
-              >
-                {state.announcement}
-              </p>
-            </div>
-          </CardContent>
-
-          <CardFooter className="flex flex-wrap gap-4">
-            {state.phase === "idle" && (
-              <Button onClick={handleStart} type="button">
-                START SHIFT
-              </Button>
-            )}
-
-            {state.phase === "playing" && (
-              <>
-                <Button
-                  disabled={state.history.length === 0}
-                  onClick={() => dispatch({ type: "undo" })}
-                  type="button"
-                  variant="secondary"
-                >
-                  UNDO
-                </Button>
-                <Button onClick={handleRestart} type="button" variant="outline">
-                  RESTART
-                </Button>
-                {catalogMode && (
-                  <Button
-                    onClick={loadNextRandomPuzzle}
-                    type="button"
-                    variant="outline"
-                  >
-                    SKIP PUZZLE
-                  </Button>
-                )}
-              </>
-            )}
-
-            {state.phase === "won" && (
-              <>
-                <Button
-                  disabled={state.history.length === 0}
-                  onClick={() => dispatch({ type: "undo" })}
-                  type="button"
-                  variant="secondary"
-                >
-                  UNDO
-                </Button>
-                {catalogMode && (
-                  <Button onClick={loadNextRandomPuzzle} type="button">
-                    NEXT RANDOM PUZZLE
-                  </Button>
-                )}
-                <Button
-                  onClick={handleRestart}
-                  type="button"
-                  variant={catalogMode ? "outline" : "default"}
-                >
-                  PLAY AGAIN
-                </Button>
+        return (
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+            <header className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-5">
+                <Badge>{badge}</Badge>
                 <Button asChild variant="outline">
                   <Link href={href}>{cta}</Link>
                 </Button>
-              </>
-            )}
-          </CardFooter>
-        </Card>
-      </div>
-    </section>
+              </div>
+
+              <div className="space-y-3">
+                <p aria-hidden="true" className="font-bold text-6xl sm:text-8xl">
+                  404
+                </p>
+                <Heading className="font-bold text-2xl sm:text-4xl" id={headingId}>
+                  {title}
+                </Heading>
+                <p className="max-w-2xl text-muted-foreground text-xs">
+                  {resolvedDescription}
+                </p>
+              </div>
+            </header>
+
+            <Card className="w-full">
+              <CardHeader className="gap-4">
+                <div className="flex flex-wrap gap-3">
+                  <Badge variant="secondary">MOVES {state.moves}</Badge>
+                  <Badge variant="secondary">PUSHES {state.pushes}</Badge>
+                  <Badge variant="secondary">
+                    PORTALS {filledPortals}/{state.level.portals.size}
+                  </Badge>
+                  <Badge variant="secondary">{puzzleLabel}</Badge>
+                  <Badge variant="outline">LEVEL {difficultyLabel}</Badge>
+                  <Badge variant="outline">PHASE {getPhaseLabel(state)}</Badge>
+                </div>
+              </CardHeader>
+
+              <CardContent className="flex flex-col gap-5">
+                <CratePusherBoardRegion
+                  aria-describedby={instructionsId}
+                  aria-label={boardLabel}
+                  className="mx-auto w-full min-w-0 max-w-2xl border-0 p-0 outline-none focus-visible:ring-4 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+                >
+                  <CratePusherBoard state={state} />
+                </CratePusherBoardRegion>
+
+                <p className="text-muted-foreground text-xs" id={instructionsId}>
+                  Start the shift, then use Arrow keys or WASD to move. Push every
+                  crate onto a portal. Press U to undo or R to restart. Random
+                  routes can be skipped without losing the rest of the queue.
+                </p>
+
+                <div className="hidden flex-wrap items-center gap-4 md:flex">
+                  <KbdGroup>
+                    <Kbd>ARROWS</Kbd>
+                    <span className="text-muted-foreground text-xs">OR</span>
+                    <Kbd>WASD</Kbd>
+                    <span className="text-muted-foreground text-xs">MOVE</span>
+                  </KbdGroup>
+                  <KbdGroup>
+                    <Kbd>U</Kbd>
+                    <span className="text-muted-foreground text-xs">UNDO</span>
+                  </KbdGroup>
+                  <KbdGroup>
+                    <Kbd>R</Kbd>
+                    <span className="text-muted-foreground text-xs">RESTART</span>
+                  </KbdGroup>
+                </div>
+
+                <fieldset
+                  aria-label="Movement controls"
+                  className="mx-auto grid w-full max-w-64 grid-cols-3 gap-3 border-0 p-0"
+                >
+                  <Button
+                    aria-label="Move up"
+                    className="col-start-2 min-h-11"
+                    disabled={!movementIsActive}
+                    onClick={() => game.api.press("up")}
+                    type="button"
+                  >
+                    UP
+                  </Button>
+                  <Button
+                    aria-label="Move left"
+                    className="col-start-1 min-h-11"
+                    disabled={!movementIsActive}
+                    onClick={() => game.api.press("left")}
+                    type="button"
+                  >
+                    LEFT
+                  </Button>
+                  <Button
+                    aria-label="Move down"
+                    className="min-h-11"
+                    disabled={!movementIsActive}
+                    onClick={() => game.api.press("down")}
+                    type="button"
+                  >
+                    DOWN
+                  </Button>
+                  <Button
+                    aria-label="Move right"
+                    className="min-h-11"
+                    disabled={!movementIsActive}
+                    onClick={() => game.api.press("right")}
+                    type="button"
+                  >
+                    RIGHT
+                  </Button>
+                </fieldset>
+
+                <div className="border-2 border-foreground bg-muted p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-xs">ROUTE TERMINAL</span>
+                    <span className="text-primary text-xs">
+                      {getTerminalStatus(state)}
+                    </span>
+                  </div>
+                  <p
+                    aria-atomic="true"
+                    aria-live="polite"
+                    className="mt-2 text-muted-foreground text-xs"
+                    role="status"
+                  >
+                    {state.announcement}
+                  </p>
+                </div>
+              </CardContent>
+
+              <CardFooter className="flex flex-wrap gap-4">
+                {state.phase === "idle" && (
+                  <Button onClick={() => game.api.start()} type="button">
+                    START SHIFT
+                  </Button>
+                )}
+
+                {state.phase === "playing" && (
+                  <>
+                    <Button
+                      disabled={state.history.length === 0}
+                      onClick={() => game.api.undo()}
+                      type="button"
+                      variant="secondary"
+                    >
+                      UNDO
+                    </Button>
+                    <Button onClick={() => game.api.reset()} type="button" variant="outline">
+                      RESTART
+                    </Button>
+                    {catalogMode && (
+                      <Button
+                        onClick={() => game.api.skip()}
+                        type="button"
+                        variant="outline"
+                      >
+                        SKIP PUZZLE
+                      </Button>
+                    )}
+                  </>
+                )}
+
+                {state.phase === "won" && (
+                  <>
+                    <Button
+                      disabled={state.history.length === 0}
+                      onClick={() => game.api.undo()}
+                      type="button"
+                      variant="secondary"
+                    >
+                      UNDO
+                    </Button>
+                    {catalogMode && (
+                      <Button onClick={() => game.api.skip()} type="button">
+                        NEXT RANDOM PUZZLE
+                      </Button>
+                    )}
+                    <Button
+                      onClick={() => game.api.reset()}
+                      type="button"
+                      variant={catalogMode ? "outline" : "default"}
+                    >
+                      PLAY AGAIN
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href={href}>{cta}</Link>
+                    </Button>
+                  </>
+                )}
+              </CardFooter>
+            </Card>
+          </div>
+        );
+      },
+    },
+    "section"
   );
 }
 
@@ -692,13 +474,6 @@ export function NotFoundCratePusher({
   ...props
 }: NotFoundCratePusherProps) {
   const levelSignature = level?.join("\n") ?? null;
-  const parsedLevel = useMemo(
-    () =>
-      levelSignature === null
-        ? getCatalogLevel(0).parsedLevel
-        : parseLevelSignature(levelSignature),
-    [levelSignature]
-  );
   const componentKey =
     levelSignature === null
       ? `catalog:${seed ?? "random"}`
@@ -706,17 +481,12 @@ export function NotFoundCratePusher({
 
   return (
     <CratePusherGame
-      catalogMode={levelSignature === null}
-      initialLevel={parsedLevel}
       key={componentKey}
+      level={levelSignature === null ? undefined : levelSignature.split("\n")}
       seed={seed}
       {...props}
     />
   );
-}
-
-function parseLevelSignature(levelSignature: string): ParsedCratePusherLevel {
-  return parseCratePusherLevel(levelSignature.split("\n"));
 }
 
 export default NotFoundCratePusher;
