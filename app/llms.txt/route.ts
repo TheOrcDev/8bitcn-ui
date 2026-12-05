@@ -16,12 +16,34 @@ pnpm dlx shadcn@latest add @8bitcn/button
 
 Replace \`button\` with any registry name, such as \`@8bitcn/card\` or \`@8bitcn/dialog\`.
 
+## Behaviors for agents
+
+Components are being rebased on UI SDK (https://ui-sdk.dev), so an agent can read and drive them through the UI SDK agent bridge instead of clicking. Every item with behaviors publishes them as JSON: what a person can do with the component, as UI SDK \`act()\` steps plus the expected results.
+
+- Index of every item: ${siteConfig.url}/r/behaviors.json (inputs, expected results, \`needsPerson\` and \`ciOnly\` flags, docs page)
+- One item, with its steps: ${siteConfig.url}/r/behaviors/<item>.json, such as ${siteConfig.url}/r/behaviors/badge.json
+- JSON Schema: ${siteConfig.url}/r/behaviors.schema.json
+- Guide: ${siteConfig.url}/docs/agents
+
+### Replay a behavior
+
+1. Open the item's \`docs\` URL from the index. Behaviors run against the live preview on that page.
+2. In the page, run \`await window.__8bitcn.behaviors.run("<preview>")\`. It plays every runnable behavior in order and returns \`{ passed, failed, skipped, results }\` with a message per behavior. Pass \`{ only: ["<id>"] }\` for one behavior, or \`{ title: "<preview title>" }\` when the page has several previews with that name.
+3. In a browser with WebMCP, the docs pages register \`list_behaviors\`, \`get_behaviors\` and \`run_behavior\`, next to UI SDK's \`snapshot\`, \`query\` and \`act\`.
+4. To drive a behavior yourself, send each of its \`steps\` to \`window.__8bitcn.agent.act({ steps: [step] })\` one at a time, then compare \`expect\` with \`window.__8bitcn.agent.snapshot()\`. Replace \`{{input}}\` placeholders with a value of the declared input type (or its \`default\`).
+5. Skip behaviors with \`needsPerson: true\` (the control carries \`data-agent-confirm\`; ask a person) and \`ciOnly: true\` (keyboard and ARIA checks for CI).
+
+In your own app, \`createAgent()\` from \`@ui-sdk/react/agent\` gives your agent the same bridge for 8bitcn components.
+
 ## Key links
 
 - Home: ${siteConfig.url}
 - Getting started: ${siteConfig.url}/docs
 - Components: ${siteConfig.url}/docs/components
 - Blocks: ${siteConfig.url}/docs/blocks
+- Agents: ${siteConfig.url}/docs/agents
+- Migrate to UI SDK: ${siteConfig.url}/docs/migration-ui-sdk
+- Behaviors index: ${siteConfig.url}/r/behaviors.json
 - Themes: ${siteConfig.url}/themes
 - GitHub: https://github.com/TheOrcDev/8bitcn-ui
 - Full docs for LLMs: ${siteConfig.url}/llms-full.txt

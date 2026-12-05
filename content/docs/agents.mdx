@@ -1,0 +1,138 @@
+---
+title: Agents
+description: Let an AI agent read and drive your 8bitcn components through the UI SDK agent bridge, and replay the published behaviors of every component.
+---
+
+8bitcn components are being rebased on [UI SDK](https://ui-sdk.dev). Every rebased component joins UI SDK's **agent bridge**: an agent reads the page's components, their state and the actions they take, then changes them through the component's own API instead of clicking pixels. A party member that knows every button by name.
+
+## Turn on the bridge in your app
+
+Three lines. Add a client component that creates the bridge once:
+
+```tsx title="components/agent-bridge.tsx"
+"use client";
+import { createAgent } from "@ui-sdk/react/agent";
+export const agent = typeof window === "undefined" ? undefined : createAgent();
+
+export function AgentBridge() {
+  return null;
+}
+```
+
+Then render `<AgentBridge />` once in your root layout, next to `{children}`. The bridge finds the components already on the page and every one that mounts later, so you can also create it later, when your assistant opens.
+
+Check it in the browser console:
+
+```js
+agent.snapshot() // every 8bitcn component, its state and its actions
+await agent.act({ steps: [{ ref: "Airplane mode", action: "setChecked", args: [true] }] })
+```
+
+`agent.snapshot()` finds components by their accessible name, so give every control a `<Label>` or an `aria-label`. Changes made by an agent reach your callbacks with `details.source === "agent"`, where you can cancel them.
+
+### Give the tools to your agent
+
+`agentTools` describes `snapshot`, `query` and `act` as JSON Schema for any model SDK. For the agent built into a browser, register them through WebMCP:
+
+```ts
+import { registerTools } from "@ui-sdk/react/agent";
+
+registerTools(agent, { allow: (step) => !step.confirm });
+```
+
+`allow: (step) => !step.confirm` lets the browser's agent run every step except the ones on a control you marked with `data-agent-confirm`. Those wait for a person. Read the full guide in the [UI SDK docs](https://ui-sdk.dev/docs), or in `node_modules/@ui-sdk/react/docs/agents.md` for the version you installed.
+
+## Behaviors
+
+Every 8bitcn item with behaviors declares what a player can do with it: open the dialog, choose Dark, refuse an unknown theme. Each behavior is a list of UI SDK `act()` steps plus the results that prove it worked. The same file drives three things:
+
+- **The Test button** on the item's docs page, which plays the behaviors live on the preview.
+- **CI**, which runs them against the built docs on every pull request.
+- **Agents**, through the published JSON below and the docs pages' WebMCP tools.
+
+Each component and block page lists its behaviors in a **Behaviors** section, with inputs and expected results.
+
+### Published JSON
+
+- [`/r/behaviors.json`](/r/behaviors.json): the index. Every item, its docs page, and each behavior's inputs, expected results and flags.
+- `/r/behaviors/<item>.json`: one item with its `act()` steps, such as [`/r/behaviors/badge.json`](/r/behaviors/badge.json).
+- [`/r/behaviors.schema.json`](/r/behaviors.schema.json): JSON Schema for both.
+
+An item file looks like this:
+
+```json title="/r/behaviors/switch.json (shortened)"
+{
+  "schemaVersion": 1,
+  "uiSdk": "0.1.0-beta.24",
+  "item": "switch",
+  "preview": "switch",
+  "docs": "/docs/components/switch",
+  "registry": "/r/switch.json",
+  "behaviors": [
+    {
+      "id": "turn-on",
+      "title": "Turn on Airplane mode",
+      "intent": "Enable the setting",
+      "inputs": {},
+      "steps": [{ "ref": "Airplane mode", "action": "setChecked", "args": [true] }],
+      "expect": [{ "ref": "Airplane mode", "state": { "checked": true } }],
+      "expected": ["\"Airplane mode\" has checked = true"],
+      "needsPerson": false,
+      "ciOnly": false
+    }
+  ]
+}
+```
+
+- `preview`: The docs preview the behaviors run in. Pass it to `behaviors.run()`.
+- `docs`: The docs page with that live preview.
+- `inputs`: Typed inputs (`string`, `number`, `boolean`) with a `default`. A step or expectation value of exactly `"{{name}}"` is replaced by the input.
+- `steps`: UI SDK `act()` steps, `{ ref, action, args }`, sent one at a time. Behaviors run in order and share state.
+- `expect`: What must be true after the steps: a `state` subset of the snapshot entry, `absent`, a `refused` step error, a reported `change`, or a `dom` render check. Checked for up to 1.5 s.
+- `expected`: `expect` in plain English.
+- `needsPerson`: The control carries `data-agent-confirm`. An agent must ask a person; runners skip it.
+- `ciOnly`: A keyboard and ARIA pattern check that only runs in CI.
+- `previewTitle`: Which preview to use when a page has several with the same name.
+
+### Replay a behavior
+
+<Steps>
+
+<Step>Open the docs page</Step>
+
+Take the item's `docs` URL from the index. Every behavior runs against the live preview there.
+
+<Step>Run it in the page</Step>
+
+```js
+await window.__8bitcn.behaviors.run("switch")
+await window.__8bitcn.behaviors.run("switch", { only: ["turn-on"] })
+await window.__8bitcn.behaviors.run("button", { title: "Button variants" })
+```
+
+It plays the behaviors through the real Test player and returns `{ passed, failed, skipped, results }`, with a one-line message per behavior. `window.__8bitcn.behaviors.list()` shows the previews on the page.
+
+<Step>Or drive it yourself</Step>
+
+Send each step to the page's bridge, one at a time, and compare `expect` with the snapshot:
+
+```js
+const { agent } = window.__8bitcn
+await agent.act({ steps: [{ ref: "Airplane mode", action: "setChecked", args: [true] }] })
+agent.snapshot().find((c) => c.label === "Airplane mode") // { checked: true, ... }
+```
+
+</Steps>
+
+### WebMCP on the docs
+
+In a browser that supports WebMCP, every docs page registers six tools for its own agent:
+
+- `list_behaviors`: The previews on this page with behaviors, and each behavior's inputs, expected results and flags.
+- `get_behaviors`: One item's behaviors with their `act()` steps.
+- `run_behavior`: Plays a preview's behaviors and returns pass, fail or skipped per behavior.
+- `snapshot`, `query`, `act`: UI SDK's own bridge tools. Steps on a `data-agent-confirm` control are refused.
+
+## Write behaviors for a component
+
+Behaviors live in the repo, in `behaviors/<item>.behaviors.ts`, and never ship into your project. See [`behaviors/README.md`](https://github.com/TheOrcDev/8bitcn-ui/blob/main/behaviors/README.md) for the format.

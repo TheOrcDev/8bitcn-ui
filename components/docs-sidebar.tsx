@@ -73,7 +73,11 @@ export function DocsSidebar({
             </SidebarGroupContent>
           </SidebarGroup>
           {tree.children.map((item) => {
-            if (EXCLUDED_SECTIONS.includes(item.$id ?? "")) {
+            // Root pages (Agents, Migrate to UI SDK) are listed under Sections.
+            if (
+              item.type !== "folder" ||
+              EXCLUDED_SECTIONS.includes(item.$id ?? "")
+            ) {
               return null;
             }
 
