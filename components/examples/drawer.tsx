@@ -66,7 +66,9 @@ export function DrawerExample() {
   }
 
   return (
-    <Drawer>
+    // "content" is the sheet's own height; 0.3 lets it peek at 30% of the
+    // screen. It opens at the full sheet, as before.
+    <Drawer defaultSnapPoint="content" snapPoints={[0.3, "content"]}>
       <DrawerTrigger asChild className="border-none">
         <Button variant="outline">Open Quest Log</Button>
       </DrawerTrigger>
@@ -124,7 +126,9 @@ export function DrawerExample() {
             </div>
           </div>
           <DrawerFooter className="flex flex-col gap-4">
-            <Button>Accept Quest</Button>
+            <DrawerClose asChild value="submit">
+              <Button>Accept Quest</Button>
+            </DrawerClose>
             <DrawerClose asChild>
               <Button variant="outline">Retreat</Button>
             </DrawerClose>
