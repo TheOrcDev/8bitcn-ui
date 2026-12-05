@@ -60,14 +60,19 @@ const withBehaviors = previewNamesWithBehaviors();
 
 const cases = walk(docsDir).flatMap((file) => {
   const source = readFileSync(file, "utf8");
-  const names = new Set<string>();
+  // How many previews of each name the page has, to wait for all of them.
+  const counts = new Map<string, number>();
   for (const match of source.matchAll(PREVIEW_TAG)) {
     const name = match[1].match(NAME_ATTR)?.[1];
     if (name && withBehaviors.has(name) && (!only || only.includes(name))) {
-      names.add(name);
+      counts.set(name, (counts.get(name) ?? 0) + 1);
     }
   }
-  return [...names].map((name) => ({ name, url: docsUrl(file) }));
+  return [...counts].map(([name, previews]) => ({
+    name,
+    previews,
+    url: docsUrl(file),
+  }));
 });
 
 function failures(result: SpecResult) {
@@ -81,23 +86,28 @@ function failures(result: SpecResult) {
 // here and keeps flowing, so timers and Date.now() deltas behave as usual.
 const START_TIME = new Date("2026-12-05T12:00:00Z");
 
-for (const { name, url } of cases) {
+for (const { name, previews, url } of cases) {
   test(`${name} behaviors on ${url}`, async ({ page }) => {
     await page.clock.install({ time: START_TIME });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(url);
 
     // Each preview card gets data-behavior-count once its behaviors file has
-    // loaded. Wait for all of them, then walk the cards in page order.
+    // loaded. Wait until every preview the MDX has is on the page with one
+    // (before hydration there are none, and "every" of nothing is true),
+    // then walk the cards in page order.
     const cards = page.locator(`[data-behavior-preview="${name}"]`);
     await page.waitForFunction(
-      (preview) =>
-        Array.from(
+      ([preview, expected]) => {
+        const found = Array.from(
           document.querySelectorAll<HTMLElement>("[data-behavior-preview]")
-        )
-          .filter((element) => element.dataset.behaviorPreview === preview)
-          .every((element) => element.dataset.behaviorCount !== undefined),
-      name,
+        ).filter((element) => element.dataset.behaviorPreview === preview);
+        return (
+          found.length >= expected &&
+          found.every((element) => element.dataset.behaviorCount !== undefined)
+        );
+      },
+      [name, previews] as const,
       { timeout: 20_000 }
     );
 
