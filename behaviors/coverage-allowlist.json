@@ -18,15 +18,7 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "alert",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "alert-dialog",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "avatar",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -39,10 +31,6 @@
     },
     {
       "name": "calendar",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "card",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -111,10 +99,6 @@
     },
     {
       "name": "duel-block",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "empty",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -210,14 +194,6 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "item",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "kbd",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "label",
       "reason": "Not migrated yet (Phase 1-3)"
     },
@@ -302,10 +278,6 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "progress",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "quest-log",
       "reason": "Not migrated yet (Phase 1-3)"
     },
@@ -330,19 +302,11 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "separator",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "sheet",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
       "name": "sidebar",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "skeleton",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -355,14 +319,6 @@
     },
     {
       "name": "social-proof3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "spinner",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "table",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {

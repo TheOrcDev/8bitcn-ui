@@ -41,11 +41,11 @@ import ComponentPreview from "@/components/component-preview";
       </CardDescription>
     </CardHeader>
     <CardContent className="flex flex-col gap-4">
-      <Label>Name</Label>
-      <Input placeholder="Project name" className="max-w-72" />
-      <Label>Framework</Label>
+      <Label htmlFor="card-name">Name</Label>
+      <Input id="card-name" placeholder="Project name" className="max-w-72" />
+      <Label htmlFor="card-framework">Framework</Label>
       <Select>
-        <SelectTrigger>
+        <SelectTrigger id="card-framework">
           <SelectValue placeholder="Framework" />
         </SelectTrigger>
         <SelectContent>

@@ -1,8 +1,8 @@
+import { renderElement } from "@ui-sdk/react/primitive";
+import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 
-import { Slot } from "@radix-ui/react-slot";
-import { type VariantProps, cva } from "class-variance-authority";
-
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
 
 import { Separator } from "./separator";
@@ -24,8 +24,9 @@ function ItemSeparator({
   ...props
 }: React.ComponentProps<typeof Separator>) {
   return (
+    // UI SDK owns data-slot, so this reads data-slot="separator" (it was
+    // "item-separator" on Radix).
     <Separator
-      data-slot="item-separator"
       orientation="horizontal"
       className={cn("my-0", className)}
       {...props}
@@ -65,19 +66,25 @@ function Item({
   size = "default",
   font = "retro",
   asChild = false,
+  children,
   ...props
 }: React.ComponentProps<"div"> &
   VariantProps<typeof itemVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : "div";
-  return (
-    <Comp
-      data-slot="item"
-      data-variant={variant}
-      data-size={size}
-      data-font={font}
-      className={cn(itemVariants({ variant, size, font, className }))}
-      {...props}
-    />
+  // Radix Slot → UI SDK's renderElement: with `asChild`, the only child
+  // becomes the element and gets these props (a link item, for example).
+  const { render, children: content } = asChildProps(asChild, children);
+  return renderElement(
+    "div",
+    {
+      "data-slot": "item",
+      "data-variant": variant,
+      "data-size": size,
+      "data-font": font,
+      className: cn(itemVariants({ variant, size, font, className })),
+      ...props,
+      children: content,
+    },
+    render
   );
 }
 

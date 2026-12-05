@@ -279,11 +279,16 @@ The per-item rule:
 1. **Automatic, don't hand-write unless you want it explicit:**
    `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
    pinned version and the layer `docs` note to **every** item whose shipped
-   files import UI SDK, and every `components/ui/8bit/lib/*` or
-   `components/ui/8bit/primitives/*` file a shipped file imports
-   (transitively). That
-   includes items that only bundle a copy of a rebased file (combo-box ships
-   `8bit/button.tsx`).
+   files import UI SDK, and every 8bit file a shipped file imports,
+   transitively: other 8bit components, `lib/*` and `primitives/*`, by `@/`
+   alias or relative path (victory-screen ships `item.tsx`, which imports
+   `./separator`). That includes items that only bundle a copy of a rebased
+   file (combo-box ships `8bit/button.tsx`). A `legacy-<name>` patch that
+   swaps a file for its `legacy/` copy (same `target`) is respected, and the
+   layer note is dropped once no shipped file imports UI SDK. Legacy items
+   whose Radix file imports another rebased 8bit file need a patch pointing
+   at that file's `legacy/` copy too (see `legacy-health-bar` and
+   `legacy-item`).
 2. `addDependencies`: npm packages your file now imports directly that the
    shadcn item used to bring (`class-variance-authority`, `lucide-react`, …).
    `removeDependencies`: the `@radix-ui/*` (or `vaul`, `sonner`, `cmdk`,

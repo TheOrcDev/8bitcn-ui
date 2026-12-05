@@ -271,7 +271,10 @@ const IMPLICIT_ROLES: Record<string, string> = {
   progress: "progressbar",
   section: "region",
   table: "table",
+  td: "cell",
   textarea: "textbox",
+  th: "columnheader",
+  tr: "row",
   ul: "list",
 };
 
