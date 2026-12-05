@@ -86,6 +86,11 @@ function failures(result: SpecResult) {
 // here and keeps flowing, so timers and Date.now() deltas behave as usual.
 const START_TIME = new Date("2026-12-05T12:00:00Z");
 
+// Toasts last four seconds and stack at the viewport's corner, which can
+// overlap a tall preview: whether one still shows depends on how fast the run
+// went. Screenshots leave them out; the behaviors check them.
+const SCREENSHOT = { stylePath: join(root, "test/screenshot.css") };
+
 for (const { name, previews, url } of cases) {
   test(`${name} behaviors on ${url}`, async ({ page }) => {
     await page.clock.install({ time: START_TIME });
@@ -122,7 +127,8 @@ for (const { name, previews, url } of cases) {
       // Every preview gets a "before" screenshot: for one with no behaviors
       // of its own (such as "Button variants") that is its visual check.
       await expect(stage).toHaveScreenshot(
-        `${slug}-${name}-${index}-before.png`
+        `${slug}-${name}-${index}-before.png`,
+        SCREENSHOT
       );
       if ((await card.getAttribute("data-behavior-count")) === "0") {
         continue;
@@ -142,7 +148,8 @@ for (const { name, previews, url } of cases) {
       ran += spec.results.length;
       expect(failures(spec), `${title} (${url})`).toEqual([]);
       await expect(stage).toHaveScreenshot(
-        `${slug}-${name}-${index}-after.png`
+        `${slug}-${name}-${index}-after.png`,
+        SCREENSHOT
       );
     }
     expect(ran, `no ${name} behaviors ran on ${url}`).toBeGreaterThan(0);
