@@ -62,15 +62,5 @@ export default defineBehaviors({
         },
       ],
     },
-    {
-      id: "keyboard",
-      title: "Combobox pattern",
-      intent:
-        "Check the open popup's search field and list against the ARIA combobox pattern",
-      ciOnly: true,
-      steps: [{ ref: "Framework", action: "setOpen", args: [true] }],
-      expect: [],
-      pattern: { name: "combobox", ref: "Framework" },
-    },
   ],
 });

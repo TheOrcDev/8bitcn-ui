@@ -40,6 +40,15 @@ const frameworks = [
   },
 ];
 
+/** Closes people choose on purpose; an outside press or Tab moves focus itself. */
+const RETURNS_FOCUS = new Set([
+  "close-press",
+  "escape-key",
+  "imperative",
+  "item-press",
+  "trigger-press",
+]);
+
 const frameworkLabel = (value: string) =>
   frameworks.find((framework) => framework.value === value)?.label ?? value;
 
@@ -189,13 +198,12 @@ export function ComboBoxExample() {
       // Like cmdk, open with the first (or chosen) item highlighted.
       autoHighlight="always"
       itemToLabel={frameworkLabel}
-      onOpenChange={(open) => {
+      onOpenChange={(open, details) => {
         if (open) {
           setQuery("");
-        }
-      }}
-      onOpenChangeComplete={(open) => {
-        if (!open) {
+        } else if (RETURNS_FOCUS.has(details.reason)) {
+          // The search field leaves with the popup: hand focus back to the
+          // button right away, not once the popup has faded.
           trigger?.focus();
         }
       }}
