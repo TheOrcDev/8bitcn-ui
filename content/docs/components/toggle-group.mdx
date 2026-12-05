@@ -20,7 +20,7 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Toggle Group component" name="toggle-group">
-  <ToggleGroup type="multiple">
+  <ToggleGroup type="multiple" aria-label="Text style">
     <ToggleGroupItem value="bold" aria-label="Toggle bold">
       <Bold className="size-4" />
     </ToggleGroupItem>
@@ -76,6 +76,14 @@ import ComponentPreview from "@/components/component-preview";
 ```
 
 ### Single
+
+<ComponentPreview title="Toggle group single" name="toggle-group">
+  <ToggleGroup type="single" aria-label="Difficulty" defaultValue="normal">
+    <ToggleGroupItem value="easy">Easy</ToggleGroupItem>
+    <ToggleGroupItem value="normal">Normal</ToggleGroupItem>
+    <ToggleGroupItem value="hard">Hard</ToggleGroupItem>
+  </ToggleGroup>
+</ComponentPreview>
 
 ```tsx
 <ToggleGroup type="single">

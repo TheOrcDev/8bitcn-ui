@@ -1,13 +1,11 @@
 "use client";
 
+import { Label as UiLabel } from "@ui-sdk/react/label";
+import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 
-import type * as LabelPrimitive from "@radix-ui/react-label";
-import { type VariantProps, cva } from "class-variance-authority";
-
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
-
-import { Label as ShadcnLabel } from "@/components/ui/label";
 
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -23,18 +21,41 @@ export const inputVariants = cva("", {
   },
 });
 
-interface BitLabelProps
-  extends React.ComponentProps<typeof LabelPrimitive.Root>,
+export interface BitLabelProps
+  extends Omit<React.ComponentProps<typeof UiLabel>, "children" | "className">,
     VariantProps<typeof inputVariants> {
+  /** Radix-era: render the only child as the label element. */
   asChild?: boolean;
+  children?: React.ReactNode;
+  className?: string;
 }
 
-function Label({ className, font, ...props }: BitLabelProps) {
+/**
+ * `htmlFor` names the control with that id, as with Radix. UI SDK's Label
+ * also names controls a native label can't reach (a radio group, a slider
+ * thumb) and moves focus into them on a press.
+ */
+function Label({
+  asChild = false,
+  children,
+  className,
+  font,
+  ...props
+}: BitLabelProps) {
+  const { render, children: content } = asChildProps(asChild, children);
+
   return (
-    <ShadcnLabel
-      className={cn(className, font !== "normal" && "retro")}
+    <UiLabel
+      className={cn(
+        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-50",
+        className,
+        font !== "normal" && "retro"
+      )}
+      render={render}
       {...props}
-    />
+    >
+      {content}
+    </UiLabel>
   );
 }
 

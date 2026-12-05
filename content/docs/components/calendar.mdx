@@ -7,7 +7,10 @@ import { Calendar } from "@/components/ui/8bit/calendar";
 import CopyCommandButton from "@/components/copy-command-button";
 import InstallationCommands from "@/components/installation-commands";
 import ComponentPreview from "@/components/component-preview";
-import { CalendarExample } from "@/components/examples/calendar";
+import {
+  CalendarExample,
+  CalendarRangeExample,
+} from "@/components/examples/calendar";
 
 <div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
   <CopyCommandButton
@@ -44,3 +47,27 @@ const [date, setDate] = React.useState<Date | undefined>(new Date())
 />
 ```
 
+### Range
+
+`mode="range"` picks a start and an end. Dates in `disabled` can't be picked, and `excludeDisabled` keeps them out of a range too.
+
+<ComponentPreview title="Calendar range" name="calendar">
+  <CalendarRangeExample />
+</ComponentPreview>
+
+```tsx
+const [range, setRange] = React.useState<DateRange | undefined>({
+  from: new Date(2026, 9, 12),
+  to: new Date(2026, 9, 16),
+})
+
+<Calendar
+  aria-label="Raid window"
+  defaultMonth={new Date(2026, 9, 1)}
+  disabled={{ dayOfWeek: [0, 6] }}
+  excludeDisabled
+  mode="range"
+  onSelect={setRange}
+  selected={range}
+/>
+```

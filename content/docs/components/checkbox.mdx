@@ -43,3 +43,27 @@ import { Checkbox } from "@/components/ui/8bit/checkbox"
 <Checkbox />
 ```
 
+### States
+
+A checkbox can start checked or `"indeterminate"` (part of a group is checked). A disabled checkbox can't be changed.
+
+<ComponentPreview title="Checkbox states" name="checkbox">
+  <div className="flex flex-col gap-6">
+    <div className="flex items-center gap-4">
+      <Checkbox id="checkbox-all-quests" defaultChecked="indeterminate" />
+      <Label htmlFor="checkbox-all-quests" className="text-xs">All side quests</Label>
+    </div>
+    <div className="flex items-center gap-4">
+      <Checkbox id="checkbox-hard-mode" disabled defaultChecked />
+      <Label htmlFor="checkbox-hard-mode" className="text-xs">Hard mode</Label>
+    </div>
+  </div>
+</ComponentPreview>
+
+```tsx
+<Checkbox id="all-quests" defaultChecked="indeterminate" />
+<Label htmlFor="all-quests">All side quests</Label>
+
+<Checkbox id="hard-mode" disabled defaultChecked />
+<Label htmlFor="hard-mode">Hard mode</Label>
+```
