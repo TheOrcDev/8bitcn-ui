@@ -2905,7 +2905,7 @@
       "title": "8-bit Hero 1",
       "description": "Centered hero section",
       "categories": ["marketing"],
-      "registryDependencies": ["badge", "button"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/hero1.tsx",
@@ -2943,7 +2943,7 @@
       "title": "8-bit Hero 2",
       "description": "Split-layout hero section",
       "categories": ["marketing"],
-      "registryDependencies": ["badge", "button"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/hero2.tsx",
@@ -3009,7 +3009,7 @@
       "title": "8-bit Hero 3",
       "description": "Game-style title screen hero with stat cards and blinking text.",
       "categories": ["hero"],
-      "registryDependencies": ["badge", "button", "card"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/hero3.tsx",
@@ -3051,7 +3051,7 @@
       "title": "8-bit Feature 2",
       "description": "Step-by-step feature list with numbered icons and separators.",
       "categories": ["features"],
-      "registryDependencies": ["badge", "separator"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/feature2.tsx",
@@ -3089,7 +3089,7 @@
       "title": "8-bit Feature 3",
       "description": "Swipeable feature carousel with cards and pixel arrows.",
       "categories": ["features"],
-      "registryDependencies": ["badge", "card", "carousel"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/feature3.tsx",
@@ -3136,7 +3136,7 @@
       "title": "8-bit Pricing 1",
       "description": "Classic tier cards with feature lists and CTAs.",
       "categories": ["pricing"],
-      "registryDependencies": ["badge", "button", "card", "separator"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/pricing1.tsx",
@@ -3182,7 +3182,7 @@
       "title": "8-bit Pricing 2",
       "description": "Pricing cards with monthly/yearly toggle.",
       "categories": ["pricing"],
-      "registryDependencies": ["badge", "button", "card", "separator"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/pricing2.tsx",
@@ -3228,7 +3228,7 @@
       "title": "8-bit FAQ1",
       "description": "Simple accordion FAQ.",
       "categories": ["faq"],
-      "registryDependencies": ["accordion"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/faq1.tsx",
@@ -3286,7 +3286,7 @@
       "title": "8-bit FAQ3",
       "description": "Searchable FAQ with categories.",
       "categories": ["faq"],
-      "registryDependencies": ["accordion", "input"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/faq3.tsx",
@@ -3324,7 +3324,7 @@
       "title": "8-bit Social Proof 1",
       "description": "Stats bar with numbers and optional logo cloud.",
       "categories": ["social-proof"],
-      "registryDependencies": ["separator"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/social-proof1.tsx",
@@ -3386,7 +3386,7 @@
       "title": "8-bit Social Proof 3",
       "description": "Swipeable review carousel with ratings.",
       "categories": ["social-proof"],
-      "registryDependencies": ["badge", "card", "carousel"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/social-proof3.tsx",
@@ -3529,7 +3529,7 @@
       "title": "8-bit CTA2",
       "description": "Persona use case cards with CTAs.",
       "categories": ["cta"],
-      "registryDependencies": ["badge", "button", "card"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/cta2.tsx",
@@ -3571,7 +3571,7 @@
       "title": "8-bit Footer 1",
       "description": "Sticky CTA bar that appears on scroll.",
       "categories": ["layout"],
-      "registryDependencies": ["button"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/footer1.tsx",
@@ -3605,7 +3605,7 @@
       "title": "8-bit Team 1",
       "description": "Team grid with pixel avatars and roles.",
       "categories": ["team"],
-      "registryDependencies": ["avatar", "badge", "card"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/team1.tsx",
@@ -3647,7 +3647,7 @@
       "title": "8-bit Team 2",
       "description": "Changelog feed with dates and badges.",
       "categories": ["team"],
-      "registryDependencies": ["badge", "card", "separator"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/team2.tsx",
@@ -3689,7 +3689,7 @@
       "title": "8-bit Team 3",
       "description": "Case study cards with KPI badges.",
       "categories": ["team"],
-      "registryDependencies": ["badge", "button", "card"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/team3.tsx",
@@ -3755,7 +3755,7 @@
       "title": "8-bit Advanced 2",
       "description": "KPI metrics dashboard with progress bars.",
       "categories": ["advanced"],
-      "registryDependencies": ["badge", "card", "progress"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/advanced2.tsx",
@@ -3792,7 +3792,7 @@
       "title": "8-bit Advanced 3",
       "description": "Newsletter signup card with input and CTA.",
       "categories": ["advanced"],
-      "registryDependencies": ["badge", "button", "card", "input"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/advanced3.tsx",
@@ -3838,7 +3838,7 @@
       "title": "8-bit game-hero1",
       "description": "Health bar hero with progress indicator.",
       "categories": ["game"],
-      "registryDependencies": ["badge", "button", "progress"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-hero1.tsx",
@@ -3908,7 +3908,7 @@
       "title": "8-bit game-hero2",
       "description": "XP milestone hero with level badges.",
       "categories": ["game"],
-      "registryDependencies": ["badge", "button", "progress"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-hero2.tsx",
@@ -3950,7 +3950,7 @@
       "title": "8-bit game-cta1",
       "description": "Boss fight CTA with problem vs solution.",
       "categories": ["game"],
-      "registryDependencies": ["badge", "button", "card"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-cta1.tsx",
@@ -3992,7 +3992,7 @@
       "title": "8-bit game-features1",
       "description": "Skill tree feature grid with progress.",
       "categories": ["game"],
-      "registryDependencies": ["badge", "card", "progress"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-features1.tsx",
@@ -4029,7 +4029,7 @@
       "title": "8-bit game-team1",
       "description": "Party grid with avatars and HP bars.",
       "categories": ["game"],
-      "registryDependencies": ["avatar", "badge", "card", "progress"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-team1.tsx",
@@ -4061,6 +4061,31 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/blocks/player-profile-card.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/blocks/player-profile-card.tsx"
+        },
+        {
+          "path": "components/ui/8bit/health-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/health-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/mana-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/mana-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
       ],
       "dependencies": [
@@ -4075,7 +4100,7 @@
       "title": "8-bit game-faq1",
       "description": "Checkpoint FAQ with progression states.",
       "categories": ["game"],
-      "registryDependencies": ["accordion", "badge"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-faq1.tsx",
@@ -4113,7 +4138,7 @@
       "title": "8-bit 404 Page",
       "description": "Retro 404 page with pixel art character.",
       "categories": ["layout"],
-      "registryDependencies": ["button"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/not-found1.tsx",
@@ -4147,7 +4172,7 @@
       "title": "8-bit 404 Dwarf",
       "description": "Retro 404 page with pixel dwarf character.",
       "categories": ["layout"],
-      "registryDependencies": ["button"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/not-found2.tsx",
@@ -4181,7 +4206,7 @@
       "title": "8-bit 404 Undead",
       "description": "Cursed 404 page with pixel undead character.",
       "categories": ["layout"],
-      "registryDependencies": ["badge", "button"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/not-found3.tsx",

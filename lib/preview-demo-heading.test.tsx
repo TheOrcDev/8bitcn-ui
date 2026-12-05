@@ -19,7 +19,7 @@ function Title({
 describe("previewShouldDemoteHeadings", () => {
   it("demotes known hero and not-found block previews", () => {
     expect(previewShouldDemoteHeadings("hero1")).toBe(true);
-    expect(previewShouldDemoteHeadings("hero3-actions")).toBe(true);
+    expect(previewShouldDemoteHeadings("hero3")).toBe(true);
     expect(previewShouldDemoteHeadings("not-found-brick-breaker")).toBe(true);
     expect(previewShouldDemoteHeadings("button")).toBe(false);
   });

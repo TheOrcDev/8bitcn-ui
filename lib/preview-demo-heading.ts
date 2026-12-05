@@ -18,7 +18,6 @@ const PREVIEW_NAMES_WITH_DEMO_H1 = new Set([
   "hero1",
   "hero2",
   "hero3",
-  "hero3-actions",
   "login-form-with-image",
   "not-found-brick-breaker",
   "not-found-crate-pusher",

@@ -2,95 +2,7 @@
   "$comment": "Registry items without behaviors/<name>.behaviors.ts yet. This list may only shrink. Remove an item in the same change that adds its behaviors file.",
   "items": [
     {
-      "name": "advanced1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "advanced2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "advanced3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "cta1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "cta2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "dashboard-01",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "faq1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "faq2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "faq3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "feature1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "feature2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "feature3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "footer1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-cta1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-faq1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-features1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-hero1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-hero2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-roadmap1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "game-team1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "hero1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "hero2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "hero3",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
@@ -110,67 +22,11 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "not-found1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "not-found2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "not-found3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "pricing1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "pricing2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "profile-card",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
       "name": "sidebar",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "social-proof1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "social-proof2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "social-proof3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "team1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "team2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "team3",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "timeline1",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "timeline2",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "timeline3",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
