@@ -383,7 +383,7 @@
       "type": "registry:component",
       "title": "8-bit Dropdown Menu",
       "description": "A simple 8-bit dropdown-menu component",
-      "registryDependencies": ["dropdown-menu"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/dropdown-menu.tsx",
@@ -394,7 +394,19 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-dropdown-menu for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -402,7 +414,7 @@
       "type": "registry:component",
       "title": "8-bit Hover Card",
       "description": "A simple 8-bit hover card component",
-      "registryDependencies": ["hover-card"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/hover-card.tsx",
@@ -413,7 +425,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-hover-card for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -421,7 +444,7 @@
       "type": "registry:component",
       "title": "8-bit Popover",
       "description": "A simple 8-bit popover component",
-      "registryDependencies": ["popover"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/popover.tsx",
@@ -432,7 +455,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-popover for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -490,7 +524,7 @@
       "type": "registry:component",
       "title": "8-bit sheet",
       "description": "A simple 8-bit sheet component",
-      "registryDependencies": ["sheet"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/sheet.tsx",
@@ -501,7 +535,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-sheet for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -632,7 +677,7 @@
       "type": "registry:component",
       "title": "8-bit Alert Dialog",
       "description": "A simple 8-bit Alert Dialog component",
-      "registryDependencies": ["alert-dialog"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/alert-dialog.tsx",
@@ -643,7 +688,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-alert-dialog for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -651,7 +707,7 @@
       "type": "registry:component",
       "title": "8-bit Tooltip",
       "description": "A simple 8-bit tooltip component",
-      "registryDependencies": ["tooltip"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/tooltip.tsx",
@@ -662,7 +718,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-tooltip for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -1124,7 +1191,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-context-menu for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ]
     },
     {
@@ -1143,7 +1221,19 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-menubar for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -1265,7 +1355,7 @@
       "type": "registry:component",
       "title": "8-bit Command",
       "description": "A simple 8-bit command component",
-      "registryDependencies": ["command"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/command.tsx",
@@ -1292,7 +1382,7 @@
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-command for one release cycle."
     },
     {
       "name": "separator",
@@ -1978,7 +2068,7 @@
       "type": "registry:component",
       "title": "8-bit Drawer",
       "description": "A simple 8-bit drawer component",
-      "registryDependencies": ["drawer"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/drawer.tsx",
@@ -1989,7 +2079,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-drawer for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -1997,7 +2098,7 @@
       "type": "registry:component",
       "title": "8-bit Navigation Menu",
       "description": "A simple 8-bit navigation menu component",
-      "registryDependencies": ["navigation-menu"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/navigation-menu.tsx",
@@ -2008,7 +2109,19 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-navigation-menu for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -4932,6 +5045,223 @@
           "path": "components/ui/8bit/legacy/toggle.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/toggle.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-alert-dialog",
+      "type": "registry:component",
+      "title": "8-bit Alert Dialog (legacy Radix)",
+      "description": "A simple 8-bit Alert Dialog component. Radix-based version kept for one release cycle; prefer @8bitcn/alert-dialog.",
+      "registryDependencies": ["alert-dialog"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/alert-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/alert-dialog.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-command",
+      "type": "registry:component",
+      "title": "8-bit Command (legacy Radix)",
+      "description": "A simple 8-bit command component. Radix-based version kept for one release cycle; prefer @8bitcn/command.",
+      "registryDependencies": ["command"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/command.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/command.tsx"
+        },
+        {
+          "path": "components/ui/8bit/legacy/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ],
+      "dependencies": ["@radix-ui/react-separator"]
+    },
+    {
+      "name": "legacy-context-menu",
+      "type": "registry:component",
+      "title": "8-bit Context Menu (legacy Radix)",
+      "description": "A simple 8-bit context menu component. Radix-based version kept for one release cycle; prefer @8bitcn/context-menu.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/context-menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/context-menu.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ],
+      "dependencies": ["@radix-ui/react-context-menu"]
+    },
+    {
+      "name": "legacy-drawer",
+      "type": "registry:component",
+      "title": "8-bit Drawer (legacy Radix)",
+      "description": "A simple 8-bit drawer component. Radix-based version kept for one release cycle; prefer @8bitcn/drawer.",
+      "registryDependencies": ["drawer"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/drawer.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/drawer.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-dropdown-menu",
+      "type": "registry:component",
+      "title": "8-bit Dropdown Menu (legacy Radix)",
+      "description": "A simple 8-bit dropdown-menu component. Radix-based version kept for one release cycle; prefer @8bitcn/dropdown-menu.",
+      "registryDependencies": ["dropdown-menu"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/dropdown-menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/dropdown-menu.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-hover-card",
+      "type": "registry:component",
+      "title": "8-bit Hover Card (legacy Radix)",
+      "description": "A simple 8-bit hover card component. Radix-based version kept for one release cycle; prefer @8bitcn/hover-card.",
+      "registryDependencies": ["hover-card"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/hover-card.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/hover-card.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-menubar",
+      "type": "registry:component",
+      "title": "8-bit Menu Bar (legacy Radix)",
+      "description": "A simple 8-bit menu bar component. Radix-based version kept for one release cycle; prefer @8bitcn/menubar.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/menubar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/menubar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ],
+      "dependencies": ["@radix-ui/react-menubar"]
+    },
+    {
+      "name": "legacy-navigation-menu",
+      "type": "registry:component",
+      "title": "8-bit Navigation Menu (legacy Radix)",
+      "description": "A simple 8-bit navigation menu component. Radix-based version kept for one release cycle; prefer @8bitcn/navigation-menu.",
+      "registryDependencies": ["navigation-menu"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/navigation-menu.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/navigation-menu.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-popover",
+      "type": "registry:component",
+      "title": "8-bit Popover (legacy Radix)",
+      "description": "A simple 8-bit popover component. Radix-based version kept for one release cycle; prefer @8bitcn/popover.",
+      "registryDependencies": ["popover"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/popover.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/popover.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-sheet",
+      "type": "registry:component",
+      "title": "8-bit sheet (legacy Radix)",
+      "description": "A simple 8-bit sheet component. Radix-based version kept for one release cycle; prefer @8bitcn/sheet.",
+      "registryDependencies": ["sheet"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/sheet.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/sheet.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-tooltip",
+      "type": "registry:component",
+      "title": "8-bit Tooltip (legacy Radix)",
+      "description": "A simple 8-bit tooltip component. Radix-based version kept for one release cycle; prefer @8bitcn/tooltip.",
+      "registryDependencies": ["tooltip"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/tooltip.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",

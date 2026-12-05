@@ -1,0 +1,4 @@
+{
+  "item": "legacy-menubar",
+  "addDependencies": ["@radix-ui/react-menubar"]
+}
