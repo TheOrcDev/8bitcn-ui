@@ -3,15 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "behaviors:index": "node scripts/behaviors-index.mjs",
+    "predev": "node scripts/behaviors-index.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/behaviors-index.mjs",
     "build": "next build",
     "start": "next start",
+    "pretest": "node scripts/behaviors-index.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:behaviors": "playwright test",
+    "behaviors:coverage": "node scripts/behaviors-coverage.mjs",
+    "registry:patch": "node scripts/apply-registry-patches.mjs",
     "perf:cold-home": "node scripts/benchmark-cold-home.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "node scripts/behaviors-index.mjs"
   },
   "dependencies": {
     "@creem_io/nextjs": "^0.6.0",

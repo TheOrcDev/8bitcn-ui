@@ -1,0 +1,485 @@
+{
+  "$comment": "Registry items without behaviors/<name>.behaviors.ts yet. This list may only shrink. Remove an item in the same change that adds its behaviors file.",
+  "items": [
+    {
+      "name": "accordion",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "advanced1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "advanced2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "advanced3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "alert",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "alert-dialog",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "audio-settings",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "avatar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "breadcrumb",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "button",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "button-group",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "calendar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "card",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "carousel",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "chapter-intro",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "character-sheet",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "chart",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "chart-area-step",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "chart-bar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "checkbox",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "collapsible",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "combo-box",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "command",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "context-menu",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "cta1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "cta2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "dashboard-01",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "date-picker",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "dialog",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "dialogue",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "difficulty-select",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "drawer",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "dropdown-menu",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "duel-block",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "empty",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "enemy-health-display",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "faq1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "faq2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "faq3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "feature1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "feature2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "feature3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "footer1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "friend-list",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-cta1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-faq1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-features1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-hero1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-hero2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-over",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-progress",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-roadmap1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "game-team1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "health-bar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "hero1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "hero2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "hero3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "hover-card",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "input",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "input-otp",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "item",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "kbd",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "label",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "leaderboard",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "loading-screen",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "login-form",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "login-form-2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "login-form-with-image",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "login-page",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "main-menu",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "mana-bar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "menubar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "navigation-menu",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "not-found-brick-breaker",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "not-found-crate-pusher",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "not-found1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "not-found2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "not-found3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "pagination",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "pause-menu",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "player-profile-card",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "popover",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "portal-transition",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "pricing1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "pricing2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "profile-card",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "progress",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "quest-log",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "radio-group",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "resizable",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "retro-mode-switcher",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "save-slots",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "scroll-area",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "select",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "separator",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "sheet",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "sidebar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "skeleton",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "slider",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "social-proof1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "social-proof2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "social-proof3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "spinner",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "switch",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "table",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "tabs",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "team1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "team2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "team3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "textarea",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "theme-selector",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "timeline1",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "timeline2",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "timeline3",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "toast",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "toggle",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "toggle-group",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "tooltip",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "victory-screen",
+      "reason": "Not migrated yet (Phase 1-3)"
+    },
+    {
+      "name": "xp-bar",
+      "reason": "Not migrated yet (Phase 1-3)"
+    }
+  ]
+}

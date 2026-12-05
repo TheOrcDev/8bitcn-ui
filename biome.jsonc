@@ -11,7 +11,10 @@
       "!components/ui",
       "!hooks/use-mobile.ts",
       "!lib/utils.ts",
-      "!.source"
+      "!.source",
+      "!behaviors/index.ts",
+      "!test-results",
+      "!playwright-report"
     ]
   }
 }
