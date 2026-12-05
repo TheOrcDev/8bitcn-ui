@@ -128,6 +128,11 @@ export const schema = z.object({
 type DataTableItem = z.infer<typeof schema>;
 type EditableNumberField = "limit" | "target";
 type UpdateItem = (id: number, changes: Partial<DataTableItem>) => void;
+interface RowActions {
+  copy: (id: number) => void;
+  remove: (id: number) => void;
+  update: UpdateItem;
+}
 
 const itemEditSchema = schema.omit({ id: true });
 type ItemEditValues = z.infer<typeof itemEditSchema>;
@@ -258,7 +263,11 @@ function InlineNumberForm({
   );
 }
 
-function createColumns(onUpdate: UpdateItem): ColumnDef<DataTableItem>[] {
+function createColumns({
+  copy,
+  remove,
+  update: onUpdate,
+}: RowActions): ColumnDef<DataTableItem>[] {
   return [
     {
       id: "drag",
@@ -378,7 +387,7 @@ function createColumns(onUpdate: UpdateItem): ColumnDef<DataTableItem>[] {
     },
     {
       id: "actions",
-      cell: () => (
+      cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -388,15 +397,25 @@ function createColumns(onUpdate: UpdateItem): ColumnDef<DataTableItem>[] {
               variant="ghost"
             >
               <IconDotsVertical />
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">
+                Open menu for {row.original.header}
+              </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-32">
             <DropdownMenuItem>Edit</DropdownMenuItem>
-            <DropdownMenuItem>Make a copy</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => copy(row.original.id)}>
+              Make a copy
+            </DropdownMenuItem>
             <DropdownMenuItem>Favorite</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Delete</DropdownMenuItem>
+            {/* Deleting is for a person to decide: agents must ask first. */}
+            <DropdownMenuItem
+              data-agent-confirm
+              onSelect={() => remove(row.original.id)}
+            >
+              Delete
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ),
@@ -497,7 +516,26 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
       )
     );
   }, []);
-  const columns = useMemo(() => createColumns(updateItem), [updateItem]);
+  const copyItem = useCallback((id: number) => {
+    setData((currentData) => {
+      const index = currentData.findIndex((item) => item.id === id);
+      const source = currentData[index];
+      if (!source) {
+        return currentData;
+      }
+      const nextId = Math.max(...currentData.map((item) => item.id)) + 1;
+      const copy = { ...source, id: nextId, header: `${source.header} (copy)` };
+      return currentData.toSpliced(index + 1, 0, copy);
+    });
+  }, []);
+  const removeItem = useCallback((id: number) => {
+    setData((currentData) => currentData.filter((item) => item.id !== id));
+  }, []);
+  const columns = useMemo(
+    () =>
+      createColumns({ copy: copyItem, remove: removeItem, update: updateItem }),
+    [copyItem, removeItem, updateItem]
+  );
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({

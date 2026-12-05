@@ -120,6 +120,58 @@ export default defineBehaviors({
       ],
     },
     {
+      id: "hide-column",
+      title: "Hide the Status column",
+      intent: "Choose which columns the table shows",
+      steps: [{ ref: "Customize Columns", action: "press", args: ["status"] }],
+      expect: [
+        { ref: "Customize Columns", state: { component: "menu", open: false } },
+        { dom: { selector: "thead th:nth-child(5)", text: "Target" } },
+      ],
+    },
+    {
+      id: "show-column",
+      title: "Show the Status column again",
+      intent: "Bring a hidden column back",
+      steps: [{ ref: "Customize Columns", action: "press", args: ["status"] }],
+      expect: [{ dom: { selector: "thead th:nth-child(5)", text: "Status" } }],
+    },
+    {
+      id: "copy-row",
+      title: "Copy a section from its row menu",
+      intent: "Duplicate a section below the original",
+      steps: [
+        {
+          ref: "Open menu for Cover page > menu",
+          action: "press",
+          args: ["Make a copy"],
+        },
+      ],
+      expect: [
+        {
+          dom: {
+            selector: "tbody tr:nth-child(2) td:nth-child(3)",
+            text: "Cover page (copy)",
+          },
+        },
+        { dom: { text: "0 of 69 row(s) selected." } },
+      ],
+    },
+    {
+      id: "delete-row",
+      title: "Delete the copy (asks a person)",
+      intent: "Remove a section; an agent must ask a person first",
+      needsPerson: true,
+      steps: [
+        {
+          ref: "Open menu for Cover page (copy) > menu",
+          action: "press",
+          args: ["Delete"],
+        },
+      ],
+      expect: [{ dom: { text: "0 of 68 row(s) selected." } }],
+    },
+    {
       id: "move-row",
       title: "Move Executive summary to the top",
       intent: "Reorder sections without dragging",
