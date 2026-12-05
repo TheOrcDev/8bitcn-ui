@@ -18,6 +18,7 @@ import {
 import { type VariantProps, cva } from "class-variance-authority";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 import {
+  Children,
   type ComponentProps,
   createContext,
   type ReactNode,
@@ -203,11 +204,25 @@ function DropdownMenuItem({
   );
 }
 
+/**
+ * Radix-era checkbox items had no `value`. UI SDK keeps their state under one,
+ * so name them by their text, which stays the same when the menu remounts.
+ */
+function textValue(children: ReactNode) {
+  return Children.toArray(children)
+    .filter((child) => typeof child === "string" || typeof child === "number")
+    .join("")
+    .trim();
+}
+
 type CheckboxItemProps = Omit<
   WithClassName<ComponentProps<typeof UiMenuCheckboxItem>>,
   "value"
 > & {
-  /** UI SDK needs one to report the item; Radix-era call sites get a generated one. */
+  /**
+   * UI SDK needs one to keep and report the item's state. Defaults to the
+   * item's text: pass one when the children aren't plain text.
+   */
   value?: string;
 };
 
@@ -227,7 +242,7 @@ function DropdownMenuCheckboxItem({
     <UiMenuCheckboxItem
       className={cn(itemBaseClassName, "py-1.5 pr-2 pl-8", className)}
       closeOnSelect={closeOnSelect}
-      value={value ?? generated}
+      value={value ?? (textValue(children) || generated)}
       {...props}
     >
       <span className="pointer-events-none absolute left-2 flex size-3.5 items-center justify-center">

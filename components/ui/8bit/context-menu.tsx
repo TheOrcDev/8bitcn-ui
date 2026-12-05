@@ -16,7 +16,7 @@ import {
   MenuSubTrigger as UiMenuSubTrigger,
 } from "@ui-sdk/react/menu";
 import { ChevronRight, Circle } from "lucide-react";
-import { type ComponentProps, type ReactNode, useId } from "react";
+import { Children, type ComponentProps, type ReactNode, useId } from "react";
 
 import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
@@ -203,11 +203,25 @@ const PIXEL_CHECK_SQUARES = [
   [192, 80],
 ] as const;
 
+/**
+ * Radix-era checkbox items had no `value`. UI SDK keeps their state under one,
+ * so name them by their text, which stays the same when the menu remounts.
+ */
+function textValue(children: ReactNode) {
+  return Children.toArray(children)
+    .filter((child) => typeof child === "string" || typeof child === "number")
+    .join("")
+    .trim();
+}
+
 type CheckboxItemProps = Omit<
   WithClassName<ComponentProps<typeof UiMenuCheckboxItem>>,
   "value"
 > & {
-  /** UI SDK needs one to report the item; Radix-era call sites get a generated one. */
+  /**
+   * UI SDK needs one to keep and report the item's state. Defaults to the
+   * item's text: pass one when the children aren't plain text.
+   */
   value?: string;
 };
 
@@ -227,7 +241,7 @@ function ContextMenuCheckboxItem({
     <UiMenuCheckboxItem
       className={cn(itemClassName, "py-1.5 pl-8 pr-2", className)}
       closeOnSelect={closeOnSelect}
-      value={value ?? generated}
+      value={value ?? (textValue(children) || generated)}
       {...props}
     >
       <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
