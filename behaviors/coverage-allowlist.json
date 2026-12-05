@@ -58,18 +58,6 @@
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {
-      "name": "chart",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "chart-area-step",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "chart-bar",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
       "name": "checkbox",
       "reason": "Not migrated yet (Phase 1-3)"
     },
@@ -267,14 +255,6 @@
     },
     {
       "name": "navigation-menu",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "not-found-brick-breaker",
-      "reason": "Not migrated yet (Phase 1-3)"
-    },
-    {
-      "name": "not-found-crate-pusher",
       "reason": "Not migrated yet (Phase 1-3)"
     },
     {

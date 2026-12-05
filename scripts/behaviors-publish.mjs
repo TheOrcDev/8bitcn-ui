@@ -195,7 +195,11 @@ function replayFor(preview) {
 const dir = join(root, "behaviors");
 const files = readdirSync(dir)
   .filter((file) => file.endsWith(SUFFIX))
-  .sort();
+  // By item name, like Array#sort: "chart" before "chart-bar" (the file
+  // names sort the other way, since "-" comes before ".").
+  .map((file) => file.slice(0, -SUFFIX.length))
+  .sort()
+  .map((name) => `${name}${SUFFIX}`);
 
 const registry = registryItems();
 const pages = docsPages();
