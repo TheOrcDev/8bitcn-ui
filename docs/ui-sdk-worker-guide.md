@@ -278,8 +278,10 @@ The per-item rule:
 
 1. **Automatic, don't hand-write unless you want it explicit:**
    `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
-   pinned version, the `components/ui/8bit/lib/compat.ts` file entry and the
-   layer `docs` note to **every** item whose shipped files import them. That
+   pinned version and the layer `docs` note to **every** item whose shipped
+   files import UI SDK, and every `components/ui/8bit/lib/*` or
+   `components/ui/8bit/primitives/*` file a shipped file imports
+   (transitively). That
    includes items that only bundle a copy of a rebased file (combo-box ships
    `8bit/button.tsx`).
 2. `addDependencies`: npm packages your file now imports directly that the
