@@ -1,4 +1,4 @@
-import { behaviorItems, behaviorLoaders } from "@/behaviors";
+import { behaviorItems, behaviorLoaders, behaviorPages } from "@/behaviors";
 import { Badge } from "@/components/ui/badge";
 import type { Behavior } from "@/lib/behaviors/types";
 import {
@@ -8,18 +8,13 @@ import {
   describeStep,
 } from "@/lib/behaviors-describe";
 
-const DOCS_SECTIONS = new Set(["components", "blocks"]);
-
 /**
- * The behaviors item a docs page documents, from its slug: the last segment
- * of a components or blocks page, when `behaviors/<it>.behaviors.ts` exists.
+ * The behaviors item a docs page documents. `scripts/behaviors-index.mjs`
+ * maps each components or blocks page to the item it previews, so a page
+ * whose slug differs from the item name still gets its section.
  */
 export function behaviorsItemForSlug(slug: string[] | undefined) {
-  const leaf = slug?.at(-1);
-  if (!(leaf && slug && DOCS_SECTIONS.has(slug[0]))) {
-    return;
-  }
-  return Object.hasOwn(behaviorItems, leaf) ? leaf : undefined;
+  return slug ? behaviorPages[slug.join("/")] : undefined;
 }
 
 function code(text: string) {
