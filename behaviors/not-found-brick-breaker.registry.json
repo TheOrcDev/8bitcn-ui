@@ -1,0 +1,14 @@
+{
+  "item": "not-found-brick-breaker",
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24"
+  ],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/primitives/brick-breaker.ts",
+      "type": "registry:lib",
+      "target": "components/ui/8bit/primitives/brick-breaker.ts"
+    }
+  ]
+}
