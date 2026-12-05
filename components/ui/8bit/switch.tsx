@@ -1,41 +1,44 @@
 "use client";
 
+import { Switch as UiSwitch, SwitchThumb } from "@ui-sdk/react/switch";
 import type * as React from "react";
-
-import * as SwitchPrimitive from "@radix-ui/react-switch";
 
 import { cn } from "@/lib/utils";
 
-function Switch({
-  className,
-  ...props
-}: React.ComponentProps<typeof SwitchPrimitive.Root>) {
+type UiSwitchProps = React.ComponentProps<typeof UiSwitch>;
+
+export interface BitSwitchProps
+  extends Omit<UiSwitchProps, "className" | "onCheckedChange"> {
+  className?: string;
+  /** Radix-era signature still works: the extra `details` is optional. */
+  onCheckedChange?: UiSwitchProps["onCheckedChange"];
+}
+
+function Switch({ className, ...props }: BitSwitchProps) {
   return (
-    <SwitchPrimitive.Root
-      data-slot="switch"
+    <UiSwitch
       className={cn(
-        "relative peer data-[state=checked]:bg-primary data-[state=unchecked]:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-[state=unchecked]:bg-input/80 inline-flex h-4 w-8 shrink-0 items-center border border-transparent shadow-xs transition-all outline-none border-none disabled:cursor-not-allowed disabled:opacity-50",
+        "relative peer data-checked:bg-primary data-unchecked:bg-input focus-visible:border-ring focus-visible:ring-ring/50 dark:data-unchecked:bg-input/80 inline-flex h-4 w-8 shrink-0 items-center border border-transparent shadow-xs transition-all outline-none border-none disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb
-        data-slot="switch-thumb"
+      <SwitchThumb
         className={cn(
-          "bg-primary data-[state=checked]:bg-primary-foreground dark:data-[state=checked]:bg-primary-foreground dark:data-[state=unchecked]:bg-foreground pointer-events-none block size-4 data-[state=checked]:border-l data-[state=unchecked]:border-r border-foreground dark:border-ring ring-0 transition-transform data-[state=checked]:translate-x-[calc(100%)] data-[state=unchecked]:translate-x-0"
+          "bg-primary data-checked:bg-primary-foreground dark:data-checked:bg-primary-foreground dark:data-unchecked:bg-foreground pointer-events-none block size-4 data-checked:border-l data-unchecked:border-r border-foreground dark:border-ring ring-0 transition-transform data-checked:translate-x-[calc(100%)] data-unchecked:translate-x-0"
         )}
       />
 
-      <div
-        className="absolute inset-0 border-y-4 -my-1 border-foreground dark:border-ring pointer-events-none"
+      <span
         aria-hidden="true"
+        className="absolute inset-0 border-y-4 -my-1 border-foreground dark:border-ring pointer-events-none"
       />
 
-      <div
-        className="absolute inset-0 border-x-4 -mx-1 border-foreground dark:border-ring pointer-events-none"
+      <span
         aria-hidden="true"
+        className="absolute inset-0 border-x-4 -mx-1 border-foreground dark:border-ring pointer-events-none"
       />
-    </SwitchPrimitive.Root>
+    </UiSwitch>
   );
 }
 
