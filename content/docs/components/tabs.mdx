@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/8bit/card";
 import { Input } from "@/components/ui/8bit/input";
 import { Label } from "@/components/ui/8bit/label";
+import { Switch } from "@/components/ui/8bit/switch";
 import {
   Tabs,
   TabsContent,
@@ -33,7 +34,7 @@ import ComponentPreview from "@/components/component-preview";
 
 <ComponentPreview title="8-bit Tabs component" name="tabs">
   <Tabs defaultValue="account" className="w-[400px]">
-    <TabsList className="grid w-full grid-cols-2">
+    <TabsList className="grid w-full grid-cols-2" aria-label="Profile">
       <TabsTrigger value="account">Account</TabsTrigger>
       <TabsTrigger value="password">Password</TabsTrigger>
     </TabsList>
@@ -73,6 +74,31 @@ import ComponentPreview from "@/components/component-preview";
         <CardFooter>
           <Button>Save password</Button>
         </CardFooter>
+      </Card>
+    </TabsContent>
+  </Tabs>
+</ComponentPreview>
+
+<ComponentPreview title="8-bit Tabs with settings" name="tabs">
+  <Tabs defaultValue="audio" className="w-[400px]">
+    <TabsList className="grid w-full grid-cols-2" aria-label="Game options">
+      <TabsTrigger value="audio">Audio</TabsTrigger>
+      <TabsTrigger value="display">Display</TabsTrigger>
+    </TabsList>
+    <TabsContent value="audio">
+      <Card>
+        <CardContent className="flex items-center gap-3 pt-6">
+          <Switch id="tabs-sound-effects" />
+          <Label htmlFor="tabs-sound-effects">Sound effects</Label>
+        </CardContent>
+      </Card>
+    </TabsContent>
+    <TabsContent value="display">
+      <Card>
+        <CardContent className="flex items-center gap-3 pt-6">
+          <Switch id="tabs-scanlines" />
+          <Label htmlFor="tabs-scanlines">Scanlines</Label>
+        </CardContent>
       </Card>
     </TabsContent>
   </Tabs>

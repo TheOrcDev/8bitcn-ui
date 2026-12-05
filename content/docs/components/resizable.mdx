@@ -26,10 +26,26 @@ import ComponentPreview from "@/components/component-preview";
         <span className="font-semibold">One</span>
       </div>
     </ResizablePanel>
-    <ResizableHandle withHandle />
+    <ResizableHandle withHandle aria-label="Divider" />
     <ResizablePanel defaultSize={50}>
       <div className="flex h-[200px] items-center justify-center p-6">
         <span className="font-semibold">Two</span>
+      </div>
+    </ResizablePanel>
+  </ResizablePanelGroup>
+</ComponentPreview>
+
+<ComponentPreview title="8-bit Resizable with sidebar" name="resizable">
+  <ResizablePanelGroup direction="horizontal" className="max-w-md rounded-lg border">
+    <ResizablePanel defaultSize={30} minSize={20} collapsible>
+      <div className="flex h-[200px] items-center justify-center p-6">
+        <span className="font-semibold">Map</span>
+      </div>
+    </ResizablePanel>
+    <ResizableHandle withHandle aria-label="Sidebar edge" />
+    <ResizablePanel defaultSize={70}>
+      <div className="flex h-[200px] items-center justify-center p-6">
+        <span className="font-semibold">World</span>
       </div>
     </ResizablePanel>
   </ResizablePanelGroup>

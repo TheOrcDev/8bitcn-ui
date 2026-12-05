@@ -1,19 +1,42 @@
 "use client";
 
-import * as ResizablePrimitive from "react-resizable-panels";
+import {
+  ResizableHandle as UiResizableHandle,
+  ResizablePanel as UiResizablePanel,
+  Resizable as UiResizable,
+} from "@ui-sdk/react/resizable";
+import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+import "@/components/ui/8bit/styles/retro.css";
+
+type UiResizableProps = React.ComponentProps<typeof UiResizable>;
+
+export interface BitResizablePanelGroupProps
+  extends Omit<UiResizableProps, "children" | "className"> {
+  children?: React.ReactNode;
+  className?: string;
+  /** react-resizable-panels v3 name for `orientation`. */
+  direction?: "horizontal" | "vertical";
+}
+
+/**
+ * `orientation` (or the older `direction`), `autoSaveId` and `storage` work
+ * as before. Layouts are `number[]` in percent; `onLayoutChange` runs on
+ * every frame and `onLayoutCommit` once an interaction ends.
+ */
 const ResizablePanelGroup = ({
   className,
   children,
+  direction,
+  orientation,
   ...props
-}: React.ComponentProps<typeof ResizablePrimitive.Group>) => (
+}: BitResizablePanelGroupProps) => (
   <div className={cn("w-full h-full relative", className)}>
-    <ResizablePrimitive.Group
-      className={cn(
-        "flex h-full w-full data-[panel-group-direction=vertical]:flex-col"
-      )}
+    <UiResizable
+      className="flex h-full w-full data-[orientation=vertical]:flex-col"
+      orientation={orientation ?? direction}
       {...props}
     >
       {children}
@@ -23,32 +46,47 @@ const ResizablePanelGroup = ({
       <div className="absolute bottom-1 -left-1 w-1.5 h-1/2 bg-foreground dark:bg-ring pointer-events-none" />
       <div className="absolute top-1 -right-1 w-1.5 h-1/2 bg-foreground dark:bg-ring pointer-events-none" />
       <div className="absolute bottom-1 -right-1 w-1.5 h-1/2 bg-foreground dark:bg-ring pointer-events-none" />
-    </ResizablePrimitive.Group>
+    </UiResizable>
   </div>
 );
 
+type UiPanelProps = React.ComponentProps<typeof UiResizablePanel>;
+
+export interface BitResizablePanelProps extends Omit<UiPanelProps, "className"> {
+  className?: string;
+}
+
+/** `id`, `defaultSize`, `minSize`, `maxSize`, `collapsible` and `collapsedSize` work as before. */
 function ResizablePanel({
   className,
   children,
   ...props
-}: React.ComponentProps<typeof ResizablePrimitive.Panel>) {
+}: BitResizablePanelProps) {
   return (
-    <ResizablePrimitive.Panel className={cn(className)} {...props}>
+    <UiResizablePanel className={cn("overflow-auto", className)} {...props}>
       {children}
-    </ResizablePrimitive.Panel>
+    </UiResizablePanel>
   );
 }
 
+type UiHandleProps = React.ComponentProps<typeof UiResizableHandle>;
+
+export interface BitResizableHandleProps
+  extends Omit<UiHandleProps, "className"> {
+  className?: string;
+  /** Show the pixel grip in the middle of the handle. */
+  withHandle?: boolean;
+}
+
+/** Name every handle with `aria-label`, like "Resize panels". */
 const ResizableHandle = ({
   withHandle,
   className,
   ...props
-}: React.ComponentProps<typeof ResizablePrimitive.Separator> & {
-  withHandle?: boolean;
-}) => (
-  <ResizablePrimitive.Separator
+}: BitResizableHandleProps) => (
+  <UiResizableHandle
     className={cn(
-      `relative flex w-[1px] items-center justify-center after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 data-[panel-group-direction=vertical]:h-[6px] data-[panel-group-direction=vertical]:w-full data-[panel-group-direction=vertical]:after:left-0 data-[panel-group-direction=vertical]:after:h-1 data-[panel-group-direction=vertical]:after:w-full data-[panel-group-direction=vertical]:after:-translate-y-1/2 data-[panel-group-direction=vertical]:after:translate-x-0 [&[data-panel-group-direction=vertical]>div]:rotate-90 focus:dark:outline-ring`,
+      "relative flex w-[1px] items-center justify-center after:absolute after:inset-y-0 after:left-1/2 after:w-1 after:-translate-x-1/2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1 data-[orientation=vertical]:h-[6px] data-[orientation=vertical]:w-full data-[orientation=vertical]:after:left-0 data-[orientation=vertical]:after:h-1 data-[orientation=vertical]:after:w-full data-[orientation=vertical]:after:-translate-y-1/2 data-[orientation=vertical]:after:translate-x-0 [&[data-orientation=vertical]>div]:rotate-90 focus:dark:outline-ring",
       "bg-foreground dark:bg-ring",
       className
     )}
@@ -56,9 +94,9 @@ const ResizableHandle = ({
   >
     <div className="absolute w-[6px] h-full border bg-foreground dark:bg-ring border-foreground dark:border-ring pointer-events-none" />
     {withHandle && (
-      <div className="relative w-[12px] aspect-video h-[20px] z-10 border-3 border-foreground dark:border-ring"></div>
+      <div className="relative w-[12px] aspect-video h-[20px] z-10 border-3 border-foreground dark:border-ring" />
     )}
-  </ResizablePrimitive.Separator>
+  </UiResizableHandle>
 );
 
 export { ResizablePanelGroup, ResizablePanel, ResizableHandle };

@@ -1,14 +1,16 @@
-import type * as TabsPrimitive from "@radix-ui/react-tabs";
-import { type VariantProps, cva } from "class-variance-authority";
-
-import { cn } from "@/lib/utils";
+"use client";
 
 import {
-  Tabs as ShadcnTabs,
-  TabsContent as ShadcnTabsContent,
-  TabsList as ShadcnTabsList,
-  TabsTrigger as ShadcnTabsTrigger,
-} from "@/components/ui/tabs";
+  TabsList as UiTabsList,
+  TabsPanel as UiTabsPanel,
+  TabsTab as UiTabsTab,
+  Tabs as UiTabs,
+} from "@ui-sdk/react/tabs";
+import { type VariantProps, cva } from "class-variance-authority";
+import type * as React from "react";
+
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
+import { cn } from "@/lib/utils";
 
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -28,32 +30,101 @@ export const tabsVariants = cva("", {
   },
 });
 
+type UiTabsProps = React.ComponentProps<typeof UiTabs<string>>;
+
 export interface BitTabsProps
-  extends React.ComponentProps<typeof TabsPrimitive.Root>,
+  extends Omit<
+      UiTabsProps,
+      "className" | "defaultValue" | "onValueChange" | "value"
+    >,
     VariantProps<typeof tabsVariants> {
+  /** Radix-era: `"manual"` waits for Enter or Space. UI SDK calls it `activation`. */
+  activationMode?: "automatic" | "manual";
+  /** Radix-era: render the only child as the root. */
   asChild?: boolean;
+  className?: string;
+  defaultValue?: string;
+  /** Radix-era signature: `""` when nothing is selected; `details` is extra. */
+  onValueChange?: (value: string, details?: unknown) => void;
+  value?: string;
 }
 
-function Tabs({ className, ...props }: BitTabsProps) {
-  const { font } = props;
-
+/**
+ * `value`, `defaultValue`, `onValueChange(value)`, `orientation` and
+ * `activationMode` work as with Radix.
+ */
+function Tabs({
+  activation,
+  activationMode,
+  asChild,
+  children,
+  className,
+  defaultValue,
+  font,
+  onValueChange,
+  value,
+  variant: _variant,
+  ...props
+}: BitTabsProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode
+  );
   return (
-    <ShadcnTabs
+    <UiTabs<string>
       {...props}
-      className={cn("relative", font !== "normal" && "retro", className)}
-    />
+      activation={activation ?? activationMode}
+      className={cn(
+        "flex flex-col gap-2",
+        "relative",
+        font !== "normal" && "retro",
+        className
+      )}
+      defaultValue={defaultValue}
+      onValueChange={
+        onValueChange
+          ? (next: string | null, details: unknown) =>
+              onValueChange(next ?? "", details)
+          : undefined
+      }
+      render={render}
+      value={value}
+    >
+      {content}
+    </UiTabs>
   );
 }
 
+type UiListProps = React.ComponentProps<typeof UiTabsList>;
+
+export interface BitTabsListProps extends Omit<UiListProps, "className"> {
+  /** Radix-era: render the only child as the list. */
+  asChild?: boolean;
+  className?: string;
+  /** Radix-era: arrow keys wrap. Set `loop` on `Tabs` instead. */
+  loop?: boolean;
+}
+
 function TabsList({
+  asChild,
   className,
   children,
+  loop: _loop,
   ...props
-}: React.ComponentProps<typeof ShadcnTabsList>) {
+}: BitTabsListProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode
+  );
   return (
-    <ShadcnTabsList
+    <UiTabsList
       {...props}
-      className={cn("relative bg-card rounded-none", className)}
+      className={cn(
+        "bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
+        "relative bg-card rounded-none",
+        className
+      )}
+      render={render}
     >
       <div
         className="absolute inset-0 border-y-6 -my-1.5 border-foreground dark:border-ring pointer-events-none"
@@ -64,34 +135,76 @@ function TabsList({
         className="absolute inset-0 border-x-6 -mx-1.5 border-foreground dark:border-ring pointer-events-none"
         aria-hidden="true"
       />
-      {children}
-    </ShadcnTabsList>
+      {content}
+    </UiTabsList>
   );
+}
+
+type UiTabProps = React.ComponentProps<typeof UiTabsTab>;
+
+export interface BitTabsTriggerProps extends Omit<UiTabProps, "className"> {
+  /** Radix-era: render the only child as the tab. */
+  asChild?: boolean;
+  className?: string;
 }
 
 function TabsTrigger({
+  asChild,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof ShadcnTabsTrigger>) {
+}: BitTabsTriggerProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode
+  );
   return (
-    <ShadcnTabsTrigger
+    <UiTabsTab
       className={cn(
-        "border-none data-[state=active]:bg-accent data-[state=active]:text-foreground text-muted-foreground rounded-none",
+        "data-selected:bg-background dark:data-selected:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring dark:data-selected:border-input dark:data-selected:bg-input/30 text-foreground dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 data-selected:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "border-none data-selected:bg-accent data-selected:text-foreground text-muted-foreground rounded-none",
         className
       )}
+      render={render}
       {...props}
     >
-      {children}
-    </ShadcnTabsTrigger>
+      {content}
+    </UiTabsTab>
   );
 }
 
+type UiPanelProps = React.ComponentProps<typeof UiTabsPanel>;
+
+export interface BitTabsContentProps extends Omit<UiPanelProps, "className"> {
+  /** Radix-era: render the only child as the panel. */
+  asChild?: boolean;
+  className?: string;
+  /** Radix-era: keep the hidden panel in the page. UI SDK calls it `keepMounted`. */
+  forceMount?: boolean;
+}
+
 function TabsContent({
+  asChild,
+  children,
   className,
+  forceMount,
+  keepMounted,
   ...props
-}: React.ComponentProps<typeof ShadcnTabsContent>) {
-  return <ShadcnTabsContent className={cn("", className)} {...props} />;
+}: BitTabsContentProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode
+  );
+  return (
+    <UiTabsPanel
+      className={cn("flex-1 outline-none", className)}
+      keepMounted={keepMounted ?? forceMount}
+      render={render}
+      {...props}
+    >
+      {content}
+    </UiTabsPanel>
+  );
 }
 
 export { Tabs, TabsList, TabsContent, TabsTrigger };
