@@ -66,7 +66,9 @@ instead):
 - `package.json`, `pnpm-lock.yaml` (every dependency was added in Phase 0;
   if you need another one, ask)
 - `components/component-preview.tsx`, `components/behaviors/*`
-- `lib/behaviors/*`, `scripts/*`
+- `lib/behaviors/*`, `lib/behaviors-describe.ts`, `lib/webmcp-behavior-tools.ts`, `scripts/*`
+- `components/behaviors-section.tsx`, `components/webmcp-tools.tsx`, `app/llms.txt/route.ts`
+- `content/docs/agents.mdx` and `content/docs/migration-ui-sdk.mdx`: report your item's mapped and dropped props instead, and the integrator corrects its row
 - `playwright.config.ts`, `test/behaviors.e2e.ts`, `.github/*`
 - `behaviors/coverage-allowlist.json` (the integrator prunes it at merge)
 - `app/globals.css`, `app/docs/layout.tsx`, `tsconfig.json`, `biome.jsonc`
