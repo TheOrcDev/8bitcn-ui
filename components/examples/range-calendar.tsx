@@ -2,9 +2,7 @@
 
 import { useState } from "react";
 
-import type { DateRange } from "react-day-picker";
-
-import { Calendar } from "@/components/ui/8bit/calendar";
+import { Calendar, type DateRange } from "@/components/ui/8bit/calendar";
 
 export function RangeCalendar() {
   const [date, setDate] = useState<DateRange | undefined>(() => ({
@@ -14,6 +12,7 @@ export function RangeCalendar() {
 
   return (
     <Calendar
+      aria-label="Trip dates"
       defaultMonth={date?.from}
       mode="range"
       numberOfMonths={2}

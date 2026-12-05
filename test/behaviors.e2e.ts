@@ -76,8 +76,14 @@ function failures(result: SpecResult) {
     .map((row) => `${row.id}: ${row.message}`);
 }
 
+// Previews that show "today" (the calendar, the date picker) need the same
+// day in every run, or their screenshots change at midnight. The clock starts
+// here and keeps flowing, so timers and Date.now() deltas behave as usual.
+const START_TIME = new Date("2026-12-05T12:00:00Z");
+
 for (const { name, url } of cases) {
   test(`${name} behaviors on ${url}`, async ({ page }) => {
+    await page.clock.install({ time: START_TIME });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(url);
 

@@ -254,18 +254,76 @@ function ships(item, path) {
   );
 }
 
+const LEGACY_PREFIX = "legacy-";
+const COMPONENT_FILE = /^components\/ui\/8bit\/([\w-]+)\.tsx$/;
+const SUPPORT_DIR = /^components\/ui\/8bit\/(?:lib|primitives)\//;
+const UI_SDK_PACKAGES = ["@ui-sdk/react", "@ui-sdk/core"];
+
+function isUiSdk(spec) {
+  return UI_SDK_PACKAGES.includes(depName(spec));
+}
+
+/**
+ * In a legacy item, an 8bit component file becomes its Radix copy in
+ * legacy/ (installed at the same path) when one exists, and the item takes
+ * that copy's dependencies from its legacy-<name> item: legacy-button-group
+ * ships legacy/button.tsx, not the UI SDK button.
+ */
+function legacySwap(item, entry) {
+  const name = item.name.startsWith(LEGACY_PREFIX)
+    ? entry.path.match(COMPONENT_FILE)?.[1]
+    : undefined;
+  const legacyPath = name && `${LEGACY_DIR}/${name}.tsx`;
+  if (!(legacyPath && existsSync(join(root, legacyPath)))) {
+    return entry;
+  }
+  const source = registry.items.find(
+    (other) => other.name === `${LEGACY_PREFIX}${name}`
+  );
+  const deps = (source?.dependencies ?? []).filter((spec) => !isUiSdk(spec));
+  if (deps.length > 0) {
+    item.dependencies = addDeps(item.dependencies, deps);
+  }
+  if (source?.registryDependencies?.length) {
+    item.registryDependencies = addUnique(
+      item.registryDependencies,
+      source.registryDependencies
+    );
+  }
+  return { ...entry, path: legacyPath, target: entry.target ?? entry.path };
+}
+
+function importsOf(file) {
+  return Array.from(readSource(file.path).matchAll(IMPORT_SPEC), (match) =>
+    supportEntry(match[1], file.target ?? file.path)
+  ).filter(Boolean);
+}
+
 /** Adds the 8bit files the item's files import, following their imports. */
 function addSupportFiles(item) {
+  item.files = item.files.map((file) => legacySwap(item, file));
   const queue = [...item.files];
   // for...of also visits entries pushed while it runs.
   for (const file of queue) {
-    for (const match of readSource(file.path).matchAll(IMPORT_SPEC)) {
-      const entry = supportEntry(match[1], file.target ?? file.path);
-      if (entry && !ships(item, entry.path)) {
+    for (const found of importsOf(file)) {
+      const entry = legacySwap(item, found);
+      if (!ships(item, entry.target)) {
         item.files = [...item.files, entry];
         queue.push(entry);
       }
     }
+  }
+  if (item.name.startsWith(LEGACY_PREFIX)) {
+    // Drop lib/ and primitives/ files no shipped file imports any more
+    // (compat.ts, once the UI SDK button became legacy/button.tsx).
+    const used = new Set(
+      item.files.flatMap((file) => importsOf(file).map((entry) => entry.path))
+    );
+    item.files = item.files.filter(
+      (file) =>
+        !SUPPORT_DIR.test(file.target ?? file.path) ||
+        used.has(file.target ?? file.path)
+    );
   }
 }
 
@@ -275,9 +333,14 @@ function syncUiSdk(item) {
   if (sources.some((source) => UI_SDK_IMPORT.test(source))) {
     item.dependencies = addDeps(item.dependencies, uiSdkDeps);
     item.docs ??= LAYER_DOCS;
-  } else if (item.docs === LAYER_DOCS) {
+  } else {
     // A legacy item that swapped its UI SDK files for Radix ones.
-    item.docs = undefined;
+    if (item.docs === LAYER_DOCS) {
+      item.docs = undefined;
+    }
+    if (item.dependencies?.some(isUiSdk)) {
+      item.dependencies = removeDeps(item.dependencies, UI_SDK_PACKAGES);
+    }
   }
 }
 
