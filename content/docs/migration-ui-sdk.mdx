@@ -47,10 +47,11 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 - **Accordion**: `type="single" | "multiple"` → `multiple` (kept) · `onValueChange(value)` → `(value[], details)` (single value kept) · `AccordionContent forceMount` → `keepMounted` · `--radix-accordion-content-height` → `--accordion-panel-height`
 - **Alert Dialog**: `AlertDialogOverlay` → `AlertDialogBackdrop` · `AlertDialogPortal` → removed · `onOpenAutoFocus` / `onCloseAutoFocus` → `initialFocus` / `finalFocus` · `onEscapeKeyDown` → `dismissible` + `onDismissAttempt`
 - **Avatar**: `AvatarFallback delayMs` → `delay` (kept) · `AvatarImage onLoadingStatusChange(status)` → `Avatar onLoadingStatusChange(status, details)`
+- **Breadcrumb**: `BreadcrumbLink` renders a UI SDK `Button` with an `<a>` · `asChild` → `render` (kept)
 - **Button**: `asChild` → `render` (kept) · `type` still defaults to `"submit"` like a native button (UI SDK's own Button defaults to `"button"`) · New: `focusableWhenDisabled`, and an async `onClick` sets `data-pending`
 - **Button Group**: Becomes a `toolbar`: one tab stop, arrow keys move focus · `ButtonGroupSeparator orientation` → removed (derived)
 - **Calendar**: `selected` / `onSelect(Date)` → `value` / `onValueChange` with ISO date strings · `disabled` matchers, `fromDate`, `toDate` → `unavailable`, `min`, `max` · `numberOfMonths` → `months` · `classNames`, `components` → removed (style the parts)
-- **Carousel**: `opts={{ loop, align, dragFree }}` → top-level `loop`, `align`, `dragFree` · `setApi` → `controller`, or `page` + `onPageChange` (pages count from 1) · Autoplay plugin → `playing` + `interval`
+- **Carousel**: `opts={{ loop, align, dragFree, skipSnaps, startIndex, slidesToScroll, axis, watchDrag }}` (kept, mapped to UI SDK; or pass them top-level) · `setApi` (kept: an embla-like API on UI SDK's controller, snaps count from 0) → prefer `controller`, or `page` + `onPageChange` (pages count from 1) · `plugins` → removed; for autoplay use `defaultPlaying` + `interval` · New: `CarouselPlayToggle` · Name the carousel with `aria-label`
 - **Checkbox**: `onCheckedChange(checked)` → `(checked, details)` (kept) · Indicator `forceMount` → `keepMounted`
 - **Collapsible**: `forceMount` → `keepMounted` · `data-slot="collapsible-content"` → `collapsible-panel` · `--radix-collapsible-content-height` → `--collapsible-panel-height`
 - **Combo Box**: Rebuilt on `Combobox`: the input is the anchor · `CommandItem onSelect` → `ComboboxItem value` + root `onValueChange(value, details)`
@@ -66,11 +67,11 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 - **Label**: `asChild` → `render` (kept) · `htmlFor` now names any UI SDK control, not only native inputs
 - **Menubar**: `Menubar value` / `onValueChange` → removed (use each menu's `open`) · `MenubarLabel` → `MenuGroupLabel` (kept) · Checkbox items need a `value`; `"indeterminate"` → removed
 - **Navigation Menu**: Closed value `""` → `null` · `delayDuration` → `delay` · `NavigationMenuLink active` → `current` · `--radix-navigation-menu-viewport-*` → `--viewport-width` / `--viewport-height`
-- **Pagination**: Becomes stateful: `PaginationLink isActive` → `page`, with root `page` + `pageCount` · Per-link `href` → root `getHref(page)` · `PaginationContent` → `PaginationList` (kept)
+- **Pagination**: Static markup as before (kept) unless you pass `pageCount` (or `total` + `pageSize`); then it becomes a UI SDK pagination that holds the page: `PaginationLink isActive` → root `page` · Per-link `href` → root `getHref(page)` · `PaginationContent` → `PaginationList` (kept)
 - **Popover**: `PopoverAnchor` → `anchor` prop on `PopoverContent` · Dismiss handlers → `dismissible` + `onDismissAttempt` · `forceMount` → `keepMounted`
 - **Progress**: `getValueLabel(value, max)` → `getValueLabel(value, details)`
 - **Radio Group**: `onValueChange(value)` → `(value | null, details)` (kept) · `orientation`, `dir` → removed
-- **Resizable**: `defaultLayout` object → `number[]` · `onLayoutChanged` → `onLayoutCommit` · `groupRef`, `panelRef` → `controller`
+- **Resizable**: `direction` → `orientation` (kept) · `defaultLayout` object → `number[]` in percent · `onLayout` / `onLayoutChanged` → `onLayoutChange` (every frame) or `onLayoutCommit` (once a drag ends) · `groupRef`, `panelRef` → `controller` · Panel `onResize`, `onCollapse`, `onExpand` → removed · `data-[panel-group-direction=vertical]:` → `data-[orientation=vertical]:`
 - **Scroll Area**: `dir` → removed · `ScrollBar forceMount` → `type="always"`
 - **Select**: `SelectLabel` is still the group heading (kept; UI SDK calls it `SelectGroupLabel`) · New `SelectFieldLabel` names the trigger (UI SDK's `SelectLabel`), or use `<Label htmlFor>` with an `id` on `SelectTrigger` · Empty value `""` and `onValueChange(value: string)` (kept; UI SDK uses `null`) · `position` → ignored: the list always opens under the trigger · `SelectValue placeholder` takes text, not elements · `SelectItem textValue` → `label` · `--radix-select-trigger-width` → `--anchor-width`
 - **Separator**: `data-slot="separator-root"` → `separator`
