@@ -105,7 +105,7 @@ export default function FAQ3({
         {/* Search */}
         <div className="mb-8">
           <Input
-            aria-label="Search frequently asked questions"
+            aria-label="Search help topics"
             className="retro text-xs"
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search questions..."
@@ -125,7 +125,7 @@ export default function FAQ3({
                 <h3 className="retro mb-3 text-muted-foreground text-[10px] uppercase tracking-widest">
                   {category}
                 </h3>
-                <Accordion collapsible type="single">
+                <Accordion aria-label={category} collapsible type="single">
                   {filtered
                     .filter((item) => item.category === category)
                     .map((item, idx) => (
@@ -146,7 +146,7 @@ export default function FAQ3({
             ))}
           </div>
         ) : (
-          <Accordion collapsible type="single">
+          <Accordion aria-label={title || "Questions"} collapsible type="single">
             {filtered.map((item, idx) => (
               <AccordionItem key={item.question} value={`faq-${idx}`}>
                 <AccordionTrigger className="retro text-left text-xs">

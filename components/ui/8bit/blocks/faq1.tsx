@@ -73,7 +73,7 @@ export default function FAQ1({
           </div>
         )}
 
-        <Accordion type="single" collapsible>
+        <Accordion aria-label={title || "FAQ"} collapsible type="single">
           {items.map((item, idx) => (
             <AccordionItem key={item.question} value={`faq-${idx}`}>
               <AccordionTrigger className="retro text-left text-xs">

@@ -1,0 +1,21 @@
+{
+  "item": "game-team1",
+  "removeRegistryDependencies": ["avatar", "progress"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/blocks/player-profile-card.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/blocks/player-profile-card.tsx"
+    },
+    {
+      "path": "components/ui/8bit/health-bar.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/health-bar.tsx"
+    },
+    {
+      "path": "components/ui/8bit/mana-bar.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/mana-bar.tsx"
+    }
+  ]
+}

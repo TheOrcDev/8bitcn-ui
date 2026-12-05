@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { Badge } from "@/components/ui/8bit/badge";
@@ -68,6 +70,8 @@ export default function GameFAQ1({
   items = defaultItems,
   className,
 }: GameFAQ1Props) {
+  const statusId = useId();
+
   return (
     <section className={cn("w-full px-4 py-16", className)}>
       <div className="mx-auto max-w-2xl">
@@ -84,7 +88,11 @@ export default function GameFAQ1({
           </div>
         )}
 
-        <Accordion collapsible type="single">
+        <Accordion
+          aria-label={title || "Checkpoints"}
+          collapsible
+          type="single"
+        >
           {items.map((item, idx) => {
             const config = statusConfig[item.status];
             const isLocked = item.status === "locked";
@@ -95,13 +103,28 @@ export default function GameFAQ1({
                 key={item.question}
                 value={`checkpoint-${idx}`}
               >
-                <AccordionTrigger className="retro text-left text-xs">
+                {/* Named by its question alone so agents and screen readers can
+                    find it; the status badge becomes its description. */}
+                <AccordionTrigger
+                  aria-describedby={`${statusId}-${idx}`}
+                  className="retro text-left text-xs"
+                >
                   <div className="flex items-center gap-4">
-                    <span className="retro shrink-0 font-bold text-[10px]">
+                    <span
+                      aria-hidden="true"
+                      className="retro shrink-0 font-bold text-[10px]"
+                    >
                       {config.icon}
                     </span>
                     <span className="flex-1">{item.question}</span>
-                    <Badge variant={config.variant} className="text-[9px]">{config.badge}</Badge>
+                    <Badge
+                      aria-hidden="true"
+                      className="text-[9px]"
+                      id={`${statusId}-${idx}`}
+                      variant={config.variant}
+                    >
+                      {config.badge}
+                    </Badge>
                   </div>
                 </AccordionTrigger>
                 <AccordionContent className="retro text-[9px] leading-relaxed text-muted-foreground">

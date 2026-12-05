@@ -1,0 +1,4 @@
+{
+  "item": "footer1",
+  "removeRegistryDependencies": ["button"]
+}

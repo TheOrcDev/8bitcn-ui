@@ -101,7 +101,11 @@ export default function Advanced2({
                   </p>
                 )}
                 {metric.progress !== undefined && (
-                  <Progress className="h-2" value={metric.progress} />
+                  <Progress
+                    aria-label={metric.title}
+                    className="h-2"
+                    value={metric.progress}
+                  />
                 )}
               </CardContent>
             </Card>

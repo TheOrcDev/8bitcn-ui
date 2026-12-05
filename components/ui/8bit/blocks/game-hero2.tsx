@@ -72,7 +72,11 @@ export default function GameHero2({
             <span>XP Progress</span>
             <span>{xpValue}%</span>
           </div>
-          <Progress className="h-3" value={xpValue} />
+          <Progress
+            aria-label="Milestone progress"
+            className="h-3"
+            value={xpValue}
+          />
         </div>
 
         {/* Milestones */}

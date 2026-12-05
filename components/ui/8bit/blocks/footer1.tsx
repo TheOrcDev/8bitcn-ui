@@ -24,6 +24,9 @@ interface Footer1Props {
   title?: string;
 }
 
+const footerLinkClass =
+  "retro inline h-auto whitespace-normal rounded-none p-0 font-normal text-[10px] text-muted-foreground transition-colors hover:text-foreground hover:no-underline active:translate-y-0";
+
 const defaultColumns: FooterColumn[] = [
   {
     title: "Product",
@@ -84,12 +87,15 @@ export default function Footer1({
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.label}>
-                    <Link
-                      className="retro text-[10px] transition-colors hover:text-foreground text-muted-foreground"
-                      href={link.href}
+                    {/* Rendered through Button so agents can find and follow it;
+                        the classes undo the button look to keep a plain link. */}
+                    <Button
+                      asChild
+                      className={footerLinkClass}
+                      variant="link"
                     >
-                      {link.label}
-                    </Link>
+                      <Link href={link.href}>{link.label}</Link>
+                    </Button>
                   </li>
                 ))}
               </ul>

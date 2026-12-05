@@ -99,6 +99,7 @@ export default function SocialProof3({
         )}
 
         <Carousel
+          aria-label={title || "Reviews"}
           className="mx-auto w-full max-w-3xl"
           opts={{ align: "start", loop: true }}
         >
