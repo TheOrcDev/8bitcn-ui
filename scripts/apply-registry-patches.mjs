@@ -33,6 +33,13 @@ const KNOWN_KEYS = new Set([
   "legacy",
 ]);
 
+const COMPAT_PATH = "components/ui/8bit/lib/compat.ts";
+const UI_SDK_IMPORT = /from\s+["']@ui-sdk\/(?:react|core)[/"']/;
+const COMPAT_IMPORT = /from\s+["']@\/components\/ui\/8bit\/lib\/compat["']/;
+const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
+const LAYER_DOCS =
+  'Built on UI SDK. Put @import "@ui-sdk/core/layer.css"; on the first line of your global CSS, above @import "tailwindcss" (the shadcn CLI can\'t place it there for you).';
+
 const args = process.argv.slice(2);
 const check = args.includes("--check");
 const only = args.filter((arg) => !arg.startsWith("--"));
@@ -182,6 +189,40 @@ for (const file of patchPaths) {
     fail(`${file}: "item" must be "${file.slice(0, -SUFFIX.length)}"`);
   }
   applyPatch(patch, file);
+}
+
+// Any item that ships a file built on UI SDK needs the packages and the
+// compat adapter, even when the item itself isn't rebased yet: date-picker,
+// combo-box, profile-card and others ship a copy of 8bit/button.tsx.
+const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const uiSdkDeps = ["@ui-sdk/react", "@ui-sdk/core"].map(
+  (name) => `${name}@${pkg.dependencies[name]}`
+);
+
+function shippedSources(item) {
+  return item.files
+    .map((entry) => join(root, entry.path))
+    .filter((path) => SOURCE_FILE.test(path) && existsSync(path))
+    .map((path) => readFileSync(path, "utf8"));
+}
+
+function syncUiSdk(item) {
+  const sources = shippedSources(item);
+  if (sources.some((source) => UI_SDK_IMPORT.test(source))) {
+    item.dependencies = addDeps(item.dependencies, uiSdkDeps);
+    item.docs ??= LAYER_DOCS;
+  }
+  const needsCompat = sources.some((source) => COMPAT_IMPORT.test(source));
+  if (needsCompat && !item.files.some((entry) => entry.path === COMPAT_PATH)) {
+    item.files = [
+      ...item.files,
+      { path: COMPAT_PATH, type: "registry:lib", target: COMPAT_PATH },
+    ];
+  }
+}
+
+for (const item of registry.items) {
+  syncUiSdk(item);
 }
 
 if (check) {

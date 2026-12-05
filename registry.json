@@ -84,8 +84,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "input",
@@ -206,7 +216,11 @@
       "type": "registry:component",
       "title": "8-bit Date Picker",
       "description": "A simple 8-bit date picker component",
-      "dependencies": ["date-fns"],
+      "dependencies": [
+        "date-fns",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "registryDependencies": ["button", "calendar", "popover", "select"],
       "files": [
         {
@@ -238,8 +252,14 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "card",
@@ -843,7 +863,11 @@
       "title": "8-bit Profile Card",
       "description": "A simple 8-bit profile card component",
       "registryDependencies": ["card", "button", "avatar", "badge"],
-      "dependencies": ["@radix-ui/react-avatar"],
+      "dependencies": [
+        "@radix-ui/react-avatar",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "files": [
         {
           "path": "components/ui/8bit/card.tsx",
@@ -869,8 +893,14 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "slider",
@@ -1017,8 +1047,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "command",
@@ -1168,8 +1208,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "login-form-2",
@@ -1208,8 +1258,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "login-form-with-image",
@@ -1248,8 +1308,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "login-page",
@@ -1293,8 +1363,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "chart",
@@ -1398,8 +1478,18 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/card.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "pause-menu",
@@ -1428,8 +1518,18 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/card.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-over",
@@ -1458,8 +1558,18 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/card.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "audio-settings",
@@ -1639,8 +1749,18 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/card.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "leaderboard",
@@ -1809,8 +1929,18 @@
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "dashboard-01",
@@ -1843,7 +1973,9 @@
         "@tabler/icons-react",
         "@tanstack/react-table",
         "sonner",
-        "zod"
+        "zod",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ],
       "files": [
         {
@@ -1955,8 +2087,14 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "theme-selector",
@@ -1964,7 +2102,11 @@
       "title": "8-bit Theme Selector",
       "description": "A complete theme selector component with dropdown selection and code copy functionality. Includes theme context provider for managing active themes across the application.",
       "registryDependencies": ["select"],
-      "dependencies": ["nuqs"],
+      "dependencies": [
+        "nuqs",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "files": [
         {
           "path": "components/select-theme-dropdown.tsx",
@@ -1996,7 +2138,8 @@
           "type": "registry:component",
           "target": "app/retro-globals.css"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "spinner",
@@ -2037,7 +2180,11 @@
       "title": "8-bit Retro Mode Switcher",
       "description": "A retro-styled theme toggle component with pixel art sun and moon icons. Perfect for 8-bit themed applications that need a nostalgic theme switcher.",
       "registryDependencies": ["button"],
-      "dependencies": ["next-themes"],
+      "dependencies": [
+        "next-themes",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "files": [
         {
           "path": "components/ui/retro-mode-switcher.tsx",
@@ -2058,8 +2205,14 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "empty",
@@ -2235,8 +2388,18 @@
         {
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "hero2",
@@ -2263,8 +2426,18 @@
         {
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "feature1",
@@ -2323,8 +2496,18 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "feature2",
@@ -2419,8 +2602,18 @@
         {
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "pricing2",
@@ -2455,8 +2648,18 @@
         {
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "faq1",
@@ -2743,8 +2946,18 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "footer1",
@@ -2767,8 +2980,18 @@
         {
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "team1",
@@ -2863,8 +3086,18 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "advanced1",
@@ -2955,8 +3188,18 @@
         {
           "path": "components/ui/8bit/input.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-hero1",
@@ -2987,8 +3230,18 @@
         {
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-roadmap1",
@@ -3047,8 +3300,18 @@
         {
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-cta1",
@@ -3079,8 +3342,18 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-features1",
@@ -3199,8 +3472,18 @@
         {
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "not-found2",
@@ -3223,8 +3506,18 @@
         {
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "not-found3",
@@ -3293,8 +3586,18 @@
           "path": "components/ui/8bit/kbd.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/kbd.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "not-found-brick-breaker",
@@ -3338,8 +3641,18 @@
           "path": "components/ui/8bit/kbd.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/kbd.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "portal-transition",
