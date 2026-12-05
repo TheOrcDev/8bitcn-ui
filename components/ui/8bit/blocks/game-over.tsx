@@ -1,18 +1,49 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardContent } from "@/components/ui/8bit/card";
+import { gameMenu } from "@/components/ui/8bit/primitives/game-menu";
+import {
+  ChoiceGroup,
+  useChoice,
+} from "@/components/ui/8bit/primitives/game-menu-parts";
+
+const menuItems = [
+  { value: "retry", label: "Retry" },
+  { value: "exit", label: "Exit" },
+] as const;
+
+export type GameOverItem = (typeof menuItems)[number]["value"];
+
+export interface GameOverProps
+  extends Omit<React.ComponentProps<"div">, "onSelect"> {
+  headingAs?: "h1" | "h2" | "h3";
+  /** Called with "retry" or "exit" on every press (and an agent's `setValue`). */
+  onSelect?: (item: GameOverItem) => void;
+}
 
 export default function GameOver({
   className,
   headingAs: Heading = "h1",
+  onSelect,
   ...props
-}: React.ComponentProps<"div"> & { headingAs?: "h1" | "h2" | "h3" }) {
+}: GameOverProps) {
+  const { handle, press } = useChoice<GameOverItem>(gameMenu, {
+    items: menuItems,
+    onSelect,
+  });
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="p-5">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <div className="flex flex-col gap-5 px-5 py-15">
+          <ChoiceGroup
+            aria-label="Game Over"
+            className="flex flex-col gap-5 px-5 py-15"
+            handle={handle}
+          >
             <div className="flex flex-col items-center text-center">
               <Heading className="text-xl font-bold">Game Over</Heading>
               <p className="text-balance text-xs text-muted-foreground">
@@ -20,7 +51,7 @@ export default function GameOver({
               </p>
             </div>
 
-            <Button className="flex items-center">
+            <Button className="flex items-center" onClick={press("retry")}>
               <svg
                 width="50"
                 height="50"
@@ -31,7 +62,7 @@ export default function GameOver({
                 strokeWidth="0.25"
                 color=""
                 className="size-6"
-                aria-label="repeat"
+                aria-hidden="true"
               >
                 <rect x="184" y="48" width="14" height="14" rx="1"></rect>
                 <rect x="200" y="64" width="14" height="14" rx="1"></rect>
@@ -68,7 +99,7 @@ export default function GameOver({
               </svg>
               <span>Retry</span>
             </Button>
-            <Button className="flex items-center">
+            <Button className="flex items-center" onClick={press("exit")}>
               <svg
                 width="50"
                 height="50"
@@ -79,7 +110,7 @@ export default function GameOver({
                 strokeWidth="0.25"
                 color=""
                 className="size-6"
-                aria-label="x"
+                aria-hidden="true"
               >
                 <rect
                   width="14"
@@ -192,7 +223,7 @@ export default function GameOver({
               </svg>
               <span>Exit</span>
             </Button>
-          </div>
+          </ChoiceGroup>
           <div className="relative hidden bg-muted md:block">
             <img
               src="/images/8-bit-skull.png"
