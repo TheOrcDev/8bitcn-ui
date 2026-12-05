@@ -1,0 +1,12 @@
+{
+  "item": "retro-mode-switcher",
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24"
+  ],
+  "removeRegistryDependencies": ["button"],
+  "removeFiles": [
+    "components/ui/8bit/button.tsx",
+    "components/ui/8bit/lib/compat.ts"
+  ]
+}
