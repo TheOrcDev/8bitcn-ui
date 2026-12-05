@@ -1,0 +1,4 @@
+{
+  "item": "difficulty-select",
+  "removeRegistryDependencies": ["button"]
+}

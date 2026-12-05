@@ -1,0 +1,4 @@
+{
+  "item": "victory-screen",
+  "removeRegistryDependencies": ["item"]
+}

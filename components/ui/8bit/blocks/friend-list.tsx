@@ -87,10 +87,10 @@ export default function FriendList({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5 px-1  min-w-[150px]">
-          <ScrollArea className="h-[400px]">
-            <div className="space-y-2 mx-8">
+          <ScrollArea aria-label="Friends" className="h-[400px]">
+            <ul className="space-y-2 mx-8">
               {players.map((player) => (
-                <div
+                <li
                   key={player.id}
                   className="relative rounded-none border-y-4 border-foreground dark:border-ring"
                 >
@@ -163,9 +163,9 @@ export default function FriendList({
                       </div>
                     </div>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </ScrollArea>
         </CardContent>
       </Card>

@@ -67,18 +67,6 @@ export default function PlayerProfileCard({
   customStats = [],
   ...props
 }: PlayerProfileCardProps) {
-  const healthPercentage = stats?.health
-    ? Math.round((stats.health.current / stats.health.max) * 100)
-    : 0;
-
-  const manaPercentage = stats?.mana
-    ? Math.round((stats.mana.current / stats.mana.max) * 100)
-    : 0;
-
-  const experiencePercentage = stats?.experience
-    ? Math.round((stats.experience.current / stats.experience.max) * 100)
-    : 0;
-
   return (
     <Card className={cn("w-full max-w-md", className)} {...props}>
       <CardHeader className="pb-4">
@@ -123,9 +111,10 @@ export default function PlayerProfileCard({
               </span>
             </div>
             <HealthBar
-              value={healthPercentage}
-              variant="retro"
               className="h-3"
+              max={stats.health.max}
+              value={stats.health.current}
+              variant="retro"
             />
           </div>
         )}
@@ -139,7 +128,12 @@ export default function PlayerProfileCard({
                 {stats.mana.current}/{stats.mana.max}
               </span>
             </div>
-            <ManaBar value={manaPercentage} variant="retro" className="h-3" />
+            <ManaBar
+              className="h-3"
+              max={stats.mana.max}
+              value={stats.mana.current}
+              variant="retro"
+            />
           </div>
         )}
 
@@ -153,10 +147,12 @@ export default function PlayerProfileCard({
               </span>
             </div>
             <Progress
-              value={experiencePercentage}
-              variant="retro"
-              progressBg="bg-yellow-500"
+              aria-label="Experience"
               className="h-3"
+              max={stats.experience.max}
+              progressBg="bg-yellow-500"
+              value={stats.experience.current}
+              variant="retro"
             />
           </div>
         )}
@@ -179,6 +175,7 @@ export default function PlayerProfileCard({
                     </span>
                   </div>
                   <Progress
+                    aria-label={stat.label}
                     value={percentage}
                     variant={stat.variant || "retro"}
                     progressBg={stat.color || "bg-primary"}

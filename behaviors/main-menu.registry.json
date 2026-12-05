@@ -1,0 +1,4 @@
+{
+  "item": "main-menu",
+  "removeRegistryDependencies": ["button"]
+}

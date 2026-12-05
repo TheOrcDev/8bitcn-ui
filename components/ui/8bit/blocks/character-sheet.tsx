@@ -127,18 +127,6 @@ export function CharacterSheet({
 }: CharacterSheetProps) {
   const attributes = primaryAttributes || defaultPrimaryAttributes;
 
-  const healthPercentage = health
-    ? Math.round((health.current / health.max) * 100)
-    : 0;
-
-  const manaPercentage = mana
-    ? Math.round((mana.current / mana.max) * 100)
-    : 0;
-
-  const experiencePercentage = experience
-    ? Math.round((experience.current / experience.max) * 100)
-    : 0;
-
   return (
     <Card
       className={cn(
@@ -197,9 +185,10 @@ export function CharacterSheet({
                   </span>
                 </div>
                 <HealthBar
-                  value={healthPercentage}
-                  variant="retro"
                   className="h-3"
+                  max={health.max}
+                  value={health.current}
+                  variant="retro"
                 />
               </div>
             )}
@@ -215,9 +204,10 @@ export function CharacterSheet({
                   </span>
                 </div>
                 <ManaBar
-                  value={manaPercentage}
-                  variant="retro"
                   className="h-3"
+                  max={mana.max}
+                  value={mana.current}
+                  variant="retro"
                 />
               </div>
             )}
@@ -233,10 +223,12 @@ export function CharacterSheet({
                   </span>
                 </div>
                 <Progress
-                  value={experiencePercentage}
-                  variant="retro"
-                  progressBg="bg-yellow-500"
+                  aria-label="Experience"
                   className="h-3"
+                  max={experience.max}
+                  progressBg="bg-yellow-500"
+                  value={experience.current}
+                  variant="retro"
                 />
               </div>
             )}

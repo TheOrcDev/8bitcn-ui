@@ -1,13 +1,18 @@
 "use client";
 
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
+import {
+  type PortalPhase,
+  portalTransition,
+} from "@/components/ui/8bit/primitives/portal-transition";
 
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -18,7 +23,12 @@ interface PortalTransitionProps {
   href?: string;
   hrefSecondary?: string;
   imageSrc?: string;
+  /** Called once the trip through the portal lands. */
   onEnter?: () => void;
+  /** Called when the trip starts ("transition") and lands ("arrived"). */
+  onPhaseChange?: (phase: PortalPhase) => void;
+  /** The portal image button's accessible name. Defaults to "Fast travel". */
+  portalLabel?: string;
   primaryLabel?: string;
   secondaryLabel?: string;
   title?: string;
@@ -36,23 +46,54 @@ export default function PortalTransition({
   hrefSecondary = "/docs/blocks",
   imageSrc = "/images/8bit-portal.png",
   onEnter,
+  onPhaseChange,
+  portalLabel = "Fast travel",
   className,
 }: PortalTransitionProps) {
-  const [traveling, setTraveling] = useState(false);
+  const [phase, setPhase] = useState<PortalPhase>("idle");
+  const traveling = phase === "transition";
 
-  const handleEnter = useCallback(() => {
-    setTraveling(true);
-    if (onEnter) {
-      setTimeout(() => {
-        onEnter();
-        setTraveling(false);
-      }, 800);
-    } else {
-      setTimeout(() => {
-        setTraveling(false);
-      }, 800);
-    }
-  }, [onEnter]);
+  const portal = usePrimitive(portalTransition, {
+    phase,
+    onPhaseChange: (next) => {
+      setPhase(next);
+      onPhaseChange?.(next);
+    },
+    onEnter,
+  });
+
+  const handleEnter = () => {
+    portal.api.enter();
+  };
+
+  // The portal image is the primitive's root: an agent's `enter` and a press
+  // both start the trip. `aria-label` names it for the agent bridge.
+  const portalButton = usePart(
+    portal,
+    "root",
+    {},
+    {
+      "aria-label": portalLabel,
+      className: cn(
+        "group relative cursor-pointer border-0 bg-transparent p-0 transition-transform duration-300 motion-reduce:transform-none motion-reduce:transition-none",
+        traveling ? "scale-110" : "hover:scale-105"
+      ),
+      type: "button",
+      children: (
+        <Image
+          alt="Portal"
+          className={cn(
+            "pixelated transition-opacity duration-300 motion-reduce:transition-none",
+            traveling && "animate-pulse motion-reduce:animate-none"
+          )}
+          height={220}
+          src={imageSrc}
+          width={220}
+        />
+      ),
+    },
+    "button"
+  );
 
   return (
     <div
@@ -74,29 +115,7 @@ export default function PortalTransition({
       </p>
 
       {/* Portal image */}
-      {imageSrc && (
-        <button
-          aria-label={primaryLabel}
-          className={cn(
-            "group relative cursor-pointer border-0 bg-transparent p-0 transition-transform duration-300 motion-reduce:transform-none motion-reduce:transition-none",
-            traveling ? "scale-110" : "hover:scale-105",
-          )}
-          disabled={traveling}
-          onClick={handleEnter}
-          type="button"
-        >
-          <Image
-            alt="Portal"
-            className={cn(
-              "pixelated transition-opacity duration-300 motion-reduce:transition-none",
-              traveling && "animate-pulse motion-reduce:animate-none",
-            )}
-            height={220}
-            src={imageSrc}
-            width={220}
-          />
-        </button>
-      )}
+      {imageSrc && portalButton}
 
       {/* CTAs */}
       <div className="flex flex-wrap justify-center gap-4">

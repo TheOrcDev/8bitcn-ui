@@ -1,0 +1,4 @@
+{
+  "item": "loading-screen",
+  "removeRegistryDependencies": ["progress"]
+}
