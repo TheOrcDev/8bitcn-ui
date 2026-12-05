@@ -1,0 +1,10 @@
+{
+  "item": "not-found-crate-pusher",
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/primitives/crate-pusher.ts",
+      "type": "registry:lib",
+      "target": "components/ui/8bit/primitives/crate-pusher.ts"
+    }
+  ]
+}

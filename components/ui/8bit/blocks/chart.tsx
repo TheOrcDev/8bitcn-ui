@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
@@ -8,6 +9,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/8bit/chart";
+import { cn } from "@/lib/utils";
 
 export const description = "An area chart with axes";
 
@@ -31,11 +33,15 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-export function ChartExample() {
+export function ChartExample({
+  className,
+  ...props
+}: Omit<ComponentProps<"div">, "children">) {
   return (
     <ChartContainer
       config={chartConfig}
-      className={`min-h-[200px] w-full ${"retro"}`}
+      className={cn("min-h-[200px] w-full retro", className)}
+      {...props}
     >
       <AreaChart accessibilityLayer data={chartData}>
         <CartesianGrid />
