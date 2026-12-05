@@ -1,3 +1,4 @@
 {
-  "item": "portal-transition"
+  "item": "portal-transition",
+  "removeRegistryDependencies": ["button"]
 }

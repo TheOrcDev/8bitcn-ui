@@ -88,6 +88,16 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 
 Badge, Card, Alert, Skeleton, Kbd, Spinner, Empty, Item and Table are static markup: no changes.
 
+### Blocks
+
+Blocks keep their props. These are new and optional:
+
+- **Main Menu**, **Pause Menu**, **Game Over**: New `onSelect(item)` runs with the entry's value on every press (and on an agent's `setValue`)
+- **Portal Transition**: New `onPhaseChange(phase)` (`"transition"`, then `"arrived"`) next to `onEnter` · New `portalLabel` names the portal button (default `"Fast travel"`)
+- **Save Slots**: New `onSlotLoad`, `onSlotDelete` and `onSlotSave` show LOAD, DELETE and SAVE buttons on the slots (LOAD falls back to `onSlotClick`) · The selected slot sets `aria-pressed`
+- **Difficulty Select**: Its buttons set `aria-pressed`; `onChange` also runs when the selected difficulty is pressed again
+- **Leaderboard**: Sorts a copy of `players`, so your array keeps its order
+
 ## State selectors
 
 UI SDK sets plain data attributes instead of Radix's `data-state`. Update the selectors in your own `className` overrides; the 8bit classes are already updated.

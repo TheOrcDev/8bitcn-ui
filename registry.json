@@ -1464,7 +1464,7 @@
       "type": "registry:block",
       "title": "8-bit Friend List",
       "description": "A simple 8-bit friend list component",
-      "registryDependencies": ["avatar", "card", "scroll-area"],
+      "registryDependencies": ["card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/friend-list.tsx",
@@ -1818,7 +1818,7 @@
       "type": "registry:block",
       "title": "8-bit Main Menu",
       "description": "A simple 8-bit main menu component",
-      "registryDependencies": ["button", "card"],
+      "registryDependencies": ["card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -1845,6 +1845,16 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
         }
       ],
       "dependencies": [
@@ -1858,7 +1868,7 @@
       "type": "registry:block",
       "title": "8-bit Pause Menu",
       "description": "A simple 8-bit pause menu component",
-      "registryDependencies": ["button", "card"],
+      "registryDependencies": ["card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -1885,11 +1895,22 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
         }
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1898,7 +1919,7 @@
       "type": "registry:block",
       "title": "8-bit Game Over",
       "description": "A simple 8-bit game over component",
-      "registryDependencies": ["button", "card"],
+      "registryDependencies": ["card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -1925,6 +1946,16 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
         }
       ],
       "dependencies": [
@@ -2129,7 +2160,7 @@
       "type": "registry:block",
       "title": "8-bit Difficulty Select",
       "description": "A reusable 8-bit difficulty selector with Easy, Normal, Hard.",
-      "registryDependencies": ["button", "card"],
+      "registryDependencies": ["card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -2156,6 +2187,21 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/difficulty-select.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/difficulty-select.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
+        },
+        {
+          "path": "components/ui/8bit/primitives/game-menu.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/game-menu.ts"
         }
       ],
       "dependencies": [
@@ -2169,7 +2215,7 @@
       "type": "registry:block",
       "title": "8-bit Leaderboard",
       "description": "A retro-styled leaderboard component for displaying player rankings with avatars and scores.",
-      "registryDependencies": ["avatar", "badge", "card", "separator"],
+      "registryDependencies": ["badge", "card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -2219,7 +2265,7 @@
       "type": "registry:block",
       "title": "8-bit Player Profile Card",
       "description": "A comprehensive player profile card component with stats, health/mana bars, and custom stats support.",
-      "registryDependencies": ["avatar", "badge", "card", "progress"],
+      "registryDependencies": ["badge", "card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -2289,7 +2335,7 @@
       "type": "registry:block",
       "title": "8-bit Quest Log",
       "description": "A retro-styled quest log component for tracking game missions and tasks with accordion functionality and status indicators.",
-      "registryDependencies": ["accordion", "badge", "card", "scroll-area"],
+      "registryDependencies": ["badge", "card"],
       "categories": ["gaming"],
       "files": [
         {
@@ -2330,7 +2376,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2340,7 +2387,7 @@
       "title": "8-bit Save Slots",
       "description": "A retro-styled save/load game interface with slot previews, timestamps, and empty slot handling.",
       "categories": ["gaming"],
-      "registryDependencies": ["badge", "button", "card", "separator"],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/save-slots.tsx",
@@ -2703,13 +2750,7 @@
       "title": "8-bit Character Sheet",
       "description": "A comprehensive RPG character stats page with attributes, equipment, and customizable sections.",
       "categories": ["gaming"],
-      "registryDependencies": [
-        "avatar",
-        "badge",
-        "card",
-        "progress",
-        "separator"
-      ],
+      "registryDependencies": ["badge", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/character-sheet.tsx",
@@ -2784,7 +2825,7 @@
       "title": "8-bit Victory Screen",
       "description": "A simple 8-bit Victory Screen component",
       "categories": ["gaming"],
-      "registryDependencies": ["alert", "card", "item"],
+      "registryDependencies": ["alert", "card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/victory-screen.tsx",
@@ -2834,7 +2875,7 @@
       "title": "8-bit Loading Screen",
       "description": "A retro-styled loading screen with animated progress bar and rotating tips.",
       "categories": ["gaming"],
-      "registryDependencies": ["progress"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/blocks/loading-screen.tsx",
@@ -4305,7 +4346,7 @@
       "title": "8-bit Portal Transition",
       "description": "Interactive CTA with clickable portal and traveling state.",
       "categories": ["game"],
-      "registryDependencies": ["badge", "button"],
+      "registryDependencies": ["badge"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/portal-transition.tsx",
@@ -4331,6 +4372,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/portal-transition.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/portal-transition.ts"
         }
       ],
       "dependencies": [
@@ -4345,7 +4391,7 @@
       "title": "8-bit Duel Block",
       "description": "Interactive arena duel with two fighters, HP bars, and hit mechanics.",
       "categories": ["game"],
-      "registryDependencies": ["badge", "button", "health-bar"],
+      "registryDependencies": ["badge", "alert"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/duel-block.tsx",
