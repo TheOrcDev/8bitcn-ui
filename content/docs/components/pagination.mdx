@@ -50,6 +50,34 @@ import ComponentPreview from "@/components/component-preview";
   </Pagination>
 </ComponentPreview>
 
+<ComponentPreview title="8-bit Pagination with pages" name="pagination">
+  <Pagination aria-label="Quest log" pageCount={5}>
+    <PaginationContent>
+      <PaginationItem>
+        <PaginationPrevious />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationLink page={1} />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationLink page={2} />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationLink page={3} />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationLink page={4} />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationLink page={5} />
+      </PaginationItem>
+      <PaginationItem>
+        <PaginationNext />
+      </PaginationItem>
+    </PaginationContent>
+  </Pagination>
+</ComponentPreview>
+
 ## Installation
 
 ---
