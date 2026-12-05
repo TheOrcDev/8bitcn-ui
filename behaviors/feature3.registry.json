@@ -1,0 +1,4 @@
+{
+  "item": "feature3",
+  "removeRegistryDependencies": ["carousel"]
+}
