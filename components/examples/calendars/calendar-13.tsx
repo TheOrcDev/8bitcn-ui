@@ -22,6 +22,7 @@ export function Calendar13() {
   return (
     <div className="flex flex-col gap-4">
       <Calendar
+        aria-label="Save date"
         captionLayout={dropdown}
         defaultMonth={date}
         mode="single"
