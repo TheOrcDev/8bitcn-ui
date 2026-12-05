@@ -79,7 +79,7 @@ export default function GameHero1({
             <span>{xpLabel}</span>
             <span>{xpValue}%</span>
           </div>
-          <Progress className="h-3" value={xpValue} />
+          <Progress aria-label={xpLabel} className="h-3" value={xpValue} />
         </div>
       </div>
     </section>
