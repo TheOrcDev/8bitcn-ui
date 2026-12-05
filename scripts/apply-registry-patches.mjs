@@ -10,7 +10,7 @@
 //   node scripts/apply-registry-patches.mjs --check    exit 1 if registry.json is out of date
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,10 +34,13 @@ const KNOWN_KEYS = new Set([
 ]);
 
 const UI_SDK_IMPORT = /from\s+["']@ui-sdk\/(?:react|core)[/"']/;
-// Shared support files an 8bit file can import: the compat adapter and the
-// custom primitives. An item ships every one its files import, transitively.
-const SUPPORT_IMPORT =
-  /from\s+["']@\/(components\/ui\/8bit\/(lib|primitives)\/[\w-]+)["']/g;
+// The 8bit files an item's files import: other 8bit components, the compat
+// adapter and the custom primitives, by "@/" alias or relative path. An item
+// ships every one of them, transitively, so an install never has a missing
+// import (victory-screen ships item.tsx, which imports ./separator).
+const IMPORT_SPEC = /from\s+["']([^"']+)["']/g;
+const SUPPORT_PATH = /^components\/ui\/8bit\/(?:(lib|primitives)\/)?[\w-]+$/;
+const ALIAS = "@/";
 const SUPPORT_EXTENSIONS = [".ts", ".tsx"];
 const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
 const LAYER_DOCS =
@@ -216,28 +219,51 @@ function readSource(path) {
     : "";
 }
 
-/** `components/ui/8bit/primitives/hud-bar` → its file entry, if it exists. */
-function supportEntry(base, folder) {
+/**
+ * The 8bit file an import in `from` (an installed path) points at, as a
+ * file entry: `./separator` in components/ui/8bit/item.tsx →
+ * components/ui/8bit/separator.tsx. Anything else (packages, styles, blocks,
+ * app code) → undefined.
+ */
+function supportEntry(spec, from) {
+  let base;
+  if (spec.startsWith(ALIAS)) {
+    base = spec.slice(ALIAS.length);
+  } else if (spec.startsWith(".")) {
+    base = posix.join(posix.dirname(from), spec);
+  }
+  const match = base?.match(SUPPORT_PATH);
+  if (!match) {
+    return;
+  }
   const path = SUPPORT_EXTENSIONS.map((ext) => base + ext).find((candidate) =>
     existsSync(join(root, candidate))
   );
   if (!path) {
     return;
   }
-  const type = folder === "lib" ? "registry:lib" : "registry:component";
+  const type = match[1] === "lib" ? "registry:lib" : "registry:component";
   return { path, type, target: path };
 }
 
-/** Adds the support files the item's files import, following their imports. */
+/** Whether the item already installs a file at `path` (legacy items ship
+ * legacy/progress.tsx with target components/ui/8bit/progress.tsx). */
+function ships(item, path) {
+  return item.files.some(
+    (file) => file.path === path || (file.target ?? file.path) === path
+  );
+}
+
+/** Adds the 8bit files the item's files import, following their imports. */
 function addSupportFiles(item) {
-  const queue = item.files.map((entry) => entry.path);
-  // for...of also visits paths pushed while it runs.
-  for (const path of queue) {
-    for (const match of readSource(path).matchAll(SUPPORT_IMPORT)) {
-      const entry = supportEntry(match[1], match[2]);
-      if (entry && !item.files.some((file) => file.path === entry.path)) {
+  const queue = [...item.files];
+  // for...of also visits entries pushed while it runs.
+  for (const file of queue) {
+    for (const match of readSource(file.path).matchAll(IMPORT_SPEC)) {
+      const entry = supportEntry(match[1], file.target ?? file.path);
+      if (entry && !ships(item, entry.path)) {
         item.files = [...item.files, entry];
-        queue.push(entry.path);
+        queue.push(entry);
       }
     }
   }
@@ -249,6 +275,9 @@ function syncUiSdk(item) {
   if (sources.some((source) => UI_SDK_IMPORT.test(source))) {
     item.dependencies = addDeps(item.dependencies, uiSdkDeps);
     item.docs ??= LAYER_DOCS;
+  } else if (item.docs === LAYER_DOCS) {
+    // A legacy item that swapped its UI SDK files for Radix ones.
+    item.docs = undefined;
   }
 }
 

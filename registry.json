@@ -208,8 +208,28 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/select.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/select.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "date-picker",
@@ -296,8 +316,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "dialog",
@@ -594,7 +629,7 @@
       "type": "registry:component",
       "title": "8-bit Avatar",
       "description": "A simple 8-bit avatar component",
-      "registryDependencies": ["avatar"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/avatar.tsx",
@@ -605,7 +640,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-avatar for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -670,7 +716,11 @@
       "type": "registry:component",
       "title": "8-bit Progress",
       "description": "A simple 8-bit progress component",
-      "dependencies": ["@radix-ui/react-progress"],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
+      ],
       "registryDependencies": [],
       "files": [
         {
@@ -683,7 +733,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-progress for one release cycle."
     },
     {
       "name": "enemy-health-display",
@@ -833,12 +884,11 @@
       "title": "8-bit Game Progress",
       "description": "A simple 8-bit game progress component",
       "dependencies": [
-        "@radix-ui/react-progress",
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
       ],
       "categories": ["gaming"],
-      "registryDependencies": ["card", "progress"],
+      "registryDependencies": ["card"],
       "files": [
         {
           "path": "components/ui/8bit/blocks/game-progress.tsx",
@@ -887,8 +937,11 @@
       "type": "registry:block",
       "title": "8-bit Dialogue",
       "description": "A simple 8-bit dialogue component",
-      "dependencies": ["@radix-ui/react-avatar"],
-      "registryDependencies": ["alert", "avatar"],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "registryDependencies": ["alert"],
       "categories": ["gaming"],
       "files": [
         {
@@ -910,17 +963,22 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "profile-card",
       "type": "registry:component",
       "title": "8-bit Profile Card",
       "description": "A simple 8-bit profile card component",
-      "registryDependencies": ["card", "button", "avatar", "badge"],
+      "registryDependencies": ["card", "button", "badge"],
       "dependencies": [
-        "@radix-ui/react-avatar",
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
       ],
@@ -1137,23 +1195,42 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "separator",
       "type": "registry:component",
       "title": "8-bit Separator",
       "description": "A simple 8-bit separator component",
-      "dependencies": ["@radix-ui/react-separator"],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-separator for one release cycle."
     },
     {
       "name": "radio-group",
@@ -1224,8 +1301,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "login-form",
@@ -1885,8 +1972,18 @@
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "player-profile-card",
@@ -1945,6 +2042,11 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
       ],
       "dependencies": [
@@ -2339,13 +2441,29 @@
       "type": "registry:component",
       "title": "8-bit Item",
       "description": "Displays an 8-bit item component.",
-      "registryDependencies": ["separator"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/item.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/item.tsx"
+        },
+        {
+          "path": "components/ui/8bit/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-item for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -2416,6 +2534,11 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
       ],
       "dependencies": [
@@ -2456,8 +2579,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/separator.tsx"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "loading-screen",
@@ -2482,7 +2620,12 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "hero1",
@@ -2655,8 +2798,18 @@
         {
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "feature3",
@@ -2687,8 +2840,23 @@
         {
           "path": "components/ui/8bit/carousel.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "pricing1",
@@ -2879,8 +3047,18 @@
         {
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "social-proof2",
@@ -2939,8 +3117,23 @@
         {
           "path": "components/ui/8bit/carousel.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "timeline1",
@@ -3143,8 +3336,18 @@
         {
           "path": "components/ui/8bit/avatar.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "team2",
@@ -3175,8 +3378,18 @@
         {
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "team3",
@@ -3274,7 +3487,12 @@
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "advanced3",
@@ -3506,7 +3724,12 @@
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-team1",
@@ -3541,8 +3764,18 @@
         {
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "game-faq1",
@@ -3657,8 +3890,28 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:file",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/badge.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/badge.tsx"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "not-found-crate-pusher",
@@ -3802,8 +4055,28 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:file",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/badge.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/badge.tsx"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "duel-block",
@@ -3822,8 +4095,48 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:file",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/alert.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/alert.tsx"
+        },
+        {
+          "path": "components/ui/8bit/badge.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/badge.tsx"
+        },
+        {
+          "path": "components/ui/8bit/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/health-bar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/health-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar.ts",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar.ts"
+        },
+        {
+          "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "legacy-button",
@@ -3933,11 +4246,6 @@
           "target": "components/ui/8bit/enemy-health-display.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
@@ -3946,8 +4254,14 @@
           "path": "components/ui/8bit/legacy/health-bar.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/health-bar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/legacy/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-progress"]
     },
     {
       "name": "legacy-health-bar",
@@ -3962,16 +4276,17 @@
           "target": "components/ui/8bit/health-bar.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/legacy/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-progress"]
     },
     {
       "name": "legacy-mana-bar",
@@ -3986,16 +4301,17 @@
           "target": "components/ui/8bit/mana-bar.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/progress.tsx"
-        },
-        {
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/legacy/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-progress"]
     },
     {
       "name": "legacy-xp-bar",
@@ -4010,7 +4326,71 @@
           "target": "components/ui/8bit/xp-bar.tsx"
         },
         {
-          "path": "components/ui/8bit/progress.tsx",
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/legacy/progress.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/progress.tsx"
+        }
+      ],
+      "dependencies": ["@radix-ui/react-progress"]
+    },
+    {
+      "name": "legacy-avatar",
+      "type": "registry:component",
+      "title": "8-bit Avatar (legacy Radix)",
+      "description": "A simple 8-bit avatar component. Radix-based version kept for one release cycle; prefer @8bitcn/avatar.",
+      "registryDependencies": ["avatar"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/avatar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/avatar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-item",
+      "type": "registry:component",
+      "title": "8-bit Item (legacy Radix)",
+      "description": "Displays an 8-bit item component. Radix-based version kept for one release cycle; prefer @8bitcn/item.",
+      "registryDependencies": ["separator"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/item.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/item.tsx"
+        },
+        {
+          "path": "components/ui/8bit/legacy/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/separator.tsx"
+        }
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "@radix-ui/react-separator",
+        "class-variance-authority"
+      ]
+    },
+    {
+      "name": "legacy-progress",
+      "type": "registry:component",
+      "title": "8-bit Progress (legacy Radix)",
+      "description": "A simple 8-bit progress component. Radix-based version kept for one release cycle; prefer @8bitcn/progress.",
+      "dependencies": ["@radix-ui/react-progress"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/progress.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/progress.tsx"
         },
@@ -4018,6 +4398,21 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-separator",
+      "type": "registry:component",
+      "title": "8-bit Separator (legacy Radix)",
+      "description": "A simple 8-bit separator component. Radix-based version kept for one release cycle; prefer @8bitcn/separator.",
+      "dependencies": ["@radix-ui/react-separator"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/separator.tsx"
         }
       ]
     }
