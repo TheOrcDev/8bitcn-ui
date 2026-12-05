@@ -1,0 +1,26 @@
+{
+  "item": "item",
+  "set": {
+    "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-item for one release cycle."
+  },
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24",
+    "class-variance-authority"
+  ],
+  "removeDependencies": ["@radix-ui/react-slot", "@radix-ui/react-separator"],
+  "removeRegistryDependencies": ["separator"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/separator.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/separator.tsx"
+    },
+    {
+      "path": "components/ui/8bit/lib/compat.ts",
+      "type": "registry:lib",
+      "target": "components/ui/8bit/lib/compat.ts"
+    }
+  ],
+  "legacy": true
+}
