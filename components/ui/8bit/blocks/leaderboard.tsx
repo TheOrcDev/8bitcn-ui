@@ -115,7 +115,8 @@ export function Leaderboard({
 }: LeaderboardProps) {
   // Sort players by score (descending) and assign ranks
   const sortedPlayers = React.useMemo(() => {
-    return players
+    // Sort a copy: sorting `players` itself would reorder the caller's array.
+    return [...players]
       .sort((a, b) => b.score - a.score)
       .slice(0, maxPlayers)
       .map((player, index) => ({
@@ -141,11 +142,11 @@ export function Leaderboard({
       )}
 
       <CardContent className="space-y-5">
-        <div className="space-y-2">
+        <ol aria-label={title} className="space-y-2">
           {sortedPlayers.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <li className="text-center py-8 text-muted-foreground">
               <p className="retro text-sm">No players yet</p>
-            </div>
+            </li>
           ) : (
             sortedPlayers.map((player) => {
               const rankVariant = getRankVariant(
@@ -154,12 +155,13 @@ export function Leaderboard({
               );
 
               return (
-                <div
+                <li
                   key={player.id}
                   className={cn(
                     playerItemVariants({ rank: rankVariant }),
                     "retro"
                   )}
+                  data-rank={player.rank}
                 >
                   <div className="flex items-center gap-3">
                     {showAvatar && (
@@ -214,11 +216,11 @@ export function Leaderboard({
                       {formatScore(player.score)}
                     </span>
                   </div>
-                </div>
+                </li>
               );
             })
           )}
-        </div>
+        </ol>
 
         <Separator />
 
