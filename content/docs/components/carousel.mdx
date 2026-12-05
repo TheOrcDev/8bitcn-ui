@@ -8,6 +8,7 @@ import {
   CarouselContent,
   CarouselItem,
   CarouselNext,
+  CarouselPlayToggle,
   CarouselPrevious,
 } from "@/components/ui/8bit/carousel";
 import { Card, CardContent } from "@/components/ui/8bit/card";
@@ -23,7 +24,7 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Carousel component" name="carousel">
-  <Carousel className="w-full max-w-xs">
+  <Carousel className="w-full max-w-xs" aria-label="Card deck">
     <CarouselContent>
       {Array.from({ length: 5 }).map((_, index) => (
         <CarouselItem key={index}>
@@ -40,6 +41,31 @@ import ComponentPreview from "@/components/component-preview";
     <CarouselPrevious />
     <CarouselNext />
   </Carousel>
+</ComponentPreview>
+
+<ComponentPreview title="8-bit Carousel autoplay" name="carousel">
+  <div className="flex w-full max-w-xs flex-col items-center gap-4">
+    <Carousel className="w-full" aria-label="Hero banners" opts={{ loop: true }} defaultPlaying interval={3000}>
+      <CarouselContent>
+        {["Knight", "Mage", "Rogue", "Bard"].map((hero) => (
+          <CarouselItem key={hero}>
+            <div className="p-1">
+              <Card>
+                <CardContent className="flex aspect-square items-center justify-center p-6">
+                  <span className="text-xl font-semibold">{hero}</span>
+                </CardContent>
+              </Card>
+            </div>
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious />
+      <CarouselNext />
+      <div className="mt-4 flex justify-center">
+        <CarouselPlayToggle />
+      </div>
+    </Carousel>
+  </div>
 </ComponentPreview>
 
 ## Installation
