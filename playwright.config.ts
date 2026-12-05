@@ -6,6 +6,10 @@ const port = Number(process.env.PORT ?? 3000);
 const externalBaseURL = process.env.BEHAVIORS_BASE_URL;
 const baseURL = externalBaseURL ?? `http://localhost:${port}`;
 const ci = Boolean(process.env.CI);
+// Several worktrees share this machine. Reusing "whatever answers on the
+// port" would test another branch's server, so reuse is opt-in; a busy port
+// fails loudly instead. Pick your own: PORT=3201 pnpm test:behaviors
+const reuseServer = process.env.BEHAVIORS_REUSE_SERVER === "1";
 
 export default defineConfig({
   testDir: "test",
@@ -42,10 +46,11 @@ export default defineConfig({
   webServer: externalBaseURL
     ? undefined
     : {
-        // CI runs `pnpm build` first; locally, build once and reuse it.
+        // CI runs `pnpm build` first. Locally, build, then run with your own
+        // PORT; BEHAVIORS_REUSE_SERVER=1 reuses a server you started there.
         command: `pnpm start --port ${port}`,
         url: `${baseURL}/docs`,
-        reuseExistingServer: !ci,
+        reuseExistingServer: reuseServer && !ci,
         timeout: 120_000,
       },
 });

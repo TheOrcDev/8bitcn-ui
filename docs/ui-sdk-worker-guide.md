@@ -327,10 +327,10 @@ pnpm check                        # Ultracite (Biome); pnpm fix to auto-fix
 pnpm test                         # Vitest; also validates every behaviors file
 pnpm dev                          # open the docs page, press ▶ Test, watch it pass
 pnpm build                        # must pass
-BEHAVIORS_ITEMS=<name> pnpm test:behaviors   # CI's check for your item (uses the build)
+PORT=<your port> BEHAVIORS_ITEMS=<name> pnpm test:behaviors   # CI's check (uses the build)
 ```
 
-`pnpm test:behaviors` starts `pnpm start` itself. To run against `pnpm dev`
+`pnpm test:behaviors` starts `pnpm start` itself on `PORT` (default 3000). Other worktrees run servers on this machine, so always pick your own `PORT` (for example 3200 + your batch number). If the port is busy, the run fails instead of testing someone else's server; `BEHAVIORS_REUSE_SERVER=1` reuses a server you started yourself. To run against `pnpm dev`
 instead: `BEHAVIORS_BASE_URL=http://localhost:3000 BEHAVIORS_ITEMS=<name>
 pnpm test:behaviors`. In the browser console, `window.__8bitcn.agent.snapshot()`
 shows what the bridge sees, and `await window.__8bitcn.behaviors.run("<name>")`

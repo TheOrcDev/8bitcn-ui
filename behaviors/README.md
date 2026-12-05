@@ -124,7 +124,7 @@ behavior render check with `steps: []` and a `dom` expectation. Value displays
 ```sh
 pnpm dev                                    # then press ▶ Test on the docs page
 pnpm test                                   # validates every behaviors file
-pnpm build && BEHAVIORS_ITEMS=switch pnpm test:behaviors   # CI's check, one item
+pnpm build && PORT=3201 BEHAVIORS_ITEMS=switch pnpm test:behaviors   # CI's check, one item, on your own port
 BEHAVIORS_BASE_URL=http://localhost:3000 BEHAVIORS_ITEMS=switch pnpm test:behaviors  # against pnpm dev
 ```
 
