@@ -81,51 +81,54 @@ for (const { name, url } of cases) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(url);
 
-    // Previews register once their behaviors file has loaded.
+    // Each preview card gets data-behavior-count once its behaviors file has
+    // loaded. Wait for all of them, then walk the cards in page order.
+    const cards = page.locator(`[data-behavior-preview="${name}"]`);
     await page.waitForFunction(
       (preview) =>
-        window.__8bitcn?.behaviors
-          ?.list()
-          .some((entry) => entry.name === preview),
+        Array.from(
+          document.querySelectorAll<HTMLElement>("[data-behavior-preview]")
+        )
+          .filter((element) => element.dataset.behaviorPreview === preview)
+          .every((element) => element.dataset.behaviorCount !== undefined),
       name,
       { timeout: 20_000 }
     );
-    const previews = await page.evaluate(
-      (preview) =>
-        window.__8bitcn?.behaviors
-          ?.list()
-          .filter((entry) => entry.name === preview) ?? [],
-      name
-    );
 
     const slug = url.slice(1).replaceAll("/", "-");
-    for (const { index, title } of previews) {
-      const card = page.locator(`[data-behavior-preview="${name}"]`).nth(index);
+    const total = await cards.count();
+    let ran = 0;
+    for (let index = 0; index < total; index++) {
+      const card = cards.nth(index);
       await card.scrollIntoViewIfNeeded();
+      const title = (await card.locator("h2").first().textContent()) ?? "";
       const stage = card.locator(`section[aria-label="${title}"]`);
+      // Every preview gets a "before" screenshot: for one with no behaviors
+      // of its own (such as "Button variants") that is its visual check.
       await expect(stage).toHaveScreenshot(
         `${slug}-${name}-${index}-before.png`
       );
+      if ((await card.getAttribute("data-behavior-count")) === "0") {
+        continue;
+      }
 
       const result = await page.evaluate(
-        ([preview, at]) =>
+        ([preview, previewTitle]) =>
           window.__8bitcn?.behaviors?.run(preview, {
-            index: at,
             includeCiOnly: true,
+            title: previewTitle,
           }),
-        [name, index] as const
+        [name, title] as const
       );
 
       expect(result, `run("${name}") returned nothing`).toBeTruthy();
       const spec = result as SpecResult;
-      expect(spec.results.length, `${title}: no behaviors ran`).toBeGreaterThan(
-        0
-      );
+      ran += spec.results.length;
       expect(failures(spec), `${title} (${url})`).toEqual([]);
-
       await expect(stage).toHaveScreenshot(
         `${slug}-${name}-${index}-after.png`
       );
     }
+    expect(ran, `no ${name} behaviors ran on ${url}`).toBeGreaterThan(0);
   });
 }

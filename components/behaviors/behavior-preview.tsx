@@ -52,7 +52,8 @@ export function BehaviorPreview({
   const stageRef = useRef<HTMLElement>(null);
   const playerRef = useRef<PlayerApi | null>(null);
   const waiters = useRef<((api: PlayerApi) => void)[]>([]);
-  const [count, setCount] = useState(0);
+  // null until the behaviors file has loaded; the e2e suite waits for it.
+  const [count, setCount] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [stageKey, setStageKey] = useState(0);
   const [autoplay, setAutoplay] = useState(false);
@@ -104,7 +105,7 @@ export function BehaviorPreview({
   }, []);
 
   useEffect(() => {
-    if (!(cardRef.current && count > 0)) {
+    if (!(cardRef.current && count)) {
       return;
     }
     return registerPreview({ element: cardRef.current, name, play, title });
@@ -113,6 +114,7 @@ export function BehaviorPreview({
   return (
     <div
       className="relative flex min-h-[450px] flex-col gap-4 rounded-lg border p-4"
+      data-behavior-count={count ?? undefined}
       data-behavior-preview={name}
       ref={cardRef}
     >
@@ -120,7 +122,7 @@ export function BehaviorPreview({
         <h2 className="text-muted-foreground text-sm sm:pl-3">{title}</h2>
 
         <div className="flex flex-wrap items-center gap-2">
-          {count > 0 ? (
+          {count ? (
             <Button
               aria-expanded={open}
               aria-label={`Test ${title}`}

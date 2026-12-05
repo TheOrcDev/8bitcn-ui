@@ -104,9 +104,10 @@ export function registerPreview(controller: PreviewController) {
 
 /** Whether `element` is the first preview with this name on the page. */
 export function isFirstPreview(name: string, element: Element) {
-  return (
-    element.ownerDocument.querySelector(
-      `[data-behavior-preview="${CSS.escape(name)}"]`
-    ) === element
-  );
+  const first = Array.from(
+    element.ownerDocument.querySelectorAll<HTMLElement>(
+      "[data-behavior-preview]"
+    )
+  ).find((preview) => preview.dataset.behaviorPreview === name);
+  return first === element;
 }

@@ -180,8 +180,15 @@ function candidatesFor(query: string, entries: Located[]) {
       namesMatch(query, entry.row) ||
       entry.component === normalize(query)
   );
+  // An exact label wins, then a kind (`dialog`), then a word in a label.
   const exact = byLabel.filter(({ entry }) => exactName(query, entry));
-  return exact.length > 0 ? exact : byLabel;
+  if (exact.length > 0) {
+    return exact;
+  }
+  const kind = byLabel.filter(
+    ({ entry }) => entry.component === normalize(query)
+  );
+  return kind.length > 0 ? kind : byLabel;
 }
 
 /**
