@@ -1,0 +1,4 @@
+{
+  "item": "faq1",
+  "removeRegistryDependencies": ["accordion"]
+}
