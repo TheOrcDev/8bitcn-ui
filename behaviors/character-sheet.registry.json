@@ -1,0 +1,4 @@
+{
+  "item": "character-sheet",
+  "removeRegistryDependencies": ["avatar", "progress", "separator"]
+}
