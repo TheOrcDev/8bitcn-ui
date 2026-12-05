@@ -21,6 +21,17 @@ This will add the 8bitcn registry to your `components.json`:
 }
 ```
 
+### Add the UI SDK layer
+
+Components built on [UI SDK](https://ui-sdk.dev) need one line at the very top of your global stylesheet, above `@import "tailwindcss"`:
+
+```css
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+```
+
+It puts UI SDK's few base styles in a cascade layer below Tailwind's, so your classes always win. Add it yourself: the shadcn CLI would place it below Tailwind.
+
 ### Initialize MCP (optional)
 
 This adds configuration to your IDE, enabling you to use the components directly in your code with AI assistance. The AI will have full context of the entire 8bitcn library.

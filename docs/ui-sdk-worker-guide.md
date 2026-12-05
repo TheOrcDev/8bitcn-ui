@@ -31,20 +31,19 @@ UI SDK is pinned at **`@ui-sdk/react` and `@ui-sdk/core` `0.1.0-beta.24`**
 
 ## 1. Set up your worktree
 
-One git worktree and one branch per batch, cut from the integration branch:
+Ghostex starts you in a worktree of your batch branch,
+`feat/ui-sdk-<batch>`, cut from `feat/ui-sdk` after the pilot (Phase 1)
+landed. Don't create worktrees or branches yourself. In the worktree:
 
 ```sh
-cd ~/projects/8bitcn-ui
-git fetch origin
-git worktree add ../8bitcn-ui-<batch> -b feat/ui-sdk-<batch> origin/feat/ui-sdk
-cd ../8bitcn-ui-<batch>
-pnpm install          # pnpm only, never npm; also generates behaviors/index.ts
+git log --oneline -1   # should be your batch branch, on top of the pilot
+pnpm install           # pnpm only, never npm; also generates behaviors/index.ts
 pnpm exec playwright install chromium
 ```
 
-Wait until the integrator has merged the pilot (Phase 1) into `feat/ui-sdk`
-before you start: it adds the compat adapter and the reference rebases you
-copy from (`button`, `switch`, `dialog`, `select`, `audio-settings`).
+The pilot items are the reference rebases to copy from: `button`, `switch`,
+`slider`, `dialog`, `select` and the `audio-settings` block, each with its
+behaviors file and registry patch in `behaviors/`.
 
 ## 2. Which files you may touch
 
@@ -110,6 +109,56 @@ For each component item:
 8. **Links**: the bridge can't see a plain `<a>` or `next/link`. Render links
    through `Button` with `render={<Link href="…" />}` when an agent should
    follow them.
+
+### What the pilot learned
+
+Read these before your first item; each cost the pilot time.
+
+- **Inline the shadcn classes.** The rebased wrapper no longer imports
+  `@/components/ui/<name>`: copy the shadcn part's classes into the wrapper
+  (see `button.tsx`'s `baseButtonVariants`) so the registry item can drop the
+  shadcn dependency.
+- **Attribute names.** `data-[state=unchecked]:` becomes `data-unchecked:`
+  (not `data-closed:`), `data-[placeholder]:` becomes `data-placeholder:`,
+  `focus:bg-accent` on items becomes `data-highlighted:bg-accent`.
+- **Defaults that differ.** UI SDK's `Button` defaults to `type="button"`;
+  the 8bit `Button` keeps `type="submit"` like a native button. Check every
+  default your Radix part had.
+- **Values.** Radix Select used `""` for "nothing chosen", UI SDK uses
+  `null`; Radix Slider took `[75]`, UI SDK takes `75`. Map both ways in the
+  wrapper (`select.tsx`, `compat.ts`) so callers see the old shape.
+- **Labels.** `<Label htmlFor={id}>` names a control only when `id` lands on
+  the focusable element. It does for Switch and `SelectTrigger`; it doesn't
+  for the Slider thumb (UI SDK's hidden input has its own id), so `slider.tsx`
+  reads the label's text into `aria-label`. Always confirm the name in
+  `agent.snapshot()`.
+- **Popups.** UI SDK's `ui-sdk` layer resets popover margin, padding,
+  border, background and size. Set them yourself on the content (`m-0`,
+  `bg-card`, `p-6`, width). Position with `side`, `sideOffset` and
+  `alignOffset` (Select uses 7 and -4 to land where Radix did). Measure with
+  `getBoundingClientRect()` against the live site; don't eyeball it.
+- **Enter and exit.** Use `data-starting-style:` / `data-ending-style:` with
+  `transition-*`, not Radix's `animate-in` / `animate-out` classes.
+- **SSR.** Dialog content renders on the server. Multi-line MDX text inside a
+  part that renders `<p>` becomes `<p><p>` and a hydration warning: keep that
+  text on one line.
+- **jsdom has no `CSS.escape`.** Don't use it in components; Vitest renders
+  them.
+- **Patterns.** `checkPattern` knows listbox, menu, menubar, tabs,
+  radio-group, toolbar, tree, dialog, alertdialog, disclosure, accordion,
+  combobox, slider, switch and checkbox; there is no `button`. UI SDK's
+  Select moves focus into the options (as Radix did), so check it as a
+  `listbox` after `setOpen`, not as an APG `combobox`.
+- **Refs.** A step's `ref` resolves to an exact label first, then a kind
+  (`"dialog"`), then a word in a label. When a trigger and its popup share a
+  label ("Open Dialog"), use an action only one of them has (`setOpen`) or
+  the kind.
+- **Values in state.** `setValue` takes an option's label ("Dark"); the
+  snapshot reports the item's value (`"dark"`).
+- **Preview titles.** A behavior without `previewTitle` runs in the page's
+  first preview of the item. Add a small preview for states worth testing
+  (the pilot added "Button states" with a disabled button and an `asChild`
+  link). The e2e suite screenshots every preview, with or without behaviors.
 
 ### Item to UI SDK entry
 
@@ -184,7 +233,9 @@ primitive with `mount`, `checkPattern` and `checkServer` from
 
 The bridge finds components by accessible name. In your item's MDX, give
 every previewed control a name: a `<Label>` or `aria-label`. For example, the
-Select preview with only `placeholder="Theme"` needs `<Label>Theme</Label>`.
+Select preview with only `placeholder="Theme"` got
+`<Label htmlFor="select-theme">Theme</Label>` and
+`<SelectTrigger id="select-theme">`.
 Change nothing else in the MDX. The ▶ Test button appears on its own: no MDX
 edit is needed for it.
 
@@ -201,11 +252,43 @@ per batch. A rebased component's patch usually looks like this:
 ```json
 {
   "item": "dialog",
-  "addDependencies": ["@ui-sdk/react@0.1.0-beta.24", "@ui-sdk/core@0.1.0-beta.24"],
+  "set": {
+    "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-dialog for one release cycle."
+  },
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24",
+    "class-variance-authority"
+  ],
   "removeRegistryDependencies": ["dialog"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/lib/compat.ts",
+      "type": "registry:lib",
+      "target": "components/ui/8bit/lib/compat.ts"
+    }
+  ],
   "legacy": true
 }
 ```
+
+The per-item rule:
+
+1. `addDependencies`: both UI SDK packages at `0.1.0-beta.24`, plus every
+   npm package the file now imports directly that the shadcn item used to
+   bring (`class-variance-authority`, `lucide-react`, …). Blocks:
+   `removeDependencies` for the `@radix-ui/*` packages they listed.
+2. `removeRegistryDependencies`: the shadcn item the wrapper no longer
+   imports (`"dialog"`). Keep ones still imported (8bit `card` and `label`
+   still wrap shadcn's).
+3. `addFiles`: `components/ui/8bit/lib/compat.ts` when the file imports it.
+4. `set.docs`: the layer note above, word for word (blocks leave out the
+   legacy sentence). **No `css` field**: shadcn 4.13 writes a `css`
+   `@import` *below* `@import "tailwindcss"`, which puts the `ui-sdk` layer
+   above Tailwind's utilities so its popover reset beats your classes. The
+   CLI prints `docs` after install instead.
+5. `legacy: true` for components (not blocks), with the Radix copy in
+   `components/ui/8bit/legacy/<name>.tsx`.
 
 | Key | Effect |
 | --- | --- |
