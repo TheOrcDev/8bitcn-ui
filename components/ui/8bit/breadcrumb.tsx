@@ -1,17 +1,13 @@
-import { Slot } from "@radix-ui/react-slot";
+"use client";
+
+import { Button as UiButton } from "@ui-sdk/react/button";
 import { type VariantProps, cva } from "class-variance-authority";
 import { MoreHorizontal } from "lucide-react";
+import { cloneElement } from "react";
+import type * as React from "react";
 
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
-
-import {
-  Breadcrumb as ShadcnBreadcrumb,
-  BreadcrumbEllipsis as ShadcnBreadcrumbEllipsis,
-  BreadcrumbItem as ShadcnBreadcrumbItem,
-  BreadcrumbList as ShadcnBreadcrumbList,
-  BreadcrumbPage as ShadcnBreadcrumbPage,
-  BreadcrumbSeparator as ShadcnBreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -32,54 +28,63 @@ export const breadcrumbVariants = cva("", {
   },
 });
 
+type BreadcrumbVariantProps = VariantProps<typeof breadcrumbVariants>;
+
 interface BitBreadcrumbNavigationProps
   extends React.ComponentProps<"nav">,
-    VariantProps<typeof breadcrumbVariants> {}
+    BreadcrumbVariantProps {}
 
 interface BitBreadcrumbOrderedListProps
   extends React.ComponentProps<"ol">,
-    VariantProps<typeof breadcrumbVariants> {}
+    BreadcrumbVariantProps {}
 
 interface BitBreadcrumbSpanProps
   extends React.ComponentProps<"span">,
-    VariantProps<typeof breadcrumbVariants> {}
+    BreadcrumbVariantProps {}
 
 interface BitBreadcrumbListItemProps
   extends React.ComponentProps<"li">,
-    VariantProps<typeof breadcrumbVariants> {}
+    BreadcrumbVariantProps {}
 
 interface BitBreadcrumbLinkProps
   extends React.ComponentProps<"a">,
-    VariantProps<typeof breadcrumbVariants> {}
+    BreadcrumbVariantProps {
+  /** Render the only child as the link, like Next.js's `<Link>`. */
+  asChild?: boolean;
+}
 
 const ChevronRight = () => {
   return (
     <svg
-      width="50"
-      height="50"
-      viewBox="0 0 256 256"
+      aria-hidden="true"
+      className="size-7"
+      color=""
       fill="currentColor"
-      xmlns="http://www.w3.org/2000/svg"
+      height="50"
       stroke="currentColor"
       strokeWidth="0.25"
-      color=""
-      className="size-7"
-      aria-label="chevron-right"
+      viewBox="0 0 256 256"
+      width="50"
+      xmlns="http://www.w3.org/2000/svg"
     >
-      <rect x="128" y="136" width="14" height="14" rx="1"></rect>
-      <rect x="112" y="152" width="14" height="14" rx="1"></rect>
-      <rect x="96" y="72" width="14" height="14" rx="1"></rect>
-      <rect x="96" y="168" width="14" height="14" rx="1"></rect>
-      <rect x="144" y="120" width="14" height="14" rx="1"></rect>
-      <rect x="128" y="104" width="14" height="14" rx="1"></rect>
-      <rect x="112" y="88" width="14" height="14" rx="1"></rect>
+      <rect height="14" rx="1" width="14" x="128" y="136" />
+      <rect height="14" rx="1" width="14" x="112" y="152" />
+      <rect height="14" rx="1" width="14" x="96" y="72" />
+      <rect height="14" rx="1" width="14" x="96" y="168" />
+      <rect height="14" rx="1" width="14" x="144" y="120" />
+      <rect height="14" rx="1" width="14" x="128" y="104" />
+      <rect height="14" rx="1" width="14" x="112" y="88" />
     </svg>
   );
 };
 
-function Breadcrumb({ children, ...props }: BitBreadcrumbNavigationProps) {
-  const { variant, className, font } = props;
-
+function Breadcrumb({
+  children,
+  className,
+  font,
+  variant,
+  ...props
+}: BitBreadcrumbNavigationProps) {
   return (
     <div
       className={cn(
@@ -87,7 +92,9 @@ function Breadcrumb({ children, ...props }: BitBreadcrumbNavigationProps) {
         className
       )}
     >
-      <ShadcnBreadcrumb
+      <nav
+        aria-label="breadcrumb"
+        data-slot="breadcrumb"
         {...props}
         className={cn(
           "relative rounded-none border-none bg-background",
@@ -97,87 +104,163 @@ function Breadcrumb({ children, ...props }: BitBreadcrumbNavigationProps) {
         )}
       >
         {children}
-      </ShadcnBreadcrumb>
+      </nav>
     </div>
   );
 }
 
-function BreadcrumbList({ ...props }: BitBreadcrumbOrderedListProps) {
-  const { font, className } = props;
-
+function BreadcrumbList({
+  className,
+  font,
+  variant: _variant,
+  ...props
+}: BitBreadcrumbOrderedListProps) {
   return (
-    <ShadcnBreadcrumbList
-      className={cn(className, font !== "normal" && "retro")}
+    <ol
+      className={cn(
+        "text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5",
+        className,
+        font !== "normal" && "retro"
+      )}
+      data-slot="breadcrumb-list"
       {...props}
     />
   );
 }
 
-function BreadcrumbItem({ ...props }: BitBreadcrumbListItemProps) {
-  const { font, className } = props;
-
+function BreadcrumbItem({
+  className,
+  font,
+  variant: _variant,
+  ...props
+}: BitBreadcrumbListItemProps) {
   return (
-    <ShadcnBreadcrumbItem
-      className={cn(className, font !== "normal" && "retro")}
+    <li
+      className={cn(
+        "inline-flex items-center gap-1.5",
+        className,
+        font !== "normal" && "retro"
+      )}
+      data-slot="breadcrumb-item"
       {...props}
     />
   );
 }
 
+type UiButtonProps = React.ComponentProps<typeof UiButton>;
+
+/**
+ * A crumb. It renders a UI SDK `Button` with an `<a>` (or, with `asChild`,
+ * your router's link), so agents see it and can press it.
+ */
 function BreadcrumbLink({
   asChild,
+  children,
+  className,
+  font,
+  variant: _variant,
   ...props
-}: BitBreadcrumbLinkProps & {
-  asChild?: boolean;
-}) {
-  const { font, className } = props;
-
-  const Comp = asChild ? Slot : "a";
-
+}: BitBreadcrumbLinkProps) {
+  const classes = cn(className, font !== "normal" && "retro");
+  // The render element's props win over the Button's, so it keeps
+  // shadcn's data-slot instead of "button".
+  if (asChild) {
+    const { render, children: content } = asChildProps(asChild, children);
+    return (
+      <UiButton
+        {...(props as Omit<UiButtonProps, "render">)}
+        className={classes}
+        render={
+          render
+            ? cloneElement(render, { "data-slot": "breadcrumb-link" } as object)
+            : undefined
+        }
+      >
+        {content}
+      </UiButton>
+    );
+  }
+  const { href, ...rest } = props;
   return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn(className, font !== "normal" && "retro")}
+    <UiButton
+      {...(rest as Omit<UiButtonProps, "render">)}
+      className={classes}
+      render={<a data-slot="breadcrumb-link" href={href} />}
+    >
+      {children}
+    </UiButton>
+  );
+}
+
+function BreadcrumbPage({
+  className,
+  font,
+  variant: _variant,
+  ...props
+}: BitBreadcrumbSpanProps) {
+  return (
+    // biome-ignore lint/a11y/useFocusableInteractive: shadcn's current-page crumb, a disabled link
+    <span
+      aria-current="page"
+      aria-disabled="true"
+      className={cn(
+        "text-foreground font-normal",
+        className,
+        font !== "normal" && "retro"
+      )}
+      data-slot="breadcrumb-page"
+      role="link"
       {...props}
     />
   );
 }
 
-function BreadcrumbPage({ ...props }: BitBreadcrumbSpanProps) {
-  const { font, className } = props;
-
+function BreadcrumbSeparator({
+  children,
+  className,
+  font,
+  variant: _variant,
+  ...props
+}: BitBreadcrumbListItemProps) {
   return (
-    <ShadcnBreadcrumbPage
-      className={cn(className, font !== "normal" && "retro")}
-      {...props}
-    />
-  );
-}
-
-function BreadcrumbSeparator({ ...props }: BitBreadcrumbListItemProps) {
-  const { font, children, className } = props;
-
-  return (
-    <ShadcnBreadcrumbSeparator
-      className={cn(className, font !== "normal" && "retro", "[&>svg]:size-7")}
+    <li
+      aria-hidden="true"
+      className={cn(
+        "[&>svg]:size-3.5",
+        className,
+        font !== "normal" && "retro",
+        "[&>svg]:size-7"
+      )}
+      data-slot="breadcrumb-separator"
+      role="presentation"
       {...props}
     >
       {children ?? <ChevronRight />}
-    </ShadcnBreadcrumbSeparator>
+    </li>
   );
 }
 
-function BreadcrumbEllipsis({ ...props }: BitBreadcrumbSpanProps) {
-  const { font, className } = props;
-
+function BreadcrumbEllipsis({
+  className,
+  font,
+  variant: _variant,
+  ...props
+}: BitBreadcrumbSpanProps) {
   return (
-    <ShadcnBreadcrumbEllipsis
-      className={cn(className, font !== "normal" && "retro")}
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-9 items-center justify-center",
+        className,
+        font !== "normal" && "retro"
+      )}
+      data-slot="breadcrumb-ellipsis"
+      role="presentation"
       {...props}
     >
-      <MoreHorizontal className={cn("size-7", "retro")} />
+      <MoreHorizontal className="size-4" />
       <span className="sr-only">More</span>
-    </ShadcnBreadcrumbEllipsis>
+    </span>
   );
 }
 
