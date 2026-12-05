@@ -1,0 +1,9 @@
+{
+  "item": "login-form-2",
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24",
+    "class-variance-authority"
+  ],
+  "removeRegistryDependencies": ["button", "input", "label"]
+}
