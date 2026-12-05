@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BehaviorSpecError, defineBehaviors } from "@/lib/behaviors/define";
 import {
+  accessibleName,
   locate,
   namesMatch,
   queryDom,
@@ -85,6 +86,18 @@ describe("match", () => {
     expect(namesMatch("Name", "Display name")).toBe(true);
     expect(namesMatch("Name", "Username")).toBe(false);
     expect(namesMatch("region", "Région")).toBe(true);
+  });
+
+  it("names form controls by their <label>", () => {
+    document.body.innerHTML = `
+      <label for="email">Email</label><input id="email" />
+      <label>Agree <input id="agree" type="checkbox" /></label>
+      <label for="named">Ignored</label><input id="named" aria-label="Search" />
+    `;
+    const byId = (id: string) => document.getElementById(id) as Element;
+    expect(accessibleName(byId("email"))).toBe("Email");
+    expect(accessibleName(byId("agree"))).toBe("Agree");
+    expect(accessibleName(byId("named"))).toBe("Search");
   });
 });
 

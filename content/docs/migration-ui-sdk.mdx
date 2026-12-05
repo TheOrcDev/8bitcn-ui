@@ -49,29 +49,30 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 - **Avatar**: `AvatarFallback delayMs` → `delay` (kept) · `AvatarImage onLoadingStatusChange(status)` → `Avatar onLoadingStatusChange(status, details)`
 - **Breadcrumb**: `BreadcrumbLink` renders a UI SDK `Button` with an `<a>` · `asChild` → `render` (kept)
 - **Button**: `asChild` → `render` (kept) · `type` still defaults to `"submit"` like a native button (UI SDK's own Button defaults to `"button"`) · New: `focusableWhenDisabled`, and an async `onClick` sets `data-pending`
-- **Button Group**: Becomes a `toolbar`: one tab stop, arrow keys move focus · `ButtonGroupSeparator orientation` → removed (derived)
-- **Calendar**: `selected` / `onSelect(Date)` → `value` / `onValueChange` with ISO date strings · `disabled` matchers, `fromDate`, `toDate` → `unavailable`, `min`, `max` · `numberOfMonths` → `months` · `classNames`, `components` → removed (style the parts)
+- **Button Group**: Becomes a UI SDK `toolbar`: one tab stop, arrow keys move between its buttons · `orientation` and `ButtonGroupSeparator orientation` (kept) · A Button with `asChild` stays as it is, outside the arrow keys
+- **Calendar**: react-day-picker's props (kept): `mode`, `selected` / `onSelect` with `Date`s, `disabled` matchers, `captionLayout` dropdowns, `numberOfMonths`, `month` / `onMonthChange`, `startMonth` / `endMonth`, `weekStartsOn`, `showOutsideDays`, `fixedWeeks` · `classNames`, `components`, `formatters`, `locale`, range `min` / `max` → removed · With two months, a date shows in one grid only (the other leaves it blank) · In range mode, a press after a full range starts a new one, and `onSelect` runs once both ends are picked · The react-day-picker version is `@8bitcn/legacy-calendar`
 - **Carousel**: `opts={{ loop, align, dragFree, skipSnaps, startIndex, slidesToScroll, axis, watchDrag }}` (kept, mapped to UI SDK; or pass them top-level) · `setApi` (kept: an embla-like API on UI SDK's controller, snaps count from 0) → prefer `controller`, or `page` + `onPageChange` (pages count from 1) · `plugins` → removed; for autoplay use `defaultPlaying` + `interval` · New: `CarouselPlayToggle` · Name the carousel with `aria-label`
-- **Checkbox**: `onCheckedChange(checked)` → `(checked, details)` (kept) · Indicator `forceMount` → `keepMounted`
+- **Checkbox**: `checked` (including `"indeterminate"`), `onCheckedChange(checked)` (kept; `details` is extra) · Indicator `forceMount` → `keepMounted` · `asChild` (kept; it never changed the element)
 - **Collapsible**: `forceMount` → `keepMounted` · `data-slot="collapsible-content"` → `collapsible-panel` · `--radix-collapsible-content-height` → `--collapsible-panel-height`
-- **Combo Box**: Rebuilt on `Combobox`: the input is the anchor · `CommandItem onSelect` → `ComboboxItem value` + root `onValueChange(value, details)`
+- **Combo Box**: Rebuilt on UI SDK `Combobox`, without `Command` or `Popover`: an 8-bit button shows the choice, and the popup holds the search field and the list · `CommandItem onSelect` → root `onValueChange(value, details)` · Escape or a choice returns focus to the button
 - **Command**: `CommandInput value` / `onValueChange` → root `query` / `onQueryChange` · `shouldFilter={false}` → `filter={false}` · `CommandItem onSelect(value)` → root `onAction(value, details)` · `[cmdk-*]` selectors → `[data-slot=command-*]`
 - **Context Menu**: `ContextMenuPortal` → removed · `ContextMenuLabel` → `MenuGroupLabel` (kept) · Checkbox and radio items need a `value` · `textValue` → `label`
-- **Date Picker**: Rebuilt on `DatePicker` with a typed input · `selected` / `onSelect(Date)` → ISO `value` / `onValueChange` · Range `{ from, to }` → `[start, end]`
+- **Date Picker**: Rebuilt on UI SDK `DatePicker`: an 8-bit button shows the date, and the popup holds the 8-bit calendar (`CalendarMonths`) · New: `label` names the picker (default `"Launch date"`) · Agents pick with ISO dates
 - **Dialog**: `DialogTrigger asChild` and `DialogClose asChild` (kept) · `DialogContent` draws its own backdrop and close button, as before (8bitcn never exported `DialogOverlay` or `DialogPortal`) · `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside` → `dismissible`, `closeOnOutsidePress`, `onDismissAttempt` on `Dialog` · `onOpenAutoFocus` / `onCloseAutoFocus` → `initialFocus` / `finalFocus` · `forceMount` → `keepMounted`
 - **Drawer**: vaul `direction` → `side` on the root · `activeSnapPoint` / `setActiveSnapPoint` → `snapPoint` / `onSnapPointChange` · `shouldScaleBackground`, `onDrag`, `onRelease` → removed
 - **Dropdown Menu**: `DropdownMenuPortal` → removed · `variant="destructive"` → `destructive` · `avoidCollisions`, `sticky`, `hideWhenDetached` → removed · Checkbox items need a `value`
 - **Hover Card**: `openDelay` → `delay` · `forceMount` → `keepMounted`
-- **Input**: New: `onValueChange(value, details)` next to `onChange` · Unused `asChild` → removed
-- **Input OTP**: `onChange(value)` → `onValueChange(value, details)` · `onComplete` → `onValueCommit` · `pattern={REGEXP_ONLY_DIGITS}` → `pattern="digits"` · `InputOTPSlot index` is required
+- **Input**: `value`, `onChange` and every native prop (kept; number values too, though UI SDK holds a string) · New: `onValueChange(value, details)` · `asChild` (kept; it never changed the element)
+- **Input OTP**: `onChange(value)`, `onComplete(value)` and `pattern`, including `REGEXP_ONLY_DIGITS` strings (kept; UI SDK calls them `onValueChange`, `onValueCommit` and tests the pattern per character) · Agents read the code as `[redacted]`
 - **Label**: `asChild` → `render` (kept) · `htmlFor` now names any UI SDK control, not only native inputs
 - **Menubar**: `Menubar value` / `onValueChange` → removed (use each menu's `open`) · `MenubarLabel` → `MenuGroupLabel` (kept) · Checkbox items need a `value`; `"indeterminate"` → removed
 - **Navigation Menu**: Closed value `""` → `null` · `delayDuration` → `delay` · `NavigationMenuLink active` → `current` · `--radix-navigation-menu-viewport-*` → `--viewport-width` / `--viewport-height`
 - **Pagination**: Static markup as before (kept) unless you pass `pageCount` (or `total` + `pageSize`); then it becomes a UI SDK pagination that holds the page: `PaginationLink isActive` → root `page` · Per-link `href` → root `getHref(page)` · `PaginationContent` → `PaginationList` (kept)
 - **Popover**: `PopoverAnchor` → `anchor` prop on `PopoverContent` · Dismiss handlers → `dismissible` + `onDismissAttempt` · `forceMount` → `keepMounted`
 - **Progress**: `getValueLabel(value, max)` → `getValueLabel(value, details)`
-- **Radio Group**: `onValueChange(value)` → `(value | null, details)` (kept) · `orientation`, `dir` → removed
+- **Radio Group**: `onValueChange(value)` (kept; clearing still reports `""`, UI SDK uses `null`) · `orientation`, `dir` (accepted, ignored: arrow keys move both ways)
 - **Resizable**: `direction` → `orientation` (kept) · `defaultLayout` object → `number[]` in percent · `onLayout` / `onLayoutChanged` → `onLayoutChange` (every frame) or `onLayoutCommit` (once a drag ends) · `groupRef`, `panelRef` → `controller` · Panel `onResize`, `onCollapse`, `onExpand` → removed · `data-[panel-group-direction=vertical]:` → `data-[orientation=vertical]:`
+- **Retro Mode Switcher**: A UI SDK toggle named "Dark mode" (set another name with `label`), not a plain button
 - **Scroll Area**: `dir` → removed · `ScrollBar forceMount` → `type="always"`
 - **Select**: `SelectLabel` is still the group heading (kept; UI SDK calls it `SelectGroupLabel`) · New `SelectFieldLabel` names the trigger (UI SDK's `SelectLabel`), or use `<Label htmlFor>` with an `id` on `SelectTrigger` · Empty value `""` and `onValueChange(value: string)` (kept; UI SDK uses `null`) · `position` → ignored: the list always opens under the trigger · `SelectValue placeholder` takes text, not elements · `SelectItem textValue` → `label` · `--radix-select-trigger-width` → `--anchor-width`
 - **Separator**: `data-slot="separator-root"` → `separator`
@@ -79,10 +80,10 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 - **Slider**: `value` / `defaultValue` as `[n]` and `onValueChange` / `onValueCommit` in the shape you passed (kept; UI SDK takes `n` for one thumb) · `<Label htmlFor>` with an `id` still names the thumb (kept) · `inverted`, `dir` → removed · Thumb `focus-visible:` → `has-[:focus-visible]:`
 - **Switch**: `onCheckedChange(checked)` → `(checked, details)` (kept) · `<Label htmlFor>` with an `id` names it (kept)
 - **Tabs**: `activationMode="manual"` → `activation="manual"` · `forceMount` → `keepMounted` · `data-slot` `tabs-trigger` / `tabs-content` → `tabs-tab` / `tabs-panel`
-- **Textarea**: `asChild` → `render` (kept) · New: `autoResize`
+- **Textarea**: `value`, `onChange` and every native prop (kept) · New: `onValueChange(value, details)`, `autoResize` · `asChild` (kept; it never changed the element)
 - **Toast**: `<Toaster position="bottom-right" />` → `<ToastRegion side="bottom" align="end" />` · `richColors`, `theme`, `closeButton` → removed · `toast("…")` keeps working
-- **Toggle**: `onPressedChange(pressed)` → `(pressed, details)` (kept)
-- **Toggle Group**: `type="single"` → segmented control (the chosen item can't be unpressed) · Cleared value `""` → `null` · `rovingFocus` → removed
+- **Toggle**: `onPressedChange(pressed)` (kept; `details` is extra) · `asChild` → `render` (kept)
+- **Toggle Group**: `type="single"` → UI SDK segmented control: the chosen item can't be unpressed · `onValueChange` keeps its shapes (a string, `""` for none; a list for `multiple`) · `rovingFocus`, `dir` (accepted, ignored)
 - **Tooltip**: `TooltipProvider` → no longer needed · `delayDuration` → `delay` · `avoidCollisions`, `sticky`, `forceMount` → removed
 
 Badge, Card, Alert, Skeleton, Kbd, Spinner, Empty, Item and Table are static markup: no changes.

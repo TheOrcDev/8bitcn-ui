@@ -63,7 +63,7 @@
       "type": "registry:component",
       "title": "8-bit Button Group",
       "description": "Groups multiple 8-bit buttons together inside a shared retro pixelated border.",
-      "registryDependencies": ["button", "button-group", "separator"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/button-group.tsx",
@@ -74,11 +74,6 @@
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/button.tsx"
-        },
-        {
-          "path": "components/ui/8bit/separator.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/separator.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",
@@ -93,16 +88,17 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-button-group for one release cycle."
     },
     {
       "name": "input",
       "type": "registry:component",
       "title": "8-bit Input",
       "description": "A simple 8-bit input component",
-      "registryDependencies": ["input"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/input.tsx",
@@ -114,6 +110,12 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-input for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -140,7 +142,7 @@
       "type": "registry:component",
       "title": "8-bit Input-OTP",
       "description": "A simple 8-bit input-otp component",
-      "registryDependencies": ["input-otp"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/input-otp.tsx",
@@ -152,6 +154,13 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-input-otp for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -178,7 +187,7 @@
       "type": "registry:component",
       "title": "8-bit Textarea",
       "description": "A simple 8-bit textarea component",
-      "registryDependencies": ["textarea"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/textarea.tsx",
@@ -190,6 +199,12 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-textarea for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -197,7 +212,7 @@
       "type": "registry:component",
       "title": "8-bit Calendar",
       "description": "A simple 8-bit calendar component",
-      "registryDependencies": ["calendar"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/calendar.tsx",
@@ -227,9 +242,11 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The react-day-picker version stays available as @8bitcn/legacy-calendar for one release cycle."
     },
     {
       "name": "date-picker",
@@ -239,9 +256,11 @@
       "dependencies": [
         "date-fns",
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ],
-      "registryDependencies": ["button", "calendar", "popover", "select"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/examples/date-picker.tsx",
@@ -257,11 +276,6 @@
           "path": "components/ui/8bit/calendar.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/calendar.tsx"
-        },
-        {
-          "path": "components/ui/8bit/popover.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/popover.tsx"
         },
         {
           "path": "components/ui/8bit/select.tsx",
@@ -495,7 +509,7 @@
       "type": "registry:component",
       "title": "8-bit Label",
       "description": "A simple 8-bit label component",
-      "registryDependencies": ["label"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/label.tsx",
@@ -506,7 +520,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-label for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -514,7 +539,7 @@
       "type": "registry:component",
       "title": "8-bit Checkbox",
       "description": "A simple 8-bit checkbox component",
-      "registryDependencies": ["checkbox"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/checkbox.tsx",
@@ -526,6 +551,13 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-checkbox for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -1119,7 +1151,7 @@
       "type": "registry:component",
       "title": "8-bit Toggle",
       "description": "A simple 8-bit toggle component",
-      "registryDependencies": ["toggle"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/toggle.tsx",
@@ -1130,7 +1162,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-toggle for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -1187,17 +1230,12 @@
       "type": "registry:component",
       "title": "8-bit Combo Box",
       "description": "A simple 8-bit combo box component",
-      "registryDependencies": ["command", "popover", "button"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/button.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/button.tsx"
-        },
-        {
-          "path": "components/ui/8bit/popover.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/popover.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",
@@ -1208,11 +1246,17 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/examples/combobox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/combo-box.tsx"
         }
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1279,7 +1323,7 @@
       "type": "registry:component",
       "title": "8-bit Radio Group",
       "description": "A simple 8-bit radio group component",
-      "registryDependencies": ["radio-group"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/radio-group.tsx",
@@ -1291,6 +1335,12 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-radio-group for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -1853,7 +1903,7 @@
       "type": "registry:component",
       "title": "8-bit Toggle Group",
       "description": "A simple 8-bit toggle group component",
-      "registryDependencies": ["toggle-group"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/toggle-group.tsx",
@@ -1865,6 +1915,12 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-toggle-group for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -2379,11 +2435,13 @@
       "type": "registry:component",
       "title": "8-bit Theme Selector",
       "description": "A complete theme selector component with dropdown selection and code copy functionality. Includes theme context provider for managing active themes across the application.",
-      "registryDependencies": ["select"],
+      "registryDependencies": [],
       "dependencies": [
         "nuqs",
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ],
       "files": [
         {
@@ -2457,7 +2515,7 @@
       "type": "registry:component",
       "title": "8-bit Retro Mode Switcher",
       "description": "A retro-styled theme toggle component with pixel art sun and moon icons. Perfect for 8-bit themed applications that need a nostalgic theme switcher.",
-      "registryDependencies": ["button"],
+      "registryDependencies": [],
       "dependencies": [
         "next-themes",
         "@ui-sdk/react@0.1.0-beta.24",
@@ -2470,11 +2528,6 @@
           "target": "components/ui/retro-mode-switcher.tsx"
         },
         {
-          "path": "components/ui/8bit/button.tsx",
-          "type": "registry:component",
-          "target": "components/ui/8bit/button.tsx"
-        },
-        {
           "path": "components/theme-provider.tsx",
           "type": "registry:component",
           "target": "components/theme-provider.tsx"
@@ -2483,11 +2536,6 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
-        },
-        {
-          "path": "components/ui/8bit/lib/compat.ts",
-          "type": "registry:lib",
-          "target": "components/ui/8bit/lib/compat.ts"
         }
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
@@ -4338,7 +4386,7 @@
       "type": "registry:component",
       "title": "8-bit Enemy Health Display (legacy Radix)",
       "description": "A retro-styled enemy health display component with health bar, name, and level. Radix-based version kept for one release cycle; prefer @8bitcn/enemy-health-display.",
-      "registryDependencies": [],
+      "registryDependencies": ["progress"],
       "files": [
         {
           "path": "components/ui/8bit/legacy/enemy-health-display.tsx",
@@ -4672,6 +4720,218 @@
           "path": "components/ui/8bit/legacy/tabs.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/tabs.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-button-group",
+      "type": "registry:component",
+      "title": "8-bit Button Group (legacy Radix)",
+      "description": "Groups multiple 8-bit buttons together inside a shared retro pixelated border. Radix-based version kept for one release cycle; prefer @8bitcn/button-group.",
+      "registryDependencies": ["button", "button-group", "separator"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/button-group.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button-group.tsx"
+        },
+        {
+          "path": "components/ui/8bit/legacy/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/legacy/separator.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ],
+      "dependencies": ["@radix-ui/react-separator"]
+    },
+    {
+      "name": "legacy-calendar",
+      "type": "registry:component",
+      "title": "8-bit Calendar (legacy react-day-picker)",
+      "description": "A simple 8-bit calendar component. react-day-picker version kept for one release cycle; prefer @8bitcn/calendar.",
+      "registryDependencies": ["calendar", "button", "select"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/calendar.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/calendar.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/legacy/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        },
+        {
+          "path": "components/ui/8bit/legacy/select.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/select.tsx"
+        }
+      ],
+      "dependencies": ["react-day-picker"]
+    },
+    {
+      "name": "legacy-checkbox",
+      "type": "registry:component",
+      "title": "8-bit Checkbox (legacy Radix)",
+      "description": "A simple 8-bit checkbox component. Radix-based version kept for one release cycle; prefer @8bitcn/checkbox.",
+      "registryDependencies": ["checkbox"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/checkbox.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-input-otp",
+      "type": "registry:component",
+      "title": "8-bit Input-OTP (legacy Radix)",
+      "description": "A simple 8-bit input-otp component. Radix-based version kept for one release cycle; prefer @8bitcn/input-otp.",
+      "registryDependencies": ["input-otp"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/input-otp.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/input-otp.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-input",
+      "type": "registry:component",
+      "title": "8-bit Input (legacy Radix)",
+      "description": "A simple 8-bit input component. Radix-based version kept for one release cycle; prefer @8bitcn/input.",
+      "registryDependencies": ["input"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/input.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/input.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-label",
+      "type": "registry:component",
+      "title": "8-bit Label (legacy Radix)",
+      "description": "A simple 8-bit label component. Radix-based version kept for one release cycle; prefer @8bitcn/label.",
+      "registryDependencies": ["label"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/label.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/label.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-radio-group",
+      "type": "registry:component",
+      "title": "8-bit Radio Group (legacy Radix)",
+      "description": "A simple 8-bit radio group component. Radix-based version kept for one release cycle; prefer @8bitcn/radio-group.",
+      "registryDependencies": ["radio-group"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/radio-group.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/radio-group.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-textarea",
+      "type": "registry:component",
+      "title": "8-bit Textarea (legacy Radix)",
+      "description": "A simple 8-bit textarea component. Radix-based version kept for one release cycle; prefer @8bitcn/textarea.",
+      "registryDependencies": ["textarea"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/textarea.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/textarea.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-toggle-group",
+      "type": "registry:component",
+      "title": "8-bit Toggle Group (legacy Radix)",
+      "description": "A simple 8-bit toggle group component. Radix-based version kept for one release cycle; prefer @8bitcn/toggle-group.",
+      "registryDependencies": ["toggle-group"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/toggle-group.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/toggle-group.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-toggle",
+      "type": "registry:component",
+      "title": "8-bit Toggle (legacy Radix)",
+      "description": "A simple 8-bit toggle component. Radix-based version kept for one release cycle; prefer @8bitcn/toggle.",
+      "registryDependencies": ["toggle"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/toggle.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/toggle.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",

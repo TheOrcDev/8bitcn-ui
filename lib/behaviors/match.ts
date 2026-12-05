@@ -306,8 +306,20 @@ export function accessibleName(element: Element) {
       return text;
     }
   }
+  const ariaLabel = element.getAttribute("aria-label")?.trim();
+  if (ariaLabel) {
+    return ariaLabel;
+  }
+  // <label for> and wrapping <label>s name native form controls.
+  const labels =
+    "labels" in element ? (element as HTMLInputElement).labels : null;
+  const labelText = Array.from(labels ?? [], (label) => label.textContent ?? "")
+    .join(" ")
+    .trim();
+  if (labelText) {
+    return labelText;
+  }
   return (
-    element.getAttribute("aria-label") ??
     element.getAttribute("alt") ??
     element.getAttribute("title") ??
     element.textContent ??
