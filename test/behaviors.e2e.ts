@@ -91,6 +91,16 @@ const START_TIME = new Date("2026-12-05T12:00:00Z");
 // went. Screenshots leave them out; the behaviors check them.
 const SCREENSHOT = { stylePath: join(root, "test/screenshot.css") };
 
+// Parts that move with the clock rather than with the behaviors: masked in
+// that item's screenshots, so a slow or fast run can't change them.
+// loading-screen fills its bar on a timer and rotates its tips every 3 s.
+const TIMED_PARTS: Record<string, string[]> = {
+  "loading-screen": [
+    "div.max-w-md:has([role='progressbar'])",
+    "p.animate-pulse",
+  ],
+};
+
 for (const { name, previews, url } of cases) {
   test(`${name} behaviors on ${url}`, async ({ page }) => {
     await page.clock.install({ time: START_TIME });
@@ -124,11 +134,17 @@ for (const { name, previews, url } of cases) {
       await card.scrollIntoViewIfNeeded();
       const title = (await card.locator("h2").first().textContent()) ?? "";
       const stage = card.locator(`section[aria-label="${title}"]`);
+      const shot = {
+        ...SCREENSHOT,
+        mask: (TIMED_PARTS[name] ?? []).map((selector) =>
+          stage.locator(selector)
+        ),
+      };
       // Every preview gets a "before" screenshot: for one with no behaviors
       // of its own (such as "Button variants") that is its visual check.
       await expect(stage).toHaveScreenshot(
         `${slug}-${name}-${index}-before.png`,
-        SCREENSHOT
+        shot
       );
       if ((await card.getAttribute("data-behavior-count")) === "0") {
         continue;
@@ -149,7 +165,7 @@ for (const { name, previews, url } of cases) {
       expect(failures(spec), `${title} (${url})`).toEqual([]);
       await expect(stage).toHaveScreenshot(
         `${slug}-${name}-${index}-after.png`,
-        SCREENSHOT
+        shot
       );
     }
     expect(ran, `no ${name} behaviors ran on ${url}`).toBeGreaterThan(0);
