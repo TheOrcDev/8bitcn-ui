@@ -274,21 +274,29 @@ per batch. A rebased component's patch usually looks like this:
 
 The per-item rule:
 
-1. `addDependencies`: both UI SDK packages at `0.1.0-beta.24`, plus every
-   npm package the file now imports directly that the shadcn item used to
-   bring (`class-variance-authority`, `lucide-react`, …). Blocks:
-   `removeDependencies` for the `@radix-ui/*` packages they listed.
-2. `removeRegistryDependencies`: the shadcn item the wrapper no longer
+1. **Automatic, don't hand-write unless you want it explicit:**
+   `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
+   pinned version, the `components/ui/8bit/lib/compat.ts` file entry and the
+   layer `docs` note to **every** item whose shipped files import them. That
+   includes items that only bundle a copy of a rebased file (combo-box ships
+   `8bit/button.tsx`).
+2. `addDependencies`: npm packages your file now imports directly that the
+   shadcn item used to bring (`class-variance-authority`, `lucide-react`, …).
+   `removeDependencies`: the `@radix-ui/*` (or `vaul`, `sonner`, `cmdk`,
+   `embla-carousel-react`, `react-day-picker`, `react-resizable-panels`)
+   packages the item no longer imports.
+3. `removeRegistryDependencies`: the shadcn item the wrapper no longer
    imports (`"dialog"`). Keep ones still imported (8bit `card` and `label`
-   still wrap shadcn's).
-3. `addFiles`: `components/ui/8bit/lib/compat.ts` when the file imports it.
-4. `set.docs`: the layer note above, word for word (blocks leave out the
-   legacy sentence). **No `css` field**: shadcn 4.13 writes a `css`
-   `@import` *below* `@import "tailwindcss"`, which puts the `ui-sdk` layer
-   above Tailwind's utilities so its popover reset beats your classes. The
-   CLI prints `docs` after install instead.
-5. `legacy: true` for components (not blocks), with the Radix copy in
-   `components/ui/8bit/legacy/<name>.tsx`.
+   wrap shadcn's until B4 and B1 rebase them).
+4. Components with `components/ui/8bit/<name>.tsx`: `"legacy": true` (with the
+   Radix copy in `components/ui/8bit/legacy/<name>.tsx`) and `set.docs` with
+   the layer note plus the legacy sentence, word for word as above. Items
+   without their own 8bit file (date-picker, combo-box, theme-selector,
+   retro-mode-switcher, profile-card) and blocks get no legacy item.
+5. **No `css` field**: shadcn 4.13 writes a `css` `@import` *below*
+   `@import "tailwindcss"`, which puts the `ui-sdk` layer above Tailwind's
+   utilities so its popover reset beats your classes. The CLI prints `docs`
+   after install instead.
 
 | Key | Effect |
 | --- | --- |
