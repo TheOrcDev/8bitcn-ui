@@ -305,7 +305,7 @@
       "type": "registry:component",
       "title": "8-bit Carousel",
       "description": "A simple 8-bit carousel component",
-      "registryDependencies": ["carousel"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/carousel.tsx",
@@ -332,7 +332,7 @@
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-carousel for one release cycle."
     },
     {
       "name": "dialog",
@@ -438,6 +438,11 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-resizable for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ]
     },
     {
@@ -528,7 +533,10 @@
       "type": "registry:component",
       "title": "8-bit Scroll Area",
       "description": "A simple 8-bit Scroll Area component",
-      "dependencies": ["@radix-ui/react-scroll-area"],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
       "registryDependencies": [],
       "files": [
         {
@@ -541,7 +549,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-scroll-area for one release cycle."
     },
     {
       "name": "switch",
@@ -678,7 +687,7 @@
       "type": "registry:component",
       "title": "8-bit Breadcrumb",
       "description": "A simple 8-bit breadcrumb component",
-      "registryDependencies": ["breadcrumb"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/breadcrumb.tsx",
@@ -689,7 +698,19 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-breadcrumb for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -697,7 +718,7 @@
       "type": "registry:component",
       "title": "8-bit Collapsible",
       "description": "A simple 8-bit collapsible component",
-      "registryDependencies": ["collapsible"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/collapsible.tsx",
@@ -708,7 +729,17 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-collapsible for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
       ]
     },
     {
@@ -1126,7 +1157,7 @@
       "type": "registry:component",
       "title": "8-bit Tabs",
       "description": "A simple 8-bit tabs component",
-      "registryDependencies": ["tabs"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/tabs.tsx",
@@ -1137,7 +1168,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-tabs for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ]
     },
     {
@@ -1256,7 +1298,7 @@
       "type": "registry:component",
       "title": "8-bit Pagination",
       "description": "A simple 8-bit pagination component",
-      "registryDependencies": ["pagination"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/pagination.tsx",
@@ -1268,6 +1310,13 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-pagination for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -1843,7 +1892,7 @@
       "type": "registry:component",
       "title": "8-bit Accordion",
       "description": "A simple 8-bit accordion component",
-      "registryDependencies": ["accordion"],
+      "registryDependencies": [],
       "files": [
         {
           "path": "components/ui/8bit/accordion.tsx",
@@ -1854,7 +1903,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-accordion for one release cycle.",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ]
     },
     {
@@ -2092,8 +2152,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "save-slots",
@@ -2971,8 +3041,18 @@
         {
           "path": "components/ui/8bit/accordion.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "faq2",
@@ -3023,8 +3103,18 @@
         {
           "path": "components/ui/8bit/input.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "social-proof1",
@@ -3802,8 +3892,18 @@
         {
           "path": "components/ui/8bit/badge.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "components/ui/8bit/lib/compat.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/compat.ts"
         }
-      ]
+      ],
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
     {
       "name": "not-found1",
@@ -4413,6 +4513,170 @@
           "path": "components/ui/8bit/legacy/separator.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/separator.tsx"
+        }
+      ]
+    },
+    {
+      "name": "legacy-accordion",
+      "type": "registry:component",
+      "title": "8-bit Accordion (legacy Radix)",
+      "description": "A simple 8-bit accordion component. Radix-based version kept for one release cycle; prefer @8bitcn/accordion.",
+      "registryDependencies": ["accordion"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/accordion.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/accordion.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-breadcrumb",
+      "type": "registry:component",
+      "title": "8-bit Breadcrumb (legacy Radix)",
+      "description": "A simple 8-bit breadcrumb component. Radix-based version kept for one release cycle; prefer @8bitcn/breadcrumb.",
+      "registryDependencies": ["breadcrumb"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/breadcrumb.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/breadcrumb.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-carousel",
+      "type": "registry:component",
+      "title": "8-bit Carousel (legacy Radix)",
+      "description": "A simple 8-bit carousel component. Radix-based version kept for one release cycle; prefer @8bitcn/carousel.",
+      "registryDependencies": ["carousel", "button"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/carousel.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/carousel.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "components/ui/8bit/legacy/button.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/button.tsx"
+        }
+      ],
+      "dependencies": [
+        "embla-carousel-react",
+        "radix-ui",
+        "class-variance-authority"
+      ]
+    },
+    {
+      "name": "legacy-collapsible",
+      "type": "registry:component",
+      "title": "8-bit Collapsible (legacy Radix)",
+      "description": "A simple 8-bit collapsible component. Radix-based version kept for one release cycle; prefer @8bitcn/collapsible.",
+      "registryDependencies": ["collapsible"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/collapsible.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/collapsible.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-pagination",
+      "type": "registry:component",
+      "title": "8-bit Pagination (legacy Radix)",
+      "description": "A simple 8-bit pagination component. Radix-based version kept for one release cycle; prefer @8bitcn/pagination.",
+      "registryDependencies": ["pagination"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/pagination.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/pagination.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-resizable",
+      "type": "registry:component",
+      "title": "8-bit Resizable Panel (legacy Radix)",
+      "description": "Accessible resizable panel groups and layouts with keyboard support. Radix-based version kept for one release cycle; prefer @8bitcn/resizable.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/resizable.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/resizable.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ],
+      "dependencies": ["react-resizable-panels"]
+    },
+    {
+      "name": "legacy-scroll-area",
+      "type": "registry:component",
+      "title": "8-bit Scroll Area (legacy Radix)",
+      "description": "A simple 8-bit Scroll Area component. Radix-based version kept for one release cycle; prefer @8bitcn/scroll-area.",
+      "dependencies": ["@radix-ui/react-scroll-area"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/scroll-area.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/scroll-area.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
+        }
+      ]
+    },
+    {
+      "name": "legacy-tabs",
+      "type": "registry:component",
+      "title": "8-bit Tabs (legacy Radix)",
+      "description": "A simple 8-bit tabs component. Radix-based version kept for one release cycle; prefer @8bitcn/tabs.",
+      "registryDependencies": ["tabs"],
+      "files": [
+        {
+          "path": "components/ui/8bit/legacy/tabs.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/tabs.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
         }
       ]
     }
