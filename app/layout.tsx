@@ -31,8 +31,10 @@ const pressStart2P = Press_Start_2P({
   display: "swap",
   // Metric-matched monospace stand-in (app/globals.css): the generated
   // Arial-based fallback re-wraps the hero text on swap and shifts the page.
+  // next/font writes these names unquoted, so a name with "2P" in it would
+  // invalidate the whole font-family declaration.
   adjustFontFallback: false,
-  fallback: ["Press Start 2P Fallback", "system-ui", "sans-serif"],
+  fallback: ["Retro Pixel Fallback", "system-ui", "sans-serif"],
 });
 
 export const metadata: Metadata = {
