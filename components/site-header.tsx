@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { GithubStars } from "@/components/github-stars";
+import { IntentLink } from "@/components/intent-link";
 import { Button } from "@/components/ui/button";
 import { navItems } from "@/config/nav-items";
 
@@ -13,7 +14,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b border-dashed bg-background/95">
       <div className="flex h-full w-full max-w-[1400px] items-center justify-start gap-2 border-r border-l border-dashed px-2 md:mx-auto md:justify-between md:gap-3 md:px-6 lg:gap-5">
-        <Link className="hidden items-center gap-2 md:flex" href="/">
+        {/* Internal links prefetch on intent: on sight, the header pulled the
+            landing and ~600 KB of docs JS into every desktop page. */}
+        <IntentLink className="hidden items-center gap-2 md:flex" href="/">
           <Image
             alt="logo"
             className="invert dark:invert-0"
@@ -22,7 +25,7 @@ export function SiteHeader() {
             width={32}
           />{" "}
           <h2 className={"sr-only"}>8bitcn/ui</h2>
-        </Link>
+        </IntentLink>
 
         <div className="block md:hidden">
           <MobileNav />
@@ -33,13 +36,13 @@ export function SiteHeader() {
           className="retro hidden items-center gap-3 text-[9px] md:flex lg:gap-4"
         >
           {navItems.header.map((item) => (
-            <Link
+            <IntentLink
               className="text-foreground transition-colors hover:text-foreground/80"
               href={item.href}
               key={item.href}
             >
               {item.label}
-            </Link>
+            </IntentLink>
           ))}
         </nav>
         <div className="ml-auto flex min-w-0 items-center gap-2 md:ml-auto">
