@@ -1,14 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { type ComponentType, useEffect, useState } from "react";
 
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import type { SponsorTier } from "@/lib/creem";
 import { cn } from "@/lib/utils";
-
-const SponsorClaim = dynamic(() => import("../sponsor-claim"), {
-  ssr: false,
-});
 
 interface LazySponsorClaimProps {
   className?: string;
@@ -18,6 +14,19 @@ interface LazySponsorClaimProps {
   tier: SponsorTier;
 }
 
+type SponsorClaimComponent = ComponentType<LazySponsorClaimProps>;
+
+let sponsorClaim: Promise<SponsorClaimComponent> | undefined;
+const loadSponsorClaim = () => {
+  sponsorClaim ??= import("../sponsor-claim").then(
+    (module) => module.default as SponsorClaimComponent
+  );
+  sponsorClaim.catch(() => {
+    sponsorClaim = undefined; // Let a later mount retry.
+  });
+  return sponsorClaim;
+};
+
 export function LazySponsorClaim({
   className,
   labelClassName,
@@ -26,8 +35,30 @@ export function LazySponsorClaim({
   tier,
 }: LazySponsorClaimProps) {
   const { isNearViewport, ref } = useNearViewport<HTMLSpanElement>("600px 0px");
+  const [SponsorClaim, setSponsorClaim] =
+    useState<SponsorClaimComponent | null>(null);
 
-  if (isNearViewport) {
+  useEffect(() => {
+    if (!isNearViewport) {
+      return;
+    }
+    let cancelled = false;
+    loadSponsorClaim().then(
+      (component) => {
+        if (!cancelled) {
+          setSponsorClaim(() => component);
+        }
+      },
+      () => {
+        // Keep the placeholder if the chunk fails to load.
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [isNearViewport]);
+
+  if (SponsorClaim) {
     return (
       <SponsorClaim
         className={className}
@@ -39,6 +70,7 @@ export function LazySponsorClaim({
     );
   }
 
+  // Stays until the checkout chunk is ready, so the slot never collapses.
   return (
     <span
       aria-disabled="true"

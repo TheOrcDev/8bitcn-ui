@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 // biome-ignore lint/performance/noNamespaceImport: This is a valid use case for namespace import.
 import * as THREE from "three";
 
-interface MythicSponsorProps {
+export interface MythicSponsorProps {
   className?: string;
+  /** Shown until the logo's SVG mask has loaded. */
+  fallback?: ReactNode;
   height?: number;
   pixelSize?: number;
   scale?: number;
@@ -20,6 +22,7 @@ const MythicSponsor = ({
   scale = 5,
   pixelSize = 6,
   className = "",
+  fallback = null,
 }: MythicSponsorProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -231,17 +234,47 @@ const MythicSponsor = ({
     const mesh = new THREE.Mesh(geometry, shaderMaterial);
     scene.add(mesh);
 
-    let animationId: number;
-    const clock = new THREE.Clock();
+    let animationId: number | null = null;
+    const uTime = shaderMaterial.uniforms.uTime as THREE.IUniform<number>;
+    let lastFrame = 0;
 
-    const animate = () => {
-      (shaderMaterial.uniforms.uTime as THREE.IUniform<number>).value =
-        clock.getElapsedTime();
+    const animate = (now: number) => {
+      uTime.value += (now - lastFrame) / 1000;
+      lastFrame = now;
       renderer.render(scene, camera);
       animationId = requestAnimationFrame(animate);
     };
 
-    animate();
+    // Animate only while the foil is on screen and motion is welcome;
+    // otherwise keep the last frame and stop the WebGL loop.
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let isVisible = false;
+    const update = () => {
+      const shouldAnimate = isVisible && !reducedMotion.matches;
+      if (shouldAnimate && animationId === null) {
+        lastFrame = performance.now();
+        animationId = requestAnimationFrame(animate);
+      } else if (!shouldAnimate && animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+    };
+
+    renderer.render(scene, camera);
+    const visibility =
+      typeof window.IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            update();
+          });
+    if (visibility) {
+      visibility.observe(container);
+    } else {
+      isVisible = true;
+      update();
+    }
+    reducedMotion.addEventListener("change", update);
 
     const handleResize = () => {
       const newWidth = container.clientWidth;
@@ -250,13 +283,20 @@ const MythicSponsor = ({
       (
         shaderMaterial.uniforms.uResolution as THREE.IUniform<THREE.Vector3>
       ).value.set(newWidth, newHeight, 1);
+      if (animationId === null) {
+        renderer.render(scene, camera);
+      }
     };
 
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animationId);
+      visibility?.disconnect();
+      reducedMotion.removeEventListener("change", update);
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+      }
       renderer.dispose();
       geometry.dispose();
       shaderMaterial.dispose();
@@ -265,7 +305,7 @@ const MythicSponsor = ({
   }, [svgData, pixelSize]);
 
   if (!svgData) {
-    return null;
+    return fallback;
   }
 
   const { viewBox } = svgData;

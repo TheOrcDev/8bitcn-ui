@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import HomeComponentShowcase from "@/components/examples/home-component-showcase";
 import { HomeSponsors } from "@/components/home-sponsors";
+import { IntentLink } from "@/components/intent-link";
 import { JsonLd } from "@/components/json-ld";
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
@@ -26,7 +27,7 @@ export default function Home() {
       <JsonLd data={softwareStructuredData} />
       {/* Hero */}
       <section className="flex flex-col items-center py-8 text-center md:py-10">
-        <Link href="/v2">
+        <IntentLink href="/v2">
           <Badge className="mb-6">
             v2 — 35 new blocks
             <svg
@@ -55,7 +56,7 @@ export default function Home() {
               <rect height="14" rx="1" width="14" x="128" y="120" />
             </svg>
           </Badge>
-        </Link>
+        </IntentLink>
 
         <h1 className="retro mb-4 max-w-5xl font-bold text-lg tracking-tight md:text-2xl lg:text-5xl">
           Rare Loot UI Library
@@ -68,14 +69,14 @@ export default function Home() {
 
         <div className="flex w-full max-w-xs flex-col gap-4 sm:w-auto sm:max-w-none sm:flex-row">
           <Button asChild className="w-full text-xs sm:w-auto md:text-sm">
-            <Link href="/docs">Open Docs</Link>
+            <IntentLink href="/docs">Open Docs</IntentLink>
           </Button>
           <Button
             asChild
             className="w-full text-xs sm:w-auto md:text-sm"
             variant="outline"
           >
-            <Link href="/v2">Explore Blocks</Link>
+            <IntentLink href="/v2">Explore Blocks</IntentLink>
           </Button>
         </div>
       </section>

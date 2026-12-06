@@ -49,7 +49,9 @@ export function ColumnOne({ onReady }: ColumnOneProps = {}) {
             <Image
               alt="Treasure"
               className="pixelated"
+              fetchPriority="high"
               height={150}
+              preload
               src="/images/8bit-treasure.png"
               width={150}
             />

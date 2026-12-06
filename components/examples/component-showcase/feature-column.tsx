@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect } from "react";
-import { DatePicker } from "@/components/examples/date-picker";
 import Dialogue from "@/components/ui/8bit/blocks/dialogue";
 import GameOver from "@/components/ui/8bit/blocks/game-over";
 import NotFound1 from "@/components/ui/8bit/blocks/not-found1";
@@ -24,6 +23,8 @@ import {
 } from "@/components/ui/8bit/select";
 import { Spinner } from "@/components/ui/8bit/spinner";
 import XpBar from "@/components/ui/8bit/xp-bar";
+
+import { ShowcaseDatePicker } from "./showcase-date-picker";
 
 interface FeatureColumnProps {
   onReady?: () => void;
@@ -112,7 +113,7 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
               </SelectContent>
             </Select>
             <div className="flex items-center justify-center">
-              <DatePicker className="w-full max-w-[300px]" />
+              <ShowcaseDatePicker className="w-full max-w-[300px]" />
             </div>
             <EnemyHealthDisplay
               currentHealth={850}
