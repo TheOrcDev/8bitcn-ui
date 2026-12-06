@@ -451,9 +451,10 @@ export function BehaviorPlayer({
     <>
       {visuals.overlay}
 
+      {/* contain: inline-size, so a long result line never widens the page. */}
       <section
         aria-label={`Behaviors for ${title}`}
-        className="flex flex-col gap-3 rounded-md border border-dashed p-3 text-xs"
+        className="flex flex-col gap-3 rounded-md border border-dashed p-3 text-xs [contain:inline-size]"
         data-agent-hidden
         data-behavior-player={name}
         data-state={state}
@@ -625,7 +626,7 @@ function RowLine({
       <span className="sr-only">{status}:</span>
       <span className="font-medium">{behavior.title}</span>
       {result ? (
-        <span className="truncate font-mono text-muted-foreground">
+        <span className="min-w-0 truncate font-mono text-muted-foreground">
           {result.message}
         </span>
       ) : null}
