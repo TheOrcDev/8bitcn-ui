@@ -109,6 +109,7 @@ function VictoryScreen({
                             alt={item.name}
                             width={48}
                             height={48}
+                            sizes="48px"
                             className="size-8 object-contain rounded-full"
                           />
                         )}

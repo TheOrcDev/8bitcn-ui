@@ -22,7 +22,7 @@ export default function NotFound2({
   description = "This tunnel has collapsed. The path you seek no longer exists.",
   cta = "Retreat to Safety",
   href = "/",
-  imageSrc = "/images/8bit-dwarf.png",
+  imageSrc = "/images/8bit-dwarf.webp",
   className,
   headingAs: Heading = "h1",
 }: NotFound2Props) {
@@ -43,6 +43,7 @@ export default function NotFound2({
             alt="404"
             className="pixelated"
             height={200}
+            sizes="200px"
             src={imageSrc}
             width={200}
           />

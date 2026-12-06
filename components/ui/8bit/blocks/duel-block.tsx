@@ -42,14 +42,14 @@ export default function DuelBlock({
   leftFighter = {
     name: "Paladin",
     subtitle: "Holy Vanguard",
-    image: "/images/8bit-paladin.png",
+    image: "/images/8bit-paladin.webp",
     hp: 100,
     maxHp: 100,
   },
   rightFighter = {
     name: "Orc Warrior",
     subtitle: "Arena Berserker",
-    image: "/images/8bit-orc-warrior.png",
+    image: "/images/8bit-orc-warrior.webp",
     hp: 100,
     maxHp: 100,
   },
@@ -144,6 +144,7 @@ export default function DuelBlock({
                 lastHit === "left" && "scale-90",
               )}
               height={132}
+              sizes="132px"
               src={left.image}
               width={132}
             />
@@ -193,6 +194,7 @@ export default function DuelBlock({
                 lastHit === "right" && "scale-90",
               )}
               height={132}
+              sizes="132px"
               src={right.image}
               width={132}
             />
@@ -227,6 +229,7 @@ export default function DuelBlock({
                 lastHit === "left" && "scale-90",
               )}
               height={120}
+              sizes="120px"
               src={left.image}
               width={120}
             />
@@ -275,6 +278,7 @@ export default function DuelBlock({
                 lastHit === "right" && "scale-90",
               )}
               height={120}
+              sizes="120px"
               src={right.image}
               width={120}
             />

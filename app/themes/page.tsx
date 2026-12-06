@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { geistMono } from "@/app/fonts/mono";
 import ComponentShowcase from "@/components/examples/component-showcase";
 import { JsonLd } from "@/components/json-ld";
 import { ThemeSelector } from "@/components/theme-selector";
@@ -27,7 +28,7 @@ const themesStructuredData = webPageJsonLd({
 
 export default function ThemesPage() {
   return (
-    <>
+    <div className={geistMono.variable}>
       <JsonLd data={themesStructuredData} />
       <div className="flex flex-col gap-5 p-4 py-10">
         <h1 className={"retro font-bold md:text-2xl"}>
@@ -43,6 +44,6 @@ export default function ThemesPage() {
       <div className="p-5">
         <ComponentShowcase />
       </div>
-    </>
+    </div>
   );
 }

@@ -22,7 +22,7 @@ export default function NotFound1({
   description = "This room doesn't exist. Turn back before it's too late.",
   cta = "Return to Home Page",
   href = "/",
-  imageSrc = "/images/8bit-ogre.png",
+  imageSrc = "/images/8bit-ogre.webp",
   className,
   headingAs: Heading = "h1",
 }: NotFound1Props) {
@@ -43,6 +43,7 @@ export default function NotFound1({
             alt="404"
             className="pixelated"
             height={200}
+            sizes="200px"
             src={imageSrc}
             width={200}
           />

@@ -50,7 +50,8 @@ export function ColumnOne({ onReady }: ColumnOneProps = {}) {
               alt="Treasure"
               className="pixelated"
               height={150}
-              src="/images/8bit-treasure.png"
+              sizes="150px"
+              src="/images/8bit-treasure.webp"
               width={150}
             />
             <div className="space-y-1">

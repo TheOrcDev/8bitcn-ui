@@ -140,6 +140,8 @@ export function LoginForm({
             <img
               src="/placeholder.svg"
               alt="Image"
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />
           </div>
