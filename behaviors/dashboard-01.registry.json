@@ -6,7 +6,8 @@
     "class-variance-authority",
     "@radix-ui/react-slot",
     "lucide-react",
-    "recharts"
+    "recharts",
+    "@tanstack/react-table@^8.21.3"
   ],
   "removeDependencies": ["sonner"],
   "removeRegistryDependencies": [

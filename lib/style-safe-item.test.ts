@@ -86,7 +86,7 @@ describe("styleSafeItem", () => {
     );
   });
 
-  it("pins @tanstack/react-table to the major this repo builds with", () => {
+  it("keeps the @tanstack/react-table range from dashboard-01's patch", () => {
     expect(served("dashboard-01").dependencies).toContain(
       "@tanstack/react-table@^8.21.3"
     );

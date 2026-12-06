@@ -16,12 +16,7 @@
 //    `@/components/ui/8bit/blocks/sidebar`. Imports of files the item ships
 //    are served as relative paths, which the CLI leaves alone (and which work
 //    with any import alias).
-//
-// It also pins the few dependencies whose latest major the files don't
-// support yet to the range this repo builds with.
 import { dirname, posix } from "node:path";
-
-import packageJson from "@/package.json";
 
 const ALIAS_IMPORT = /(from\s+|import\s+)(["'])@\/([^"']+)\2/g;
 const SOURCE_FILE = /\.(?:tsx?|jsx?)$/;
@@ -35,12 +30,6 @@ const ALIAS_SEPARATOR = /\s+as\s+/;
 /** shadcn's own parts, which install in the project's style. */
 const SHADCN_PART = /^@\/components\/ui\/[a-z0-9-]+$/;
 
-/** Unversioned dependencies whose latest major breaks the shipped files. */
-const PINNED_DEPENDENCIES = ["@tanstack/react-table"] as const;
-
-const REPO_RANGES: Record<string, string | undefined> =
-  packageJson.dependencies;
-
 export interface StyleSafeFile {
   content: string;
   path: string;
@@ -49,7 +38,6 @@ export interface StyleSafeFile {
 }
 
 export interface StyleSafeItem {
-  dependencies?: string[];
   files: StyleSafeFile[];
 }
 
@@ -121,14 +109,6 @@ export function needsVerbatimAsChild(content: string): boolean {
   );
 }
 
-function pinDependencies(dependencies: string[]): string[] {
-  return dependencies.map((spec) => {
-    const pinned = PINNED_DEPENDENCIES.find((name) => name === spec);
-    const range = pinned ? REPO_RANGES[pinned] : undefined;
-    return range ? `${spec}@${range}` : spec;
-  });
-}
-
 /** The item with relative imports between its own files and asChild kept. */
 export function styleSafeItem<T extends StyleSafeItem>(item: T): T {
   const byPath = new Map(item.files.map((file) => [file.path, file]));
@@ -154,11 +134,5 @@ export function styleSafeItem<T extends StyleSafeItem>(item: T): T {
     };
   });
 
-  return {
-    ...item,
-    ...(item.dependencies
-      ? { dependencies: pinDependencies(item.dependencies) }
-      : {}),
-    files,
-  };
+  return { ...item, files };
 }

@@ -2464,7 +2464,7 @@
         "@dnd-kit/modifiers",
         "@dnd-kit/utilities",
         "@tabler/icons-react",
-        "@tanstack/react-table",
+        "@tanstack/react-table@^8.21.3",
         "zod",
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
