@@ -7,6 +7,27 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * A stand-in for Press Start 2P while it downloads (the second family in
+ * --font-press-start-2p, app/fonts/press-start-2p.css), with the same
+ * metrics: every Press Start 2P glyph is 1em wide (ascent 1em, descent 0), and these local monospace fonts are 0.6em
+ * wide, so scaling them by 1/0.6001 wraps text onto exactly the same lines.
+ * A proportional fallback re-wraps the hero text on swap and shifts the page
+ * (measured CLS 0.1-0.24).
+ */
+@font-face {
+  font-family: "Retro Pixel Fallback";
+  src:
+    local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"),
+    local("LiberationMono"), local("Cousine"), local("Droid Sans Mono"),
+    local("DroidSansMono"), local("Noto Sans Mono"),
+    local("NotoSansMono-Regular");
+  size-adjust: 166.64%;
+  ascent-override: 60.01%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -935,9 +956,9 @@
     --sidebar-accent-foreground: oklch(0.9319 0.0316 255.5855);
     --sidebar-border: oklch(0.4882 0.2172 264.3763);
     --sidebar-ring: oklch(0.7137 0.1434 254.624);
-    --font-sans: "Press Start 2P";
-    --font-serif: "Press Start 2P";
-    --font-mono: "Press Start 2P";
+    --font-sans: var(--font-press-start-2p, "Press Start 2P");
+    --font-serif: var(--font-press-start-2p, "Press Start 2P");
+    --font-mono: var(--font-press-start-2p, "Press Start 2P");
     --radius: 0rem;
     --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 0% / 0);
     --shadow-xs: 0px 0px 0px 0px hsl(0 0% 0% / 0);

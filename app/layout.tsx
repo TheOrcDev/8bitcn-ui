@@ -26,7 +26,9 @@ const geistSans = localFont({
 });
 
 // Press Start 2P is declared in ./fonts/press-start-2p.css under its own name,
-// which retro.css and the themes use. Only the Latin subset is preloaded.
+// which retro.css and the themes use, with a metric-matched fallback face
+// (app/globals.css) so text doesn't re-wrap when it swaps in. Only the Latin
+// subset is preloaded.
 const PRESS_START_2P_LATIN = "/fonts/press-start-2p/v16-latin.woff2";
 
 export const metadata: Metadata = {

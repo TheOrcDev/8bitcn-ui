@@ -1,6 +1,8 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { resetPageActivityForTests } from "@/lib/page-activity";
+
 const mythicRenderMock = vi.fn();
 const claimRenderMock = vi.fn();
 
@@ -32,6 +34,8 @@ function activateAllObservers() {
       {} as IntersectionObserver
     );
   }
+  // Near-viewport loading waits for a real scroll.
+  window.dispatchEvent(new Event("scroll"));
 }
 
 beforeEach(() => {
@@ -54,6 +58,7 @@ afterEach(() => {
   mythicRenderMock.mockReset();
   observerCallbacks.length = 0;
   observedElements.length = 0;
+  resetPageActivityForTests();
   vi.unstubAllGlobals();
 });
 

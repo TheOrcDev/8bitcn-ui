@@ -108,6 +108,7 @@ export default function Sponsors() {
                   <AvatarImage
                     alt={sponsor.name}
                     className={cn("p-5", sponsor.invert && "dark:invert")}
+                    loading="lazy"
                     src={sponsor.image}
                   />
                 </Avatar>
@@ -139,6 +140,7 @@ export default function Sponsors() {
                 <AvatarImage
                   alt={sponsor.name}
                   className={cn("p-5", sponsor.invert && "dark:invert")}
+                  loading="lazy"
                   src={sponsor.image}
                 />
               </Avatar>
@@ -173,6 +175,7 @@ export default function Sponsors() {
                 <AvatarImage
                   alt={sponsor.name}
                   className={cn("p-2", sponsor.invert && "dark:invert")}
+                  loading="lazy"
                   src={sponsor.image}
                 />
               </Avatar>
