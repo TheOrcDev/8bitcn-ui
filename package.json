@@ -18,6 +18,7 @@
     "behaviors:repeat": "node scripts/behaviors-repeat.mjs",
     "registry:patch": "node scripts/apply-registry-patches.mjs",
     "perf:cold-home": "node scripts/benchmark-cold-home.mjs",
+    "size:components": "node scripts/component-sizes.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix",
     "prepare": "husky",
