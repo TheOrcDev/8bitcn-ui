@@ -1,5 +1,27 @@
 "use client";
 
+/**
+ * 8bitcn dialog. Usage (the install printed it too):
+ *
+ * import { Dialog, DialogTrigger, DialogHeader, DialogFooter, DialogDescription, DialogTitle, DialogContent } from "@/components/ui/8bit/dialog";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <Dialog open={open} onOpenChange={setOpen}>
+ *   <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger>
+ *   <DialogContent>
+ *     <DialogHeader>
+ *       <DialogTitle>Settings</DialogTitle>
+ *       <DialogDescription>Change your profile.</DialogDescription>
+ *     </DialogHeader>
+ *     <DialogFooter><Button onClick={() => setOpen(false)}>Save</Button></DialogFooter>
+ *   </DialogContent>
+ * </Dialog>
+ *
+ * Also exports: DialogClose.
+ * - open/defaultOpen/onOpenChange(open) and modal as with Radix. DialogContent has its own close button and backdrop; DialogClose asChild closes too.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/dialog)
+ */
+
 import {
   DialogBackdrop,
   Dialog as UiDialog,
@@ -16,6 +38,28 @@ import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
 
 import "@/components/ui/8bit/styles/retro.css";
+
+/** The pixel X of the close button: one 14px square per point. */
+const CLOSE_SQUARES = [
+  [120, 152],
+  [104, 168],
+  [184, 184],
+  [88, 184],
+  [168, 104],
+  [184, 88],
+  [200, 72],
+  [200, 200],
+  [152, 120],
+  [152, 152],
+  [136, 136],
+  [120, 120],
+  [136, 136],
+  [168, 168],
+  [88, 88],
+  [72, 72],
+  [72, 200],
+  [104, 104],
+] as const;
 
 export const dialogContentVariants = cva("", {
   variants: {
@@ -179,127 +223,29 @@ function DialogContent({
           aria-label="Close"
           className="absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none"
         >
-      <svg
-        width={50}
-        height={50}
-        viewBox="0 0 256 256"
-        fill="currentColor"
-        xmlns="http://www.w3.org/2000/svg"
-        stroke="currentColor"
-        strokeWidth={0.25}
-        color=""
-        className="w-9 h-9"
-        aria-hidden="true"
-      >
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 120 152)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 104 168)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 184 184)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 88 184)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 168 104)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 184 88)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 200 72)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 200 200)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 152 120)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 152 152)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 136 136)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 120 120)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 136 136)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 168 168)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 88 88)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 72 72)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 72 200)"
-        />
-        <rect
-          width={14}
-          height={14}
-          rx={1}
-          transform="matrix(0 -1 -1 0 104 104)"
-        />
-      </svg>
+          <svg
+            width={50}
+            height={50}
+            viewBox="0 0 256 256"
+            fill="currentColor"
+            xmlns="http://www.w3.org/2000/svg"
+            stroke="currentColor"
+            strokeWidth={0.25}
+            color=""
+            className="w-9 h-9"
+            aria-hidden="true"
+          >
+            {CLOSE_SQUARES.map(([x, y], index) => (
+              <rect
+                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list with a repeated square
+                key={index}
+                width={14}
+                height={14}
+                rx={1}
+                transform={`matrix(0 -1 -1 0 ${x} ${y})`}
+              />
+            ))}
+          </svg>
         </UiDialogClose>
 
         <div

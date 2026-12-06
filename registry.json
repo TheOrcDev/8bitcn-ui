@@ -25,10 +25,15 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/card.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "button",
@@ -51,14 +56,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-button for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/button: <Button onClick={save}>Save</Button> <Button variant=\"outline\" size=\"sm\" type=\"button\">Cancel</Button> <Button asChild><Link href=\"/play\">Play</Link></Button>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "button-group",
@@ -86,6 +100,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -93,7 +112,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-button-group for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/button-group: <ButtonGroup aria-label=\"Game actions\"> <Button type=\"button\" onClick={save}>Save</Button> <Button type=\"button\" onClick={load}>Load</Button> </ButtonGroup>"
     },
     {
       "name": "input",
@@ -111,14 +134,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-input for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/input: <Label htmlFor=\"name\">Display name</Label> <Input id=\"name\" value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Player One\" />",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "toast",
@@ -136,13 +168,22 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-toast for one release cycle. toast() mounts its own region the first time it runs, so you no longer need Sonner's Toaster in your layout; render the exported Toaster yourself to change its side or align. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/toast: toast(\"Saved\", { description: \"Your settings are stored.\" });",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "input-otp",
@@ -160,15 +201,24 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-input-otp for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/input-otp: <InputOTP maxLength={4} pattern=\"digits\" value={code} onChange={setCode} onComplete={verify} aria-label=\"PIN\"> <InputOTPGroup> <InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /><InputOTPSlot index={3} /> </InputOTPGroup> </InputOTP>"
     },
     {
       "name": "badge",
@@ -186,10 +236,15 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/badge: <Badge variant=\"secondary\">New</Badge> <Badge variant=\"destructive\" font=\"normal\">Boss</Badge>"
     },
     {
       "name": "textarea",
@@ -207,14 +262,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-textarea for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/textarea: <Label htmlFor=\"bio\">Bio</Label> <Textarea id=\"bio\" value={bio} onChange={(e) => setBio(e.target.value)} placeholder=\"Tell us about your hero\" />"
     },
     {
       "name": "calendar",
@@ -247,6 +311,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -255,7 +324,11 @@
         "class-variance-authority",
         "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The react-day-picker version stays available as @8bitcn/legacy-calendar for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/calendar: <Calendar mode=\"single\" selected={date} onSelect={setDate} disabled={{ before: new Date() }} />"
     },
     {
       "name": "date-picker",
@@ -300,9 +373,18 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "card",
@@ -320,10 +402,15 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/card: <Card> <CardHeader> <CardTitle>Quest log</CardTitle> <CardDescription>3 quests active</CardDescription> </CardHeader> <CardContent>Slay the dragon.</CardContent> <CardFooter>Reward: 500 gold</CardFooter> </Card>"
     },
     {
       "name": "carousel",
@@ -351,6 +438,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -358,7 +450,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-carousel for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/carousel: <Carousel aria-label=\"Screenshots\" opts={{ loop: true }} onPageChange={(page) => setPage(page)}> <CarouselContent> <CarouselItem>Level 1</CarouselItem> <CarouselItem>Level 2</CarouselItem> </CarouselContent> <CarouselPrevious /> <CarouselNext /> </Carousel>"
     },
     {
       "name": "dialog",
@@ -381,14 +477,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-dialog for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/dialog: <Dialog open={open} onOpenChange={setOpen}> <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Settings</DialogTitle> <DialogDescription>Change your profile.</DialogDescription> </DialogHeader> <DialogFooter><Button onClick={() => setOpen(false)}>Save</Button></DialogFooter> </DialogContent> </Dialog>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "dropdown-menu",
@@ -411,15 +516,24 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-dropdown-menu for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/dropdown-menu: <DropdownMenu> <DropdownMenuTrigger asChild><Button>Account</Button></DropdownMenuTrigger> <DropdownMenuContent> <DropdownMenuLabel>My account</DropdownMenuLabel> <DropdownMenuItem onSelect={() => setAction(\"Profile\")}>Profile</DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem variant=\"destructive\" onSelect={signOut}>Sign out</DropdownMenuItem> </DropdownMenuContent> </DropdownMenu>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "hover-card",
@@ -442,14 +556,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-hover-card for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/hover-card: <HoverCard> <HoverCardTrigger><a href=\"/players/1\">Player One</a></HoverCardTrigger> <HoverCardContent>Level 12 mage, 340 wins.</HoverCardContent> </HoverCard>"
     },
     {
       "name": "popover",
@@ -472,14 +595,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-popover for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/popover: <Popover open={open} onOpenChange={setOpen}> <PopoverTrigger asChild><Button>Filters</Button></PopoverTrigger> <PopoverContent> <Label htmlFor=\"min\">Min level</Label> <Input id=\"min\" type=\"number\" /> </PopoverContent> </Popover>"
     },
     {
       "name": "resizable",
@@ -497,13 +629,22 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-resizable for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/resizable: <ResizablePanelGroup orientation=\"horizontal\" className=\"h-48\" onLayoutCommit={setLayout}> <ResizablePanel defaultSize={30} minSize={15}>Menu</ResizablePanel> <ResizableHandle withHandle aria-label=\"Resize panels\" /> <ResizablePanel defaultSize={70}>Map</ResizablePanel> </ResizablePanelGroup>"
     },
     {
       "name": "select",
@@ -521,15 +662,24 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-select for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/select: <Label htmlFor=\"theme\">Theme</Label> <Select value={theme} onValueChange={setTheme}> <SelectTrigger id=\"theme\"><SelectValue placeholder=\"Pick a theme\" /></SelectTrigger> <SelectContent> <SelectItem value=\"Light\">Light</SelectItem> <SelectItem value=\"Dark\">Dark</SelectItem> </SelectContent> </Select>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "sheet",
@@ -552,14 +702,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-sheet for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/sheet: <Sheet open={open} onOpenChange={setOpen}> <SheetTrigger asChild><Button>Open menu</Button></SheetTrigger> <SheetContent side=\"left\"> <SheetHeader><SheetTitle>Menu</SheetTitle><SheetDescription>Pick a destination.</SheetDescription></SheetHeader> <SheetFooter><SheetClose asChild><Button>Close</Button></SheetClose></SheetFooter> </SheetContent> </Sheet>"
     },
     {
       "name": "label",
@@ -582,14 +741,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-label for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/label: <Label htmlFor=\"email\">Email</Label> <Input id=\"email\" type=\"email\" />",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "checkbox",
@@ -607,15 +775,24 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-checkbox for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/checkbox: <Checkbox id=\"terms\" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} /> <Label htmlFor=\"terms\">I accept the terms</Label>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "scroll-area",
@@ -637,9 +814,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-scroll-area for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/scroll-area: <ScrollArea className=\"h-48 w-64\" aria-label=\"Quest log\"> {quests.map((quest) => ( <p key={quest}>{quest}</p> ))} </ScrollArea>"
     },
     {
       "name": "switch",
@@ -657,13 +843,22 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-switch for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/switch: <Switch id=\"email-notifications\" checked={on} onCheckedChange={setOn} /> <Label htmlFor=\"email-notifications\">Email notifications</Label>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "alert",
@@ -681,10 +876,15 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/alert: <Alert variant=\"destructive\"> <AlertTitle>Save failed</AlertTitle> <AlertDescription>Check your connection and try again.</AlertDescription> </Alert>"
     },
     {
       "name": "alert-dialog",
@@ -707,14 +907,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-alert-dialog for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/alert-dialog: <AlertDialog open={open} onOpenChange={setOpen}> <AlertDialogTrigger><Button variant=\"destructive\">Delete save</Button></AlertDialogTrigger> <AlertDialogContent> <AlertDialogHeader><AlertDialogTitle>Delete this save?</AlertDialogTitle><AlertDialogDescription>This cannot be undone.</AlertDialogDescription></AlertDialogHeader> <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={deleteSave}>Delete</AlertDialogAction></AlertDialogFooter> </AlertDialogContent> </AlertDialog>"
     },
     {
       "name": "tooltip",
@@ -737,14 +946,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-tooltip for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/tooltip: <Tooltip> <TooltipTrigger><Button size=\"icon\" type=\"button\" aria-label=\"Username help\">?</Button></TooltipTrigger> <TooltipContent>3 to 16 letters or digits</TooltipContent> </Tooltip>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "avatar",
@@ -767,14 +985,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-avatar for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/avatar: <Avatar> <AvatarImage src=\"/avatars/hero.png\" alt=\"Hero\" /> <AvatarFallback>HE</AvatarFallback> </Avatar>"
     },
     {
       "name": "skeleton",
@@ -792,9 +1019,14 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/skeleton: <Skeleton className=\"h-4 w-40\" /> <Skeleton className=\"size-12\" />"
     },
     {
       "name": "breadcrumb",
@@ -817,15 +1049,24 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-breadcrumb for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/breadcrumb: <Breadcrumb> <BreadcrumbList> <BreadcrumbItem><BreadcrumbLink href=\"/\">Home</BreadcrumbLink></BreadcrumbItem> <BreadcrumbSeparator /> <BreadcrumbItem><BreadcrumbPage>Quests</BreadcrumbPage></BreadcrumbItem> </BreadcrumbList> </Breadcrumb>"
     },
     {
       "name": "collapsible",
@@ -848,13 +1089,22 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-collapsible for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/collapsible: <Collapsible open={open} onOpenChange={setOpen}> <CollapsibleTrigger asChild><Button>Toggle inventory</Button></CollapsibleTrigger> <CollapsibleContent>Potion x3, Sword x1</CollapsibleContent> </Collapsible>"
     },
     {
       "name": "progress",
@@ -877,9 +1127,18 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-progress for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/progress: <Progress value={60} variant=\"retro\" />"
     },
     {
       "name": "enemy-health-display",
@@ -912,14 +1171,23 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-enemy-health-display for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/enemy-health-display: <EnemyHealthDisplay enemyName=\"Goblin King\" level={12} currentHealth={850} maxHealth={1000} />"
     },
     {
       "name": "health-bar",
@@ -947,13 +1215,22 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-health-bar for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/health-bar: <HealthBar value={hp} max={100} variant=\"retro\" />"
     },
     {
       "name": "mana-bar",
@@ -981,13 +1258,22 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-mana-bar for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/mana-bar: <ManaBar value={mp} max={50} variant=\"retro\" />"
     },
     {
       "name": "xp-bar",
@@ -1015,13 +1301,22 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-xp-bar for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/xp-bar: <XpBar value={xp} max={1000} variant=\"retro\" levelUpMessage=\"LEVEL UP!\" />"
     },
     {
       "name": "game-progress",
@@ -1074,9 +1369,18 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "dialogue",
@@ -1115,9 +1419,18 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "profile-card",
@@ -1160,9 +1473,18 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "slider",
@@ -1182,16 +1504,20 @@
           "target": "components/ui/8bit/styles/retro.css"
         },
         {
-          "path": "components/ui/8bit/lib/compat.ts",
-          "type": "registry:lib",
-          "target": "components/ui/8bit/lib/compat.ts"
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-slider for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/slider: <Label htmlFor=\"volume\">Volume</Label> <Slider id=\"volume\" value={volume} onValueChange={setVolume} max={100} step={1} />"
     },
     {
       "name": "context-menu",
@@ -1214,14 +1540,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-context-menu for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/context-menu: <ContextMenu> <ContextMenuTrigger>Right-click the map</ContextMenuTrigger> <ContextMenuContent> <ContextMenuItem onSelect={() => setAction(\"Ping\")}>Ping</ContextMenuItem> <ContextMenuSeparator /> <ContextMenuItem onSelect={removeMarker}>Remove marker</ContextMenuItem> </ContextMenuContent> </ContextMenu>"
     },
     {
       "name": "menubar",
@@ -1244,15 +1579,24 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-menubar for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/menubar: <Menubar> <MenubarMenu> <MenubarTrigger>File</MenubarTrigger> <MenubarContent> <MenubarItem onSelect={newGame}>New game <MenubarShortcut>Ctrl+N</MenubarShortcut></MenubarItem> <MenubarItem onSelect={quit}>Quit</MenubarItem> </MenubarContent> </MenubarMenu> </Menubar>"
     },
     {
       "name": "toggle",
@@ -1275,14 +1619,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-toggle for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/toggle: <Toggle pressed={bold} onPressedChange={setBold} aria-label=\"Bold\">B</Toggle>"
     },
     {
       "name": "table",
@@ -1300,10 +1653,15 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/table: <Table> <TableCaption>Top players</TableCaption> <TableHeader> <TableRow><TableHead>Player</TableHead><TableHead>Score</TableHead></TableRow> </TableHeader> <TableBody> <TableRow><TableCell>Ash</TableCell><TableCell>9001</TableCell></TableRow> </TableBody> </Table>"
     },
     {
       "name": "tabs",
@@ -1326,14 +1684,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-tabs for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
+      "docs": "@/components/ui/8bit/tabs: <Tabs defaultValue=\"profile\"> <TabsList> <TabsTrigger value=\"profile\">Profile</TabsTrigger> <TabsTrigger value=\"preferences\">Preferences</TabsTrigger> </TabsList> <TabsContent value=\"profile\">...</TabsContent> <TabsContent value=\"preferences\">...</TabsContent> </Tabs>",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "combo-box",
@@ -1361,6 +1728,11 @@
           "path": "components/examples/combobox.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/combo-box.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1369,7 +1741,11 @@
         "lucide-react",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "command",
@@ -1397,13 +1773,22 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-command for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/command: <CommandDialog open={open} onOpenChange={setOpen}> <CommandInput placeholder=\"Search...\" /> <CommandList> <CommandEmpty>No results.</CommandEmpty> <CommandGroup heading=\"Go to\"> <CommandItem onSelect={() => go(\"Quests\")}>Quests</CommandItem> </CommandGroup> </CommandList> </CommandDialog>",
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     },
     {
       "name": "separator",
@@ -1425,9 +1810,18 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-separator for one release cycle."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/separator: <p>Quests</p> <Separator className=\"my-4\" /> <p>Inventory</p>"
     },
     {
       "name": "radio-group",
@@ -1445,14 +1839,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-radio-group for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/radio-group: <RadioGroup value={level} onValueChange={setLevel} aria-label=\"Difficulty\"> <div className=\"flex items-center gap-2\"> <RadioGroupItem value=\"easy\" aria-label=\"Easy\" /> <span>Easy</span> </div> <div className=\"flex items-center gap-2\"> <RadioGroupItem value=\"hard\" aria-label=\"Hard\" /> <span>Hard</span> </div> </RadioGroup>"
     },
     {
       "name": "pagination",
@@ -1470,15 +1873,24 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-pagination for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/pagination: <Pagination page={page} pageCount={10} onPageChange={setPage}> <PaginationContent> <PaginationItem><PaginationPrevious /></PaginationItem> <PaginationItem><PaginationLink>1</PaginationLink></PaginationItem> <PaginationItem><PaginationLink>2</PaginationLink></PaginationItem> <PaginationItem><PaginationNext /></PaginationItem> </PaginationContent> </Pagination>"
     },
     {
       "name": "friend-list",
@@ -1516,6 +1928,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1523,7 +1940,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-form",
@@ -1567,6 +1988,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1574,7 +2000,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-form-2",
@@ -1618,6 +2048,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1625,7 +2060,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-form-with-image",
@@ -1669,6 +2108,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1676,7 +2120,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-page",
@@ -1725,6 +2173,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1733,7 +2186,11 @@
         "class-variance-authority",
         "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "chart",
@@ -1762,6 +2219,11 @@
           "path": "components/ui/8bit/primitives/chart.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/primitives/chart.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1769,7 +2231,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "recharts"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/chart: <ChartContainer config={{ desktop: { label: \"Desktop\", color: \"var(--chart-1)\" } }}> <BarChart data={visitors}> <XAxis dataKey=\"month\" /> <ChartTooltip content={<ChartTooltipContent />} /> <Bar dataKey=\"desktop\" fill=\"var(--color-desktop)\" /> </BarChart> </ChartContainer>"
     },
     {
       "name": "chart-bar",
@@ -1798,6 +2264,11 @@
           "path": "components/ui/8bit/primitives/chart.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/primitives/chart.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1805,7 +2276,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "recharts"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "chart-area-step",
@@ -1834,6 +2309,11 @@
           "path": "components/ui/8bit/primitives/chart.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/primitives/chart.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1842,7 +2322,11 @@
         "lucide-react",
         "recharts"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "main-menu",
@@ -1886,6 +2370,11 @@
           "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1893,7 +2382,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "pause-menu",
@@ -1937,6 +2430,11 @@
           "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1945,7 +2443,11 @@
         "lucide-react",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-over",
@@ -1989,6 +2491,11 @@
           "path": "components/ui/8bit/primitives/game-menu-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/game-menu-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -1996,7 +2503,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "audio-settings",
@@ -2049,9 +2560,18 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "toggle-group",
@@ -2069,14 +2589,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-toggle-group for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/toggle-group: <ToggleGroup type=\"single\" value={align} onValueChange={setAlign} aria-label=\"Text alignment\"> <ToggleGroupItem value=\"left\">Left</ToggleGroupItem> <ToggleGroupItem value=\"center\">Center</ToggleGroupItem> <ToggleGroupItem value=\"right\">Right</ToggleGroupItem> </ToggleGroup>"
     },
     {
       "name": "sidebar",
@@ -2107,7 +2636,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "accordion",
@@ -2130,14 +2663,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-accordion for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/accordion: <Accordion type=\"single\" collapsible value={open} onValueChange={setOpen}> <AccordionItem value=\"rules\"> <AccordionTrigger>Game rules</AccordionTrigger> <AccordionContent>Three lives, no continues.</AccordionContent> </AccordionItem> </Accordion>"
     },
     {
       "name": "drawer",
@@ -2160,14 +2702,23 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-drawer for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/drawer: <Drawer open={open} onOpenChange={setOpen}> <DrawerTrigger asChild><Button>Open inventory</Button></DrawerTrigger> <DrawerContent> <DrawerHeader><DrawerTitle>Inventory</DrawerTitle><DrawerDescription>Your items.</DrawerDescription></DrawerHeader> <DrawerFooter><DrawerClose asChild><Button>Close</Button></DrawerClose></DrawerFooter> </DrawerContent> </Drawer>"
     },
     {
       "name": "navigation-menu",
@@ -2190,15 +2741,24 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-navigation-menu for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/navigation-menu: <NavigationMenu> <NavigationMenuList> <NavigationMenuItem value=\"learn\"> <NavigationMenuTrigger>Learn</NavigationMenuTrigger> <NavigationMenuContent><NavigationMenuLink href=\"/docs\">Docs</NavigationMenuLink></NavigationMenuContent> </NavigationMenuItem> <NavigationMenuItem><NavigationMenuLink href=\"/blog\">Blog</NavigationMenuLink></NavigationMenuItem> </NavigationMenuList> </NavigationMenu>"
     },
     {
       "name": "difficulty-select",
@@ -2247,6 +2807,11 @@
           "path": "components/ui/8bit/primitives/game-menu.ts",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/game-menu.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2254,7 +2819,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "leaderboard",
@@ -2298,6 +2867,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2305,7 +2879,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "player-profile-card",
@@ -2369,6 +2947,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2376,7 +2959,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "quest-log",
@@ -2420,6 +3007,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2428,7 +3020,11 @@
         "lucide-react",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "save-slots",
@@ -2472,6 +3068,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2479,7 +3080,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "dashboard-01",
@@ -2627,9 +3232,18 @@
           "path": "components/ui/8bit/primitives/sortable-rows.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/primitives/sortable-rows.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "theme-selector",
@@ -2674,9 +3288,18 @@
           "path": "app/retro-globals.css",
           "type": "registry:component",
           "target": "app/retro-globals.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "spinner",
@@ -2689,8 +3312,14 @@
           "path": "components/ui/8bit/spinner.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/spinner.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
-      ]
+      ],
+      "docs": "@/components/ui/8bit/spinner: <Spinner /> <Spinner variant=\"diamond\" className=\"size-6\" />"
     },
     {
       "name": "kbd",
@@ -2708,9 +3337,14 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/kbd: <KbdGroup> <Kbd>Ctrl</Kbd> <Kbd>K</Kbd> </KbdGroup>"
     },
     {
       "name": "retro-mode-switcher",
@@ -2740,7 +3374,11 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "empty",
@@ -2758,10 +3396,15 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "@/components/ui/8bit/empty: <Empty> <EmptyHeader> <EmptyMedia variant=\"icon\"><InboxIcon size={24} /></EmptyMedia> <EmptyTitle>No quests yet</EmptyTitle> <EmptyDescription>Accept a quest to see it here.</EmptyDescription> </EmptyHeader> <EmptyContent><Button>Find quests</Button></EmptyContent> </Empty>"
     },
     {
       "name": "item",
@@ -2789,14 +3432,23 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-item for one release cycle. Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import.",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
-      ]
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "@/components/ui/8bit/item: <Item variant=\"outline\" role=\"listitem\"> <ItemContent> <ItemTitle>Slay the dragon</ItemTitle> <ItemDescription>Reward: 500 gold</ItemDescription> </ItemContent> <ItemActions><Button size=\"sm\" type=\"button\">Accept</Button></ItemActions> </Item>"
     },
     {
       "name": "character-sheet",
@@ -2865,6 +3517,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2872,7 +3529,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "victory-screen",
@@ -2916,6 +3577,11 @@
           "path": "components/ui/8bit/separator.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2923,7 +3589,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "loading-screen",
@@ -2947,6 +3617,11 @@
           "path": "components/ui/8bit/styles/retro.css",
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2954,7 +3629,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "hero1",
@@ -2986,6 +3665,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -2993,7 +3677,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "hero2",
@@ -3025,6 +3713,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3032,7 +3725,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "feature1",
@@ -3059,10 +3756,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "hero3",
@@ -3098,6 +3800,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3105,7 +3812,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "feature2",
@@ -3137,6 +3848,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3144,7 +3860,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "feature3",
@@ -3185,6 +3905,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3192,7 +3917,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "pricing1",
@@ -3232,6 +3961,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3239,7 +3973,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "pricing2",
@@ -3279,6 +4017,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3286,7 +4029,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "faq1",
@@ -3314,6 +4061,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3321,7 +4073,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "faq2",
@@ -3344,10 +4100,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "faq3",
@@ -3379,6 +4140,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3387,7 +4153,11 @@
         "class-variance-authority",
         "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "social-proof1",
@@ -3415,13 +4185,22 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "social-proof2",
@@ -3448,10 +4227,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "social-proof3",
@@ -3492,6 +4276,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3499,7 +4288,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "timeline1",
@@ -3522,10 +4315,15 @@
         {
           "path": "components/ui/8bit/badge.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "timeline2",
@@ -3546,7 +4344,7 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "timeline3",
@@ -3573,10 +4371,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "cta1",
@@ -3599,10 +4402,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "cta2",
@@ -3638,6 +4446,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3645,7 +4458,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "footer1",
@@ -3673,6 +4490,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3680,7 +4502,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "team1",
@@ -3716,6 +4542,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3723,7 +4554,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "team2",
@@ -3759,6 +4594,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3766,7 +4606,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "team3",
@@ -3802,6 +4646,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3809,7 +4658,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "advanced1",
@@ -3832,10 +4685,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "advanced2",
@@ -3866,6 +4724,11 @@
         {
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3873,7 +4736,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "advanced3",
@@ -3913,6 +4780,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3920,7 +4792,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-hero1",
@@ -3956,6 +4832,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -3963,7 +4844,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-roadmap1",
@@ -3990,10 +4875,15 @@
         {
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-hero2",
@@ -4029,6 +4919,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4036,7 +4931,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-cta1",
@@ -4072,6 +4971,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4079,7 +4983,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-features1",
@@ -4110,6 +5018,11 @@
         {
           "path": "components/ui/8bit/progress.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4117,7 +5030,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-team1",
@@ -4182,6 +5099,11 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4189,7 +5111,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-faq1",
@@ -4221,6 +5147,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4229,7 +5160,11 @@
         "class-variance-authority",
         "lucide-react"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found1",
@@ -4257,6 +5192,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4264,7 +5204,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found2",
@@ -4292,6 +5236,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4299,7 +5248,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found3",
@@ -4333,6 +5286,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4340,7 +5298,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found-crate-pusher",
@@ -4399,6 +5361,11 @@
           "path": "components/ui/8bit/primitives/crate-pusher.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/primitives/crate-pusher.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4406,7 +5373,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found-brick-breaker",
@@ -4460,6 +5431,11 @@
           "path": "components/ui/8bit/primitives/brick-breaker.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/primitives/brick-breaker.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4467,7 +5443,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "portal-transition",
@@ -4506,6 +5486,11 @@
           "path": "components/ui/8bit/primitives/portal-transition.ts",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/portal-transition.ts"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4513,7 +5498,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "duel-block",
@@ -4567,6 +5556,11 @@
           "path": "components/ui/8bit/primitives/hud-bar-parts.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/primitives/hud-bar-parts.tsx"
+        },
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
         }
       ],
       "dependencies": [
@@ -4574,7 +5568,11 @@
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority"
       ],
-      "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-button",
@@ -4595,7 +5593,7 @@
         }
       ],
       "dependencies": ["class-variance-authority", "radix-ui"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-dialog",
@@ -4616,7 +5614,7 @@
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-select",
@@ -4637,7 +5635,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-select", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-slider",
@@ -4658,7 +5656,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-slider"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-switch",
@@ -4679,7 +5677,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-switch"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-enemy-health-display",
@@ -4710,7 +5708,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-health-bar",
@@ -4736,7 +5734,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-mana-bar",
@@ -4762,7 +5760,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-xp-bar",
@@ -4788,7 +5786,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-avatar",
@@ -4809,7 +5807,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-avatar", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-item",
@@ -4839,7 +5837,7 @@
         "@radix-ui/react-separator",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-progress",
@@ -4860,7 +5858,7 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-separator",
@@ -4896,7 +5894,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-accordion"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-breadcrumb",
@@ -4921,7 +5919,7 @@
         "class-variance-authority",
         "lucide-react"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-carousel",
@@ -4951,7 +5949,7 @@
         "radix-ui",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-collapsible",
@@ -4972,7 +5970,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-collapsible"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-pagination",
@@ -4993,7 +5991,7 @@
         }
       ],
       "dependencies": ["class-variance-authority", "lucide-react"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-resizable",
@@ -5014,7 +6012,7 @@
         }
       ],
       "dependencies": ["react-resizable-panels"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-scroll-area",
@@ -5035,7 +6033,7 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-tabs",
@@ -5056,7 +6054,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-tabs", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-button-group",
@@ -5091,7 +6089,7 @@
         "class-variance-authority",
         "radix-ui"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-calendar",
@@ -5127,7 +6125,7 @@
         "radix-ui",
         "@radix-ui/react-select"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-checkbox",
@@ -5148,7 +6146,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-checkbox", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-input-otp",
@@ -5169,7 +6167,7 @@
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-input",
@@ -5190,7 +6188,7 @@
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-label",
@@ -5211,7 +6209,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-label", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-radio-group",
@@ -5235,7 +6233,7 @@
         "@radix-ui/react-radio-group",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-textarea",
@@ -5256,7 +6254,7 @@
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-toggle-group",
@@ -5280,7 +6278,7 @@
         "@radix-ui/react-toggle-group",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-toggle",
@@ -5301,7 +6299,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-toggle", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-alert-dialog",
@@ -5325,7 +6323,7 @@
         "@radix-ui/react-alert-dialog",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-command",
@@ -5351,7 +6349,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-separator", "cmdk"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-context-menu",
@@ -5372,7 +6370,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-context-menu", "lucide-react"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-drawer",
@@ -5393,7 +6391,7 @@
         }
       ],
       "dependencies": ["class-variance-authority", "vaul"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-dropdown-menu",
@@ -5417,7 +6415,7 @@
         "@radix-ui/react-dropdown-menu",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-hover-card",
@@ -5441,7 +6439,7 @@
         "@radix-ui/react-hover-card",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-menubar",
@@ -5466,7 +6464,7 @@
         "class-variance-authority",
         "lucide-react"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-navigation-menu",
@@ -5490,7 +6488,7 @@
         "@radix-ui/react-navigation-menu",
         "class-variance-authority"
       ],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-popover",
@@ -5511,7 +6509,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-popover", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-sheet",
@@ -5532,7 +6530,7 @@
         }
       ],
       "dependencies": ["@radix-ui/react-dialog", "class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-tooltip",
@@ -5553,7 +6551,7 @@
         }
       ],
       "dependencies": ["class-variance-authority"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-toast",
@@ -5574,7 +6572,54 @@
         }
       ],
       "dependencies": ["sonner"],
-      "docs": "Load the \"Press Start 2P\" pixel font in your app (for example via next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>) — retro.css no longer fetches it via @import."
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
+    },
+    {
+      "name": "agent-guide",
+      "type": "registry:item",
+      "title": "8bitcn guide for coding agents",
+      "description": "Notes for coding agents on using 8bitcn components: imports, the shadcn/Radix-style props, labels and testing. Installs components/ui/8bit/AGENTS.md.",
+      "files": [
+        {
+          "path": "docs/agent-guide/AGENTS.md",
+          "type": "registry:file",
+          "target": "components/ui/8bit/AGENTS.md"
+        }
+      ],
+      "docs": "8bitcn notes for coding agents: components/ui/8bit/AGENTS.md"
+    },
+    {
+      "name": "agent",
+      "files": [
+        {
+          "path": "components/ui/8bit/agent.tsx",
+          "type": "registry:component",
+          "target": "components/ui/8bit/agent.tsx"
+        },
+        {
+          "path": "components/ui/8bit/lib/agent-runtime.ts",
+          "type": "registry:lib",
+          "target": "components/ui/8bit/lib/agent-runtime.ts"
+        },
+        {
+          "path": "scripts/8bit-agent.mjs",
+          "type": "registry:file",
+          "target": "scripts/8bit-agent.mjs"
+        }
+      ],
+      "type": "registry:component",
+      "title": "8-bit Agent Bridge",
+      "description": "Dev-only UI SDK agent bridge, behavior runner, and headless CLI check script for 8bitcn apps. Adds zero bytes to production bundles.",
+      "registryDependencies": [],
+      "docs": "Render <AgentBridge /> from \"@/components/ui/8bit/agent\" in your root layout. In development it exposes window.__8bitcn.agent and window.__8bitcn.behaviors; in production it is a no-op and adds zero bytes to your bundle. Check pages from the terminal with: node scripts/8bit-agent.mjs snapshot /",
+      "dependencies": [
+        "@ui-sdk/react@0.1.0-beta.24",
+        "@ui-sdk/core@0.1.0-beta.24"
+      ],
+      "css": {
+        "@layer ui-sdk": {},
+        "@import \"@ui-sdk/core/layer.css\"": {}
+      }
     }
   ]
 }

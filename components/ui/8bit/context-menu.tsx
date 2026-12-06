@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * 8bitcn context-menu. Usage (the install printed it too):
+ *
+ * import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/8bit/context-menu";
+ *
+ * <ContextMenu>
+ *   <ContextMenuTrigger>Right-click the map</ContextMenuTrigger>
+ *   <ContextMenuContent>
+ *     <ContextMenuItem onSelect={() => setAction("Ping")}>Ping</ContextMenuItem>
+ *     <ContextMenuSeparator />
+ *     <ContextMenuItem onSelect={removeMarker}>Remove marker</ContextMenuItem>
+ *   </ContextMenuContent>
+ * </ContextMenu>
+ *
+ * Also exports: ContextMenuCheckboxItem, ContextMenuRadioItem, ContextMenuLabel, ContextMenuShortcut, ContextMenuGroup, ContextMenuPortal, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuRadioGroup.
+ * - ContextMenuTrigger is a span that opens on right-click, long press or Shift+F10; asChild uses your element. ContextMenu takes onOpenChange(open) and modal.
+ * - ContextMenuCheckboxItem (checked/onCheckedChange) and ContextMenuRadioItem (inside ContextMenuRadioGroup) close the menu on select; closeOnSelect={false} keeps it open.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/context-menu)
+ */
+
 import {
   MenuCheckboxItem as UiMenuCheckboxItem,
   MenuContent as UiMenuContent,

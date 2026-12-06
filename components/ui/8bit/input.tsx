@@ -1,5 +1,18 @@
 "use client";
 
+/**
+ * 8bitcn input. Usage (the install printed it too):
+ *
+ * import { Input } from "@/components/ui/8bit/input";
+ * import { Label } from "@/components/ui/8bit/label";
+ *
+ * <Label htmlFor="name">Display name</Label>
+ * <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Player One" />
+ *
+ * - Every native input prop works (type, required, aria-invalid, ...). onValueChange(value) is there too.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/input)
+ */
+
 import { Input as UiInput } from "@ui-sdk/react/input";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";

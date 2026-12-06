@@ -1,5 +1,18 @@
 "use client";
 
+/**
+ * 8bitcn health-bar. Usage (the install printed it too):
+ *
+ * import HealthBar from "@/components/ui/8bit/health-bar";
+ *
+ * <HealthBar value={hp} max={100} variant="retro" />
+ *
+ * - Default export. value is clamped to 0..max (max defaults to 100). variant: retro (20 segments) | default (smooth fill, used when left out).
+ * - Without onValueChange the bar follows value; with onValueChange(value, details) it is controlled. defaultValue starts it uncontrolled.
+ * - Pulses at lowThreshold percent or under (default 30). A h-* class in className sets the height (default h-2). Role progressbar, aria-label "Health".
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/health-bar)
+ */
+
 import type { HudBarReason } from "@/components/ui/8bit/primitives/hud-bar";
 import {
   HudBarBorder,

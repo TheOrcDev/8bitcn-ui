@@ -1,5 +1,21 @@
 "use client";
 
+/**
+ * 8bitcn resizable. Usage (the install printed it too):
+ *
+ * import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/8bit/resizable";
+ *
+ * <ResizablePanelGroup orientation="horizontal" className="h-48" onLayoutCommit={setLayout}>
+ *   <ResizablePanel defaultSize={30} minSize={15}>Menu</ResizablePanel>
+ *   <ResizableHandle withHandle aria-label="Resize panels" />
+ *   <ResizablePanel defaultSize={70}>Map</ResizablePanel>
+ * </ResizablePanelGroup>
+ *
+ * - orientation (or the older direction), autoSaveId. Layouts are number[] in percent: onLayoutChange(layout) on every frame, onLayoutCommit(layout) when a drag ends.
+ * - Panels take defaultSize, minSize, maxSize, collapsible, collapsedSize (numbers are percent, or "240px"). The handle has role separator: name it with aria-label. Give the group a height.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/resizable)
+ */
+
 import {
   ResizableHandle as UiResizableHandle,
   ResizablePanel as UiResizablePanel,

@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * 8bitcn carousel. Usage (the install printed it too):
+ *
+ * import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/8bit/carousel";
+ *
+ * <Carousel aria-label="Screenshots" opts={{ loop: true }} onPageChange={(page) => setPage(page)}>
+ *   <CarouselContent>
+ *     <CarouselItem>Level 1</CarouselItem>
+ *     <CarouselItem>Level 2</CarouselItem>
+ *   </CarouselContent>
+ *   <CarouselPrevious />
+ *   <CarouselNext />
+ * </Carousel>
+ *
+ * Also exports: CarouselPlayToggle.
+ * - UI SDK pages count from 1: page/defaultPage/onPageChange(page: number, details). opts (loop, align, axis, startIndex, ...) and setApi (snaps from 0) still work; embla plugins don't.
+ * - Autoplay: defaultPlaying and interval on Carousel, plus CarouselPlayToggle. Previous/Next sit outside the carousel's edges (labels "Previous slide"/"Next slide"): leave margin.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/carousel)
+ */
+
 import {
   CarouselContent as UiCarouselContent,
   CarouselItem as UiCarouselItem,

@@ -1,5 +1,22 @@
 "use client";
 
+/**
+ * 8bitcn tooltip. Usage (the install printed it too):
+ *
+ * import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/8bit/tooltip";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <Tooltip>
+ *   <TooltipTrigger><Button size="icon" type="button" aria-label="Username help">?</Button></TooltipTrigger>
+ *   <TooltipContent>3 to 16 letters or digits</TooltipContent>
+ * </Tooltip>
+ *
+ * Also exports: TooltipProvider.
+ * - Opens on hover and on keyboard focus. TooltipTrigger renders its only child as the trigger (asChild is on by default). No TooltipProvider needed; delayDuration works on Tooltip.
+ * - The content has role tooltip and stays in the page with hidden while closed.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/tooltip)
+ */
+
 import {
   TooltipArrow as UiTooltipArrow,
   TooltipContent as UiTooltipContent,

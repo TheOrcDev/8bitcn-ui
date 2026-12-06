@@ -161,6 +161,7 @@ Components are registered in `registry.json` with specific patterns:
 - **Block entries**: Pre-built layouts like login forms, player profiles
 - **Gaming categories**: Components marked with "gaming" category for game UI elements
 - **Dependencies**: Explicitly declare shadcn/ui dependencies via `registryDependencies`
+- **Usage headers**: the comment at the top of each `components/ui/8bit/<name>.tsx`, the item's `docs` and the shipped `components/ui/8bit/AGENTS.md` (from `docs/agent-guide/AGENTS.md`) are generated from `docs/agent-guide/usage.json` by `pnpm registry:patch`. Edit the JSON, never the comment; `pnpm registry:patch --check` fails on a stale header.
 
 ## File Structure
 

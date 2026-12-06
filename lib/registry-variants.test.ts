@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -14,6 +17,7 @@ import {
 import registry from "@/registry.json";
 
 const LEGACY_WORDING = /legacy/i;
+const GUIDE = "docs/agent-guide/AGENTS.md";
 
 function item(name: string) {
   const found = registry.items.find((entry) => entry.name === name);
@@ -66,13 +70,30 @@ describe("registry variants", () => {
     expect(presented.title).toBe("8-bit Dialog (Radix UI)");
   });
 
-  it("points the UI SDK install hint at @8bitcn/radix/<name>", () => {
-    expect(presentRegistryItem(item("dialog")).docs).toContain(
+  it("points an install hint at @8bitcn/radix/<name>", () => {
+    const hint = (name: string, library: string) =>
+      presentRegistryItem({
+        name,
+        docs: `The ${library} version stays available as @8bitcn/legacy-${name} for one release cycle.`,
+      }).docs;
+
+    expect(hint("dialog", "Radix")).toContain(
       "The Radix UI version stays available as @8bitcn/radix/dialog"
     );
-    expect(presentRegistryItem(item("calendar")).docs).toContain(
+    expect(hint("calendar", "react-day-picker")).toContain(
       "The react-day-picker version stays available as @8bitcn/radix/calendar"
     );
+  });
+
+  it("names the Radix UI versions once, in the agent guide, not per item", () => {
+    const guide = readFileSync(join(process.cwd(), GUIDE), "utf8");
+
+    expect(guide).toContain("@8bitcn/radix/<name>");
+    for (const entry of registry.items) {
+      const docs = "docs" in entry ? String(entry.docs) : "";
+      expect(docs, entry.name).not.toContain("stays available");
+      expect(docs, entry.name).not.toContain("layer.css");
+    }
   });
 
   it("leaves no legacy wording in any served item", () => {

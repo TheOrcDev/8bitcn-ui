@@ -1,5 +1,18 @@
 import React from "react";
 
+/**
+ * 8bitcn icons. Usage (the install printed it too):
+ *
+ * import { HomeIcon, SearchIcon } from "@/components/ui/8bit/icons";
+ *
+ * <HomeIcon size={24} className="text-primary" />
+ * <SearchIcon />
+ *
+ * Also exports: InboxIcon, CalendarIcon, SettingsIcon, ActivityIcon, MenuIcon, SunIcon, MoonIcon, PanelLeftIcon.
+ * - Each icon is named <Name>Icon (HomeIcon, SearchIcon, ...) and takes only size (a number in px, default 16) and className.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/icons)
+ */
+
 interface IconProps {
   className?: string;
   size?: number;

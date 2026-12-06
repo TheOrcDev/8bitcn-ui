@@ -9,6 +9,7 @@ import {
   needsVerbatimAsChild,
   styleSafeItem,
 } from "@/lib/style-safe-item";
+import { withoutUsageHeader } from "@/lib/usage-header";
 import registry from "@/registry.json";
 
 const ALIAS_IMPORT = /from\s+["']@\/([^"']+)["']/g;
@@ -61,7 +62,9 @@ describe("styleSafeItem", () => {
         )
       );
       for (const entry of files) {
-        for (const match of entry.content.matchAll(ALIAS_IMPORT)) {
+        // The usage header's example imports are text, not imports.
+        const code = withoutUsageHeader(entry.content);
+        for (const match of code.matchAll(ALIAS_IMPORT)) {
           expect(
             shipped.has(match[1].replace(EXTENSION, "")),
             `${item.name}: ${entry.target} imports @/${match[1]}`

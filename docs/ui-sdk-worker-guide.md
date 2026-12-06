@@ -254,9 +254,6 @@ per batch. A rebased component's patch usually looks like this:
 ```json
 {
   "item": "dialog",
-  "set": {
-    "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-dialog for one release cycle."
-  },
   "addDependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "@ui-sdk/core@0.1.0-beta.24",
@@ -278,7 +275,7 @@ The per-item rule:
 
 1. **Automatic, don't hand-write unless you want it explicit:**
    `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
-   pinned version and the layer `docs` note to **every** item whose shipped
+   pinned version and the layer `css` (rule 5) to **every** item whose shipped
    files import UI SDK, and every 8bit file a shipped file imports,
    transitively: other 8bit components, `lib/*`, `primitives/*` and
    stylesheets (`styles/retro.css`), by `@/` alias or relative path, side-effect
@@ -289,7 +286,7 @@ The per-item rule:
    misses a package or a file. That includes items that only bundle a copy of a rebased
    file (combo-box ships `8bit/button.tsx`). A `legacy-<name>` patch that
    swaps a file for its `legacy/` copy (same `target`) is respected, and the
-   layer note is dropped once no shipped file imports UI SDK. Legacy items
+   layer `css` is dropped once no shipped file imports UI SDK. Legacy items
    whose Radix file imports another rebased 8bit file need a patch pointing
    at that file's `legacy/` copy too (see `legacy-health-bar` and
    `legacy-item`).
@@ -302,14 +299,24 @@ The per-item rule:
    imports (`"dialog"`). Keep ones still imported (8bit `card` and `label`
    wrap shadcn's until B4 and B1 rebase them).
 4. Components with `components/ui/8bit/<name>.tsx`: `"legacy": true` (with the
-   Radix copy in `components/ui/8bit/legacy/<name>.tsx`) and `set.docs` with
-   the layer note plus the legacy sentence, word for word as above. Items
+   Radix copy in `components/ui/8bit/legacy/<name>.tsx`). Don't set `docs`:
+   the script writes it from `docs/agent-guide/usage.json` (rule 6). Items
    without their own 8bit file (date-picker, combo-box, theme-selector,
    retro-mode-switcher, profile-card) and blocks get no legacy item.
-5. **No `css` field**: shadcn 4.13 writes a `css` `@import` *below*
-   `@import "tailwindcss"`, which puts the `ui-sdk` layer above Tailwind's
-   utilities so its popover reset beats your classes. The CLI prints `docs`
-   after install instead.
+5. **The layer `css`, automatic**: every UI SDK item gets
+   `"css": { "@layer ui-sdk": {}, "@import \"@ui-sdk/core/layer.css\"": {} }`.
+   The shadcn CLI writes the `@import` *below* `@import "tailwindcss"`, but it
+   prepends `@layer ui-sdk;` to the file, which declares the layer before
+   Tailwind's, so its popover reset still loses to your classes. Nobody adds
+   the line by hand.
+6. **Usage for agents, automatic**: `docs/agent-guide/usage.json` holds one
+   short example and a few notes per component. `pnpm registry:patch` writes
+   them as the header comment at the top of `components/ui/8bit/<name>.tsx`
+   (with the import line and the other exports, read from the file), as the
+   item's `docs` (printed after install), and ships
+   `docs/agent-guide/AGENTS.md` as `components/ui/8bit/AGENTS.md` with every
+   item that installs a headed file. Change a component's API, change its
+   entry; `pnpm registry:patch --check` fails on a stale header.
 
 | Key | Effect |
 | --- | --- |

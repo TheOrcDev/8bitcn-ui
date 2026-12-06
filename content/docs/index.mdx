@@ -37,16 +37,22 @@ pnpm dlx shadcn@latest add @8bitcn/radix/dialog
 
 Both use the same `@8bitcn` registry entry, so there's nothing to set up. The install command on each component page has a **UI SDK | Radix UI** switch when the component has a Radix UI version. Blocks come in UI SDK only. The Radix UI versions work in any shadcn style, including the default Base UI one: they bring their own Radix shadcn parts in `components/ui/8bit/radix/`. See [Install the Radix UI version](/docs/migration-ui-sdk#install-the-radix-ui-version).
 
-### Add the UI SDK layer
+### The UI SDK layer
 
-Components built on [UI SDK](https://ui-sdk.dev) need one line at the very top of your global stylesheet, above `@import "tailwindcss"`:
+Components built on [UI SDK](https://ui-sdk.dev) need UI SDK's cascade layer in your global stylesheet. The install adds it for you: `@layer ui-sdk;` on the first line, above `@import "tailwindcss"`, and `@import "@ui-sdk/core/layer.css";` with your other imports:
 
 ```css
-@import "@ui-sdk/core/layer.css";
+@layer ui-sdk;
+
 @import "tailwindcss";
+@import "@ui-sdk/core/layer.css";
 ```
 
-It puts UI SDK's few base styles in a cascade layer below Tailwind's, so your classes always win. Add it yourself: the shadcn CLI would place it below Tailwind.
+Declaring the layer first puts UI SDK's few base styles below Tailwind's, so your classes always win.
+
+### Coding agents
+
+Every UI SDK component file starts with a short usage comment (its imports, an example and its props), and the install prints the same example. The install also writes `components/ui/8bit/AGENTS.md`, a one-page guide for coding agents. Install it on its own with `pnpm dlx shadcn@latest add @8bitcn/agent-guide`.
 
 ### Load the Press Start 2P font
 

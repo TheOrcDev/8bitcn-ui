@@ -1,5 +1,26 @@
 "use client";
 
+/**
+ * 8bitcn menubar. Usage (the install printed it too):
+ *
+ * import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarShortcut } from "@/components/ui/8bit/menubar";
+ *
+ * <Menubar>
+ *   <MenubarMenu>
+ *     <MenubarTrigger>File</MenubarTrigger>
+ *     <MenubarContent>
+ *       <MenubarItem onSelect={newGame}>New game <MenubarShortcut>Ctrl+N</MenubarShortcut></MenubarItem>
+ *       <MenubarItem onSelect={quit}>Quit</MenubarItem>
+ *     </MenubarContent>
+ *   </MenubarMenu>
+ * </Menubar>
+ *
+ * Also exports: MenubarSeparator, MenubarLabel, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarPortal, MenubarSubContent, MenubarSubTrigger, MenubarGroup, MenubarSub.
+ * - Menubar takes loop, disabled, modal, orientation. Each MenubarMenu takes open/defaultOpen/onOpenChange(open); Radix's value/onValueChange on Menubar and MenubarMenu are ignored.
+ * - MenubarCheckboxItem (checked/onCheckedChange) and MenubarRadioItem (inside MenubarRadioGroup) close the menu on select; closeOnSelect={false} keeps it open. The bar has role menubar.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/menubar)
+ */
+
 import {
   MenuCheckboxItem as UiMenuCheckboxItem,
   MenuContent as UiMenuContent,

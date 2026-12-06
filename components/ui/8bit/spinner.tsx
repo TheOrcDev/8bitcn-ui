@@ -1,5 +1,18 @@
 import React from "react";
 
+/**
+ * 8bitcn spinner. Usage (the install printed it too):
+ *
+ * import { Spinner } from "@/components/ui/8bit/spinner";
+ *
+ * <Spinner />
+ * <Spinner variant="diamond" className="size-6" />
+ *
+ * - variant: classic (default, size-5, spins) | diamond (size-4, pixels blink in turn). Resize with className (size-*); colour follows currentColor.
+ * - It is an svg with role status and aria-label "Loading"; other svg props pass through.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/spinner)
+ */
+
 import { cn } from "@/lib/utils";
 
 interface CommonSpinnerProps {

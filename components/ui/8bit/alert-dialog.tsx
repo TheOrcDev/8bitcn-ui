@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * 8bitcn alert-dialog. Usage (the install printed it too):
+ *
+ * import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from "@/components/ui/8bit/alert-dialog";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <AlertDialog open={open} onOpenChange={setOpen}>
+ *   <AlertDialogTrigger><Button variant="destructive">Delete save</Button></AlertDialogTrigger>
+ *   <AlertDialogContent>
+ *     <AlertDialogHeader><AlertDialogTitle>Delete this save?</AlertDialogTitle><AlertDialogDescription>This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+ *     <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={deleteSave}>Delete</AlertDialogAction></AlertDialogFooter>
+ *   </AlertDialogContent>
+ * </AlertDialog>
+ *
+ * Also exports: AlertDialogPortal, AlertDialogOverlay.
+ * - open/defaultOpen/onOpenChange(open). AlertDialogTrigger renders its child as the trigger (asChild is on by default). AlertDialogContent renders its own backdrop.
+ * - AlertDialogAction and AlertDialogCancel both close the dialog; Action's onClick runs first. Put Cancel first so it gets the initial focus.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/alert-dialog)
+ */
+
 import {
   AlertDialogBackdrop as UiAlertDialogBackdrop,
   AlertDialogClose as UiAlertDialogClose,
