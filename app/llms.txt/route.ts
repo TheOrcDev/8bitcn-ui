@@ -53,6 +53,7 @@ In your own app, \`createAgent()\` from \`@ui-sdk/react/agent\` gives your agent
 - Migrate to UI SDK: ${siteConfig.url}/docs/migration-ui-sdk
 - Behaviors index: ${siteConfig.url}/r/behaviors.json
 - Themes: ${siteConfig.url}/themes
+- Design guide (pixel borders, type, themes, conventions): ${siteConfig.url}/design.md
 - GitHub: https://github.com/TheOrcDev/8bitcn-ui
 - Full docs for LLMs: ${siteConfig.url}/llms-full.txt
 
