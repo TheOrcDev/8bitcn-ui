@@ -2,6 +2,7 @@
 
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 
+import { preloadSearchDialog } from "@/components/search-lazy";
 import { cn } from "@/lib/utils";
 
 import { Button } from "./ui/button";
@@ -15,6 +16,9 @@ export function SearchDocumentation() {
         "retro relative h-8 min-w-0 max-w-40 flex-1 justify-start bg-muted/10 font-normal text-[7.5px] text-muted-foreground shadow-none sm:max-w-none sm:pr-12 md:w-40 md:flex-initial lg:w-56 xl:w-64"
       )}
       onClick={() => setOpenSearch(true)}
+      onFocus={preloadSearchDialog}
+      onPointerDown={preloadSearchDialog}
+      onPointerEnter={preloadSearchDialog}
       variant="outline"
     >
       <span className="hidden lg:inline-flex">Search documentation...</span>

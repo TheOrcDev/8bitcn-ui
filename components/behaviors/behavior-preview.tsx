@@ -17,6 +17,7 @@ import {
   registerPreview,
 } from "@/components/behaviors/behavior-hook";
 import type { PlayerApi } from "@/components/behaviors/behavior-player";
+import { LazyStage, loadPreview } from "@/components/lazy-preview";
 import { Button } from "@/components/ui/button";
 import { behaviorsFor } from "@/lib/behaviors/run";
 import type { SpecResult } from "@/lib/behaviors/types";
@@ -32,8 +33,12 @@ const BehaviorPlayer = dynamic(
 interface BehaviorPreviewProps {
   /** Header actions rendered on the server ("View full page", "Open in v0"). */
   actions: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
+  /** Demote the preview's demo headings (lazy previews only). */
+  demote?: boolean;
   name: string;
+  /** Lazy preview body (previews/<id>.js) rendered instead of children. */
+  previewId?: string;
   title: string;
 }
 
@@ -45,7 +50,9 @@ interface BehaviorPreviewProps {
 export function BehaviorPreview({
   actions,
   children,
+  demote = false,
   name,
+  previewId,
   title,
 }: BehaviorPreviewProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -94,15 +101,26 @@ export function BehaviorPreview({
     }
   }, []);
 
-  const play = useCallback((options?: PlayOptions): Promise<SpecResult> => {
-    if (playerRef.current) {
-      return playerRef.current.play(options);
-    }
-    setOpen(true);
-    return new Promise<PlayerApi>((resolve) => {
-      waiters.current.push(resolve);
-    }).then((api) => api.play(options));
-  }, []);
+  // A lazy preview stays server HTML until it loads; behaviors need it live.
+  const whenInteractive = useCallback(
+    () => (previewId ? loadPreview(previewId) : Promise.resolve()),
+    [previewId]
+  );
+
+  const play = useCallback(
+    async (options?: PlayOptions): Promise<SpecResult> => {
+      await whenInteractive();
+      if (playerRef.current) {
+        return playerRef.current.play(options);
+      }
+      setOpen(true);
+      const api = await new Promise<PlayerApi>((resolve) => {
+        waiters.current.push(resolve);
+      });
+      return api.play(options);
+    },
+    [whenInteractive]
+  );
 
   useEffect(() => {
     if (!(cardRef.current && count)) {
@@ -129,14 +147,16 @@ export function BehaviorPreview({
               className="gap-1 rounded-lg px-3 text-xs shadow-none"
               data-agent-hidden
               onClick={() => {
-                if (playerRef.current) {
-                  // The player shows how the run ended; Stop and Replay end
-                  // it with RunAborted, which is no error here.
-                  playerRef.current.play().catch(() => undefined);
-                } else {
-                  setAutoplay(true);
-                  setOpen(true);
-                }
+                whenInteractive().then(() => {
+                  if (playerRef.current) {
+                    // The player shows how the run ended; Stop and Replay end
+                    // it with RunAborted, which is no error here.
+                    playerRef.current.play().catch(() => undefined);
+                  } else {
+                    setAutoplay(true);
+                    setOpen(true);
+                  }
+                });
               }}
               size="sm"
               variant="outline"
@@ -147,14 +167,26 @@ export function BehaviorPreview({
           {actions}
         </div>
       </div>
-      <section
-        aria-label={title}
-        className="relative flex min-h-[400px] items-center justify-center p-10"
-        key={stageKey}
-        ref={stageRef}
-      >
-        {children}
-      </section>
+      {previewId ? (
+        <LazyStage
+          aria-label={title}
+          as="section"
+          className="relative flex min-h-[400px] items-center justify-center p-10"
+          demote={demote}
+          id={previewId}
+          key={stageKey}
+          stageRef={stageRef}
+        />
+      ) : (
+        <section
+          aria-label={title}
+          className="relative flex min-h-[400px] items-center justify-center p-10"
+          key={stageKey}
+          ref={stageRef}
+        >
+          {children}
+        </section>
+      )}
       {open ? (
         <BehaviorPlayer
           autoplay={autoplay}

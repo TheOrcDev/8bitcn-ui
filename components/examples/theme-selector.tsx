@@ -1,5 +1,5 @@
 import CodeSnippet from "@/components/code-snippet";
-import { ThemeSelectorControls } from "@/components/examples/theme-selector-controls";
+import { ThemeSelectorControlsLoader } from "@/components/examples/theme-selector-loader";
 import InstallationCommands from "@/components/installation-commands";
 
 import { Separator } from "../ui/8bit/separator";
@@ -7,7 +7,7 @@ import { Separator } from "../ui/8bit/separator";
 export default function ThemeSelectorExample() {
   return (
     <div className="space-y-8">
-      <ThemeSelectorControls />
+      <ThemeSelectorControlsLoader />
 
       <h3 className="font-bold text-lg">Installation</h3>
 

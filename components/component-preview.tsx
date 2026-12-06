@@ -3,6 +3,7 @@ import Link from "next/link";
 import { hasBehaviors } from "@/behaviors";
 import { BehaviorPreview } from "@/components/behaviors/behavior-preview";
 import { OpenInV0Button } from "@/components/open-in-v0-button";
+import { PreviewStage } from "@/components/preview-stage";
 import { Button } from "@/components/ui/button";
 import {
   applyPreviewDemoHeading,
@@ -10,9 +11,14 @@ import {
 } from "@/lib/preview-demo-heading";
 
 interface ComponentPreviewProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   fullPageHref?: string;
   name: string;
+  /**
+   * Set by the MDX compiler (lib/component-previews.mjs): the body lives in
+   * previews/<id>.js and loads on demand instead of being passed as children.
+   */
+  previewId?: string;
   title: string;
 }
 
@@ -20,11 +26,11 @@ export default function ComponentPreview({
   children,
   fullPageHref,
   name,
+  previewId,
   title,
 }: ComponentPreviewProps) {
-  const preview = previewShouldDemoteHeadings(name)
-    ? applyPreviewDemoHeading(children)
-    : children;
+  const demote = previewShouldDemoteHeadings(name);
+  const preview = demote ? applyPreviewDemoHeading(children) : children;
 
   const actions = (
     <>
@@ -40,7 +46,13 @@ export default function ComponentPreview({
   // Items with behaviors/<name>.behaviors.ts get the ▶ Test button and player.
   if (hasBehaviors(name)) {
     return (
-      <BehaviorPreview actions={actions} name={name} title={title}>
+      <BehaviorPreview
+        actions={actions}
+        demote={demote}
+        name={name}
+        previewId={previewId}
+        title={title}
+      >
         {preview}
       </BehaviorPreview>
     );
@@ -53,9 +65,13 @@ export default function ComponentPreview({
 
         <div className="flex flex-wrap items-center gap-2">{actions}</div>
       </div>
-      <div className="relative flex min-h-[400px] items-center justify-center p-10">
-        {preview}
-      </div>
+      {previewId ? (
+        <PreviewStage demote={demote} id={previewId} />
+      ) : (
+        <div className="relative flex min-h-[400px] items-center justify-center p-10">
+          {preview}
+        </div>
+      )}
     </div>
   );
 }
