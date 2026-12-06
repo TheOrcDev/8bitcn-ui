@@ -3,8 +3,10 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Registry, RegistryItem } from "shadcn/schema";
 
+import { withRadixParts } from "@/lib/radix-item";
 import {
   presentRegistryItem,
+  radixBaseName,
   radixItemNames,
   sourceItemName,
 } from "@/lib/registry-variants";
@@ -17,7 +19,8 @@ const readRegistry = async (): Promise<Registry> => {
 
 /**
  * One registry item with its files' contents, as the shadcn CLI expects.
- * `radix/<name>` serves the item's Radix UI version (`legacy-<name>`).
+ * `radix/<name>` serves the item's Radix UI version (`legacy-<name>`), with
+ * its own Radix shadcn parts so it installs in any shadcn style.
  */
 export const getPackage = async (packageName: string) => {
   const registry = await readRegistry();
@@ -44,11 +47,16 @@ export const getPackage = async (packageName: string) => {
     })
   );
 
-  // Return the package with file contents
-  return {
-    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+  const served = {
     ...presentRegistryItem(packageItem, packageName),
     files: filesWithContent,
+  };
+
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    ...(radixBaseName(packageItem.name) === null
+      ? served
+      : withRadixParts(served)),
   };
 };
 
