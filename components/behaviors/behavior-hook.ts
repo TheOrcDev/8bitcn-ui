@@ -9,6 +9,12 @@ export interface PlayOptions {
   only?: string[];
   /** Pause after each behavior (the player's ⏭ Step). */
   step?: boolean;
+  /**
+   * Act each step out like a person: scroll to it, move a pixel pointer onto
+   * it, show the control's pressed or focus look. Defaults to on for the
+   * ▶ Test button and Replay, off for `instant` runs (`run()`, CI).
+   */
+  visual?: boolean;
 }
 
 export interface PreviewController {
