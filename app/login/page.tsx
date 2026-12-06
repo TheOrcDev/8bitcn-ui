@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <div className="@container w-full">
       <div className="grid min-h-svh @5xl:grid-cols-2">
-        <div className="flex flex-col gap-4 @3xl:p-10 p-6">
+        <div className="flex min-w-0 flex-col gap-4 @3xl:p-10 @sm:p-6 p-0">
           <div className="flex @3xl:justify-start justify-center gap-2">
             {/** biome-ignore lint/a11y/useValidAnchor: We're linking to the top of the page */}
             <a className="flex items-center gap-2 font-medium" href="#">
@@ -18,8 +18,8 @@ export default function LoginPage() {
               Acme Inc.
             </a>
           </div>
-          <div className="flex flex-1 items-center justify-center">
-            <div className="w-full max-w-md">
+          <div className="flex min-w-0 flex-1 items-center justify-center">
+            <div className="w-full min-w-0 max-w-md">
               <LoginForm />
             </div>
           </div>

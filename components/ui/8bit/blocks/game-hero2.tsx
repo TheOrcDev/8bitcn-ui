@@ -80,7 +80,7 @@ export default function GameHero2({
         </div>
 
         {/* Milestones */}
-        <div className="mx-auto mb-8 flex max-w-md justify-between">
+        <div className="mx-auto mb-8 flex max-w-md flex-wrap justify-center gap-3 sm:justify-between">
           {milestones.map((m) => (
             <Badge key={m.label} variant={m.reached ? "default" : "secondary"}>
               {m.label}

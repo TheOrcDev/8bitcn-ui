@@ -115,6 +115,7 @@ export default function Hero2({
             src="/images/8bit-orc.png"
             alt="Hero 2"
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         )}
       </div>
