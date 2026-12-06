@@ -4,7 +4,7 @@ python3 -I scripts/perf/aggregate.py <perf dir> [--label ci] [--markdown out.md]
 
 <perf dir> holds lh/<label>/<form>/*.json and pw/<label>/<profile>/*.json written by
 lh-run.mjs and pw-measure.mjs. Writes <perf dir>/summary.json. Compares against
-baseline.json (origin/main d4aba3e) and checks budgets.json next to this file.
+baseline.json (see its "source") and checks budgets.json next to this file.
 Budgets fail the run (exit 1) only when budgets.json has "enforce": true or --enforce is passed.
 """
 
@@ -148,30 +148,42 @@ for kind, cols, name in (("lh", LH_COLS, "Lighthouse"), ("pw", PW_COLS, "Playwri
             b = base[kind].get(form, {}).get(p, {})
             rows.append([p] + [cell(m.get(k), b.get(k), d) for k, d in cols])
         runs = max(m["runs"] for m in cur.values())
-        table(f"{name} {form}, median of {runs} (baseline d4aba3e in brackets)", ["page"] + [HEAD[k] for k, _ in cols], rows)
+        table(f"{name} {form}, median of {runs} ({base.get('label', 'baseline')} in brackets)", ["page"] + [HEAD[k] for k, _ in cols], rows)
 
 # Budgets: Lighthouse mobile medians per route. "Images" is image bytes loaded before
 # any scrolling, which Lighthouse never does, so it stands in for above-the-fold images.
+# Two tiers: `targets` are the plan's goals for every route; `ceilings` are per-route
+# limits for routes not at a target yet, so they can't regress. A value over its
+# target but within its ceiling is reported (🟡) without failing; over the limit
+# that applies (the ceiling if the route has one, else the target) fails (❌).
 failures = []
 lh_mobile = out["lh"].get("mobile", {})
-limits = budgets["lighthouseMobile"]
+targets = budgets["targets"]
+ceilings = budgets.get("ceilings", {})
+METRICS = (("scriptKB", "JS KB"), ("imageKB", "img KB"), ("LCP", "LCP ms"), ("CLS", "CLS"))
 brows = []
 for p in PAGES:
     m = lh_mobile.get(p)
     if not m:
         continue
     row = [p]
-    for key, label in (("scriptKB", "JS KB"), ("imageKB", "img KB"), ("LCP", "LCP ms"), ("CLS", "CLS")):
+    for key, label in METRICS:
         v = m.get(key) or 0
-        ok = v <= limits[key]
-        row.append(f"{'✅' if ok else '❌'} {fmt(v, 3 if key == 'CLS' else 0)}")
-        if not ok:
-            failures.append(f"{p}: {label} {fmt(v, 3 if key == 'CLS' else 0)} > {limits[key]}")
+        digits = 3 if key == "CLS" else 0
+        limit = ceilings.get(p, {}).get(key, targets[key])
+        if v <= targets[key]:
+            mark = "✅"
+        elif v <= limit:
+            mark = "🟡"
+        else:
+            mark = "❌"
+            failures.append(f"{p}: {label} {fmt(v, digits)} > {limit}")
+        row.append(f"{mark} {fmt(v, digits)}")
     brows.append(row)
 if brows:
     mode = "enforced" if enforce else "report-only"
     table(
-        f"Budgets ({mode}): JS ≤ {limits['scriptKB']} KB, images at load ≤ {limits['imageKB']} KB, mobile LCP ≤ {limits['LCP']} ms, CLS ≤ {limits['CLS']}",
+        f"Budgets ({mode}). Targets: JS ≤ {targets['scriptKB']} KB, images at load ≤ {targets['imageKB']} KB, mobile LCP ≤ {targets['LCP']} ms, CLS ≤ {targets['CLS']}. ✅ at target, 🟡 over target but within the route's ceiling (budgets.json), ❌ over the limit",
         ["page", "JS KB", "img KB", "LCP ms", "CLS"],
         brows,
     )
