@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { installCommand } from "@/lib/install-command";
+import {
+  commandForUiLibrary,
+  commandItemName,
+  installCommand,
+} from "@/lib/install-command";
 import {
   presentRegistryItem,
   radixItemNames,
@@ -90,5 +94,16 @@ describe("registry variants", () => {
     expect(installCommand("bun", "dialog", "radix")).toBe(
       "bunx --bun shadcn@latest add @8bitcn/radix/dialog"
     );
+  });
+
+  it("rewrites a whole shadcn add command for the chosen library", () => {
+    const command = "pnpm dlx shadcn@latest add @8bitcn/dialog";
+
+    expect(commandItemName(command)).toBe("dialog");
+    expect(commandItemName("pnpm dlx shadcn@latest mcp init")).toBeNull();
+    expect(commandForUiLibrary(command, "radix")).toBe(
+      "pnpm dlx shadcn@latest add @8bitcn/radix/dialog"
+    );
+    expect(commandForUiLibrary(command, "ui-sdk")).toBe(command);
   });
 });

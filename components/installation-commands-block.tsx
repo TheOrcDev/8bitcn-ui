@@ -7,9 +7,11 @@ import { toast } from "@/components/ui/8bit/toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useStoredChoice } from "@/hooks/use-stored-choice";
+import { useUiLibrary } from "@/hooks/use-ui-library";
 import {
   DEFAULT_PACKAGE_MANAGER,
   installCommand,
+  PACKAGE_MANAGER_KEY,
   PACKAGE_MANAGERS,
   type PackageManager,
 } from "@/lib/install-command";
@@ -19,9 +21,6 @@ import {
   UI_LIBRARY_LABELS,
 } from "@/lib/registry-variants";
 import { cn } from "@/lib/utils";
-
-export const PACKAGE_MANAGER_KEY = "8bitcn:package-manager";
-export const UI_LIBRARY_KEY = "8bitcn:ui-library";
 
 const COPIED_RESET_MS = 3000;
 
@@ -46,11 +45,7 @@ export function InstallationCommandsBlock({
     PACKAGE_MANAGERS,
     DEFAULT_PACKAGE_MANAGER
   );
-  const [storedUi, setUi] = useStoredChoice(
-    UI_LIBRARY_KEY,
-    UI_LIBRARIES,
-    DEFAULT_UI_LIBRARY
-  );
+  const [storedUi, setUi] = useUiLibrary();
   const [copied, setCopied] = useState(false);
 
   // Items without a Radix UI version always install the UI SDK one, whatever

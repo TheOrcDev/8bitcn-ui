@@ -2,11 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  InstallationCommandsBlock,
-  PACKAGE_MANAGER_KEY,
-  UI_LIBRARY_KEY,
-} from "@/components/installation-commands-block";
+import { CopyCommandButtonClient } from "@/components/copy-command-button-client";
+import { InstallationCommandsBlock } from "@/components/installation-commands-block";
+import { PACKAGE_MANAGER_KEY, UI_LIBRARY_KEY } from "@/lib/install-command";
 
 vi.mock("@/components/ui/8bit/toast", () => ({ toast: vi.fn() }));
 
@@ -147,5 +145,65 @@ describe("InstallationCommandsBlock", () => {
     render(<InstallationCommandsBlock hasRadix packageName="dialog" />);
 
     expect(shownCommand()).toBe("pnpm dlx shadcn@latest add @8bitcn/dialog");
+  });
+});
+
+const TOP_COMMAND = "pnpm dlx shadcn@latest add @8bitcn/dialog";
+
+describe("CopyCommandButtonClient", () => {
+  it("shows the UI SDK command by default", () => {
+    render(
+      <CopyCommandButtonClient
+        command={TOP_COMMAND}
+        copyCommand={TOP_COMMAND}
+        hasRadix
+      />
+    );
+
+    expect(screen.getByText(TOP_COMMAND)).toBeTruthy();
+  });
+
+  it("follows the Radix UI pick from the install block", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <CopyCommandButtonClient
+          command={TOP_COMMAND}
+          copyCommand={TOP_COMMAND}
+          hasRadix
+        />
+        <InstallationCommandsBlock hasRadix packageName="dialog" />
+      </>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Radix UI" }));
+    const radix = "pnpm dlx shadcn@latest add @8bitcn/radix/dialog";
+    const top = document.querySelector("button[data-ui-library]");
+    if (!(top instanceof HTMLButtonElement)) {
+      throw new Error("The top command button is missing");
+    }
+    expect(top.getAttribute("data-ui-library")).toBe("radix");
+    expect(top.textContent).toContain(radix);
+
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    await user.click(top);
+    expect(writeText).toHaveBeenCalledWith(radix);
+  });
+
+  it("keeps the UI SDK command on items without a Radix UI version", () => {
+    window.localStorage.setItem(UI_LIBRARY_KEY, "radix");
+    const card = "pnpm dlx shadcn@latest add @8bitcn/card";
+    render(
+      <CopyCommandButtonClient
+        command={card}
+        copyCommand={card}
+        hasRadix={false}
+      />
+    );
+
+    expect(screen.getByText(card)).toBeTruthy();
   });
 });
