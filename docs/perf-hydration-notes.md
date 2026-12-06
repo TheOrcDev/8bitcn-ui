@@ -27,9 +27,10 @@ The plan's experiments 1 (a fully static docs page) and 2 (bisecting the docs la
 
 ## Upstream status
 
-- Fixed in React by facebook/react#38266 ("Fix uDV: Re-render while in 'initial' state", 16 Nov 2026) and #38270 (17 Nov 2026). They add the `objectIs(value, initialValue)` short-circuit and change how the hook tracks its initial state.
+- The loop itself was fixed in React by facebook/react#38132 ("Fix: Infinite loop caused by uDV + suspended hydration or retry", merged 6 Nov 2026, with tests in `ReactDOMFizzDeferredValue-test.js`).
+- facebook/react#38266 ("Fix uDV: Re-render while in 'initial' state", 16 Nov 2026) and #38270 (17 Nov 2026) then added the `objectIs(value, initialValue)` short-circuit and changed how the hook tracks its initial state. The short-circuit is what our patch backports: it stops Next's trigger from spawning the deferred lane at all.
 - Not in any stable React release yet: 19.3.1 (14 Oct 2026) still loops.
-- Next 16.5.0 vendors `19.3.0-canary-89d7b2b4-20261123`, which includes both fixes. Next 16.3.8 and 16.4.6 don't.
+- Next 16.5.0 vendors `19.3.0-canary-89d7b2b4-20261123`, which includes all three. Next 16.3.8 and 16.4.6 don't.
 - Minimal plain-React repro: hydrate inside `startTransition`, with a `useDeferredValue` that has an `initialValue`, followed by a `React.lazy` that resolves 3 s later, and no Suspense boundary. Results, unthrottled, commits in about 3 s:
 
 | React | no `useDeferredValue` | `useDeferredValue(x, x)` | `useDeferredValue("final", "initial")` |
@@ -108,11 +109,11 @@ What's left on the main thread is real work: evaluating about 1.2 MB of JS, plus
 
 ## Draft upstream issue (not filed)
 
-Since React canary already fixes this, the useful ask is a regression test and a stable patch release. Text to paste into a facebook/react issue:
+Since React canary already fixes this, and #38132 already adds regression tests (`ReactDOMFizzDeferredValue-test.js`), the useful ask is a stable patch release. Text to paste into a facebook/react issue:
 
 > **Title:** Hydration commit loop when the shell suspends after `useDeferredValue(value, initialValue)` (fixed in canary, still in 19.3.1)
 >
-> **React version:** 19.2.7 and 19.3.1 (also the canary vendored by Next.js 16.3/16.4). Fixed in `19.3.0-canary-89d7b2b4-20261123` and later, apparently by #38266/#38270.
+> **React version:** 19.2.7 and 19.3.1 (also the canary vendored by Next.js 16.3/16.4). Fixed in `19.3.0-canary-89d7b2b4-20261123` and later: the loop by #38132, and the identical-value short-circuit that keeps Next.js from spawning the deferred lane by #38266/#38270.
 >
 > **Steps to reproduce**
 > 1. Server-render a tree that contains a component calling `useDeferredValue("final", "initial")` (or `useDeferredValue(x, x)`), followed by a `React.lazy` component, with no `<Suspense>` boundary.
@@ -127,7 +128,7 @@ Since React canary already fixes this, the useful ask is a regression test and a
 >
 > **Impact:** in Next.js (App Router), `InnerLayoutRouter` always calls `useDeferredValue(rsc, prefetchRsc ?? rsc)`. Any page whose shell client chunks are still downloading when hydration starts spins for the length of the download. We measured 20k–31k commits and 4–5 s of main-thread work on a slow-4G docs page.
 >
-> **Ask:** add a regression test for this hydration case and ship #38266/#38270 in a 19.3.x patch release.
+> **Ask:** ship #38132 (and #38266/#38270) in a 19.3.x patch release.
 >
 > **Repro:** a self-contained, about 60-line repro is available (plain React plus esbuild; no framework).
 
