@@ -75,6 +75,13 @@ function checkBehavior(item: string, behavior: Behavior, ids: Set<string>) {
         `${where}: each expectation needs exactly one of state, absent, refused, change or dom`
       );
     }
+    const count = "dom" in expectation ? expectation.dom.count : undefined;
+    if (count !== undefined && !(Number.isInteger(count) && count >= 1)) {
+      throw new BehaviorSpecError(
+        item,
+        `${where}: dom.count is the minimum number of matches, a whole number of at least 1`
+      );
+    }
   }
 
   if (

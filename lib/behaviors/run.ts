@@ -82,7 +82,7 @@ export class RunAborted extends Error {
   }
 }
 
-function throwIfAborted(signal?: AbortSignal) {
+export function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) {
     throw new RunAborted();
   }
@@ -138,9 +138,18 @@ export function behaviorsFor(
 
 /* --------------------------------------------------------------- scoping */
 
+const PREVIEW_SELECTOR = "[data-behavior-preview]";
+
+/** Whether `element` sits in a docs preview other than the one `root` is in. */
+function inOtherPreview(element: Element | null | undefined, root: Element) {
+  const preview = element?.closest(PREVIEW_SELECTOR);
+  return Boolean(preview && preview !== root.closest(PREVIEW_SELECTOR));
+}
+
 /**
- * Locates `ref` inside the preview. Falls back to the whole page only when
- * exactly one component fits there (a toast region outside the preview).
+ * Locates `ref` inside the preview. Falls back to the rest of the page only
+ * when exactly one component fits outside every other preview (a toast
+ * region), so a preview never reads another preview's components.
  */
 export function locateInPreview(
   ref: string,
@@ -152,7 +161,9 @@ export function locateInPreview(
   if (scoped.length > 0 || isRef(ref)) {
     return scoped;
   }
-  const page = locate(ref, snapshot, elementOf);
+  const page = locate(ref, snapshot, elementOf).filter(
+    ({ element }) => !inOtherPreview(element, root)
+  );
   return page.length === 1 ? page : [];
 }
 
@@ -236,6 +247,8 @@ export function summarizeState(state: Record<string, unknown>) {
 
 interface CheckContext {
   actError?: string;
+  /** The step that failed with `actError`: its ref as written and as sent. */
+  actErrorStep?: { ref: string; sent: string };
   changes: ObservedChange[];
   elementOf: ElementOf;
   root: Element;
@@ -332,6 +345,16 @@ function checkRefused(
       message: `Expected a refusal ("${expectation.refused}"), but every step ran`,
     };
   }
+  if (!refusedBy(expectation.ref, context)) {
+    return {
+      ok: false,
+      expected: expectation.refused,
+      actual: context.actError,
+      message: `Expected ${expectation.ref} to refuse, but ${
+        context.actErrorStep?.ref ?? "another step"
+      } did: ${context.actError}`,
+    };
+  }
   const ok = normalize(context.actError).includes(
     normalize(expectation.refused)
   );
@@ -343,6 +366,26 @@ function checkRefused(
       ? `refused: ${context.actError}`
       : `Refused with a different error: ${context.actError}`,
   };
+}
+
+/**
+ * Whether the step that failed acted on the component `ref` names: the same
+ * ref as written, or a label that resolves to the ref the step was sent to.
+ */
+function refusedBy(ref: string, context: CheckContext) {
+  const step = context.actErrorStep;
+  if (!step) {
+    return false;
+  }
+  if (normalize(ref) === normalize(step.ref) || ref === step.sent) {
+    return true;
+  }
+  return locateInPreview(
+    ref,
+    context.snapshot,
+    context.elementOf,
+    context.root
+  ).some(({ entry }) => entry.ref === step.sent);
 }
 
 function checkChange(
@@ -383,7 +426,8 @@ function checkDom(
 ): ExpectationResult {
   const count = query.count ?? 1;
   const found = queryDom(context.root, query);
-  return found.length >= count
+  // "At least 0" would hold for anything; behaviors files can't say it.
+  return count >= 1 && found.length >= count
     ? {
         ok: true,
         expected: query,
@@ -496,7 +540,14 @@ async function runPattern(
       options.elementOf,
       root
     );
-    target = found?.element ?? root;
+    if (!found?.element) {
+      return {
+        ok: false,
+        expected: pattern.name,
+        message: `${pattern.name} pattern: no component named "${pattern.ref}" in this preview`,
+      };
+    }
+    target = found.element;
   }
   try {
     const { checkPattern } = await import("@ui-sdk/core/testing");
@@ -575,6 +626,7 @@ export async function runBehavior(
     changes.push(change);
   });
   let actError: string | undefined;
+  let actErrorStep: CheckContext["actErrorStep"];
 
   try {
     for (const [stepIndex, rawStep] of steps.entries()) {
@@ -612,6 +664,7 @@ export async function runBehavior(
       const result = await runStep(options, info);
       if (!result.ok) {
         actError = result.error?.message ?? "The step failed";
+        actErrorStep = { ref: rawStep.ref, sent: scoped.step.ref };
         break;
       }
     }
@@ -631,7 +684,7 @@ export async function runBehavior(
     const checks = await evaluate(
       behavior,
       inputs,
-      { actError, changes, elementOf: options.elementOf, root },
+      { actError, actErrorStep, changes, elementOf: options.elementOf, root },
       options
     );
     const failed = checks.find((check) => !check.ok);

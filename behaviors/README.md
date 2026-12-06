@@ -76,9 +76,9 @@ animate and parents that commit late still pass.
 | --- | --- |
 | `{ ref, state: { open: true } }` | The snapshot entry contains these keys and values (subset match; strings ignore case). Add `component: "dialog"` to pick between a trigger and its popup. |
 | `{ ref, absent: true }` | Nothing in the preview has that name any more (a closed popup that unmounts). |
-| `{ ref, refused: "No item \"Sepia\"" }` | A step failed and the bridge's error contains this text. Use it to prove bounds and closed lists. |
+| `{ ref, refused: "No item \"Sepia\"" }` | The step on `ref` failed and the bridge's error contains this text. A refusal from a different component fails it. Use it to prove bounds and closed lists. |
 | `{ change: { key: "value", ref: "Theme", value: "dark", source: "agent" } }` | A change with these fields was reported through `subscribe()` while the steps ran. |
-| `{ dom: { selector, role, name, text, count } }` | The preview's DOM has at least `count` (default 1) matching elements. For static items. |
+| `{ dom: { selector, role, name, text, count } }` | The preview's DOM has at least `count` (default 1, never less) matching elements. For static items. |
 
 ### Inputs and placeholders
 
