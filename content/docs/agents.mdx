@@ -61,6 +61,8 @@ node scripts/8bit-agent.mjs act /settings \
 
 Pass `--url http://localhost:3001` if your dev server runs on another port, or `--json` for machine-readable output.
 
+It needs Node 20.10 or newer. It uses Playwright when your project has it. Otherwise it drives an installed Chrome or Chromium through Node's built-in WebSocket: that's on by default from Node 22, and on Node 20.10 to 21 the script turns it on itself (`--experimental-websocket`).
+
 ### Or wire the bridge manually
 
 Three lines. Add a client component that creates the bridge once:

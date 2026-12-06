@@ -20,6 +20,10 @@ The components are built on UI SDK (`@ui-sdk/react`, a beta that's newer than yo
 - Popups (dialog, menus, select, tooltip) render in place, in the browser's top layer, with no portal. Style state with `data-open`, `data-checked`, `data-disabled`, `data-highlighted`, not Radix's `data-state`.
 - Files that use state or events need `"use client"` at the top, as with shadcn.
 
+## Check your pages
+
+Install `@8bitcn/agent` and render `<AgentBridge />` in your root layout (dev-only, 0 B in production), then verify running dev pages with `node scripts/8bit-agent.mjs snapshot|list|run|act <path>` instead of Playwright scripts or screenshots. It needs Node 20.10+.
+
 ## Testing in a browser
 
 Roles and names follow ARIA, so Playwright's `getByRole("button", { name: "Save" })`, `getByLabel("Theme")` and `getByRole("option", { name: "Dark" })` work. A Select trigger is a `combobox`, its options are `option`s, and a Switch is a `switch`. A closed popup stays in the page with `hidden`, so check visibility, not presence.
@@ -28,5 +32,5 @@ Roles and names follow ARIA, so Playwright's `getByRole("button", { name: "Save"
 
 - UI SDK's own skill, for building new components on it: `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`.
 - Each component's behaviors (what a person or agent can do with it) as JSON: `https://8bitcn.com/r/behaviors/<name>.json`.
-- Driving the page from an agent: `createAgent()` from `@ui-sdk/react/agent`, see https://8bitcn.com/docs/agents.
+- More on the bridge and the CLI: https://8bitcn.com/docs/agents.
 - The Radix UI versions install as `@8bitcn/radix/<name>`.

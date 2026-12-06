@@ -17,9 +17,14 @@
  *   --timeout <ms>           Timeout waiting for page/bridge (default: 10000)
  *   --text                   Include compact visible <main> text
  *   --json                   Output compact JSON instead of terse text
+ *
+ * Needs Node 20.10+ (Next.js 16 needs 20.9+). It uses Playwright when the
+ * project has it; otherwise it drives Chrome over CDP with Node's built-in
+ * WebSocket (Node 22+), re-running itself with --experimental-websocket on
+ * Node 20.10 to 21.
  */
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -301,7 +306,37 @@ function findChromeBinary() {
   return null;
 }
 
+const WEBSOCKET_FLAG = "--experimental-websocket";
+
+/** Node 20.10+ and 21 have the WebSocket client behind a flag; 22+ by default. */
+function hasWebSocketFlag() {
+  const [major, minor] = process.versions.node.split(".").map(Number);
+  return major === 21 || (major === 20 && minor >= 10);
+}
+
+/**
+ * The CDP fallback needs a global WebSocket. Without one, re-run this command
+ * with the flag where Node has it (nothing has happened yet), or explain.
+ */
+function ensureWebSocket() {
+  if (typeof globalThis.WebSocket === "function") {
+    return;
+  }
+  if (hasWebSocketFlag() && !process.execArgv.includes(WEBSOCKET_FLAG)) {
+    const { status } = spawnSync(
+      process.execPath,
+      [WEBSOCKET_FLAG, ...process.execArgv, ...process.argv.slice(1)],
+      { stdio: "inherit" }
+    );
+    process.exit(status ?? 1);
+  }
+  throw new Error(
+    `Without Playwright this needs Node's built-in WebSocket (Node 22+, or 20.10+ with ${WEBSOCKET_FLAG}); this is ${process.version}. Upgrade Node, or add playwright-core to the project.`
+  );
+}
+
 async function withCdpPage(url, timeoutMs, fn) {
+  ensureWebSocket();
   const chrome = findChromeBinary();
   if (!chrome) {
     throw new Error(
