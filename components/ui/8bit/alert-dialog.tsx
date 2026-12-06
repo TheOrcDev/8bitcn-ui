@@ -51,13 +51,15 @@ type AlertDialogTriggerProps = Omit<
 
 function AlertDialogTrigger({
   asChild = true,
+  render: renderProp,
   children,
   className,
   ...props
 }: AlertDialogTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiAlertDialogTrigger className={className} render={render} {...props}>
@@ -229,6 +231,7 @@ function PixelBorder() {
  */
 function AlertDialogAction({
   asChild,
+  render: renderProp,
   children,
   className,
   value = "confirm",
@@ -236,7 +239,8 @@ function AlertDialogAction({
 }: AlertDialogCloseProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiAlertDialogClose
@@ -266,13 +270,15 @@ function AlertDialogAction({
 /** The safe answer. UI SDK focuses it first when it comes first, as Radix did. */
 function AlertDialogCancel({
   asChild,
+  render: renderProp,
   children,
   className,
   ...props
 }: AlertDialogCloseProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiAlertDialogClose

@@ -70,6 +70,7 @@ function DropdownMenuPortal({ children }: { children?: ReactNode }) {
 
 function DropdownMenuTrigger({
   asChild,
+  render: renderProp,
   children,
   ...props
 }: WithClassName<ComponentProps<typeof UiMenuTrigger>> & {
@@ -79,7 +80,8 @@ function DropdownMenuTrigger({
   const triggerRef = use(TriggerRefContext);
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiMenuTrigger ref={triggerRef} render={render} {...props}>

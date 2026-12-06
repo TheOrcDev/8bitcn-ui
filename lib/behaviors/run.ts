@@ -1,4 +1,5 @@
 import {
+  accessibleName,
   describeDomQuery,
   type ElementOf,
   inputValues,
@@ -33,6 +34,13 @@ export interface StepInfo {
   behaviorTotal: number;
   /** Element the step acts on, when it can be found before it runs. */
   element: Element | null;
+  /** The item a step names instead of its component ("Is it styled?"). */
+  item?: string;
+  /**
+   * The closed tab or section the bridge opens to reach a component that
+   * isn't on the page yet, when the preview has just one.
+   */
+  reveal?: Element | null;
   step: AgentStep;
   stepIndex: number;
 }
@@ -40,6 +48,12 @@ export interface StepInfo {
 export interface RunHooks {
   /** Called after each behavior with its result. */
   afterBehavior?: (result: BehaviorResult, index: number) => void;
+  /**
+   * Called after a step that ran, when its component wasn't on the page
+   * before it (a tooltip, a field behind a closed tab) and is now: `element`
+   * is that component, so the player can point at it.
+   */
+  afterStep?: (info: StepInfo) => Promise<void> | void;
   /** Called before each behavior, after the previous one settled. */
   beforeBehavior?: (behavior: Behavior, index: number) => Promise<void> | void;
   /**
@@ -82,7 +96,7 @@ export class RunAborted extends Error {
   }
 }
 
-function throwIfAborted(signal?: AbortSignal) {
+export function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) {
     throw new RunAborted();
   }
@@ -138,9 +152,18 @@ export function behaviorsFor(
 
 /* --------------------------------------------------------------- scoping */
 
+const PREVIEW_SELECTOR = "[data-behavior-preview]";
+
+/** Whether `element` sits in a docs preview other than the one `root` is in. */
+function inOtherPreview(element: Element | null | undefined, root: Element) {
+  const preview = element?.closest(PREVIEW_SELECTOR);
+  return Boolean(preview && preview !== root.closest(PREVIEW_SELECTOR));
+}
+
 /**
- * Locates `ref` inside the preview. Falls back to the whole page only when
- * exactly one component fits there (a toast region outside the preview).
+ * Locates `ref` inside the preview. Falls back to the rest of the page only
+ * when exactly one component fits outside every other preview (a toast
+ * region), so a preview never reads another preview's components.
  */
 export function locateInPreview(
   ref: string,
@@ -152,7 +175,9 @@ export function locateInPreview(
   if (scoped.length > 0 || isRef(ref)) {
     return scoped;
   }
-  const page = locate(ref, snapshot, elementOf);
+  const page = locate(ref, snapshot, elementOf).filter(
+    ({ element }) => !inOtherPreview(element, root)
+  );
   return page.length === 1 ? page : [];
 }
 
@@ -168,7 +193,13 @@ export function scopeStep(
   snapshot: AgentComponent[],
   elementOf: ElementOf,
   root: Element
-): { element: Element | null; error?: string; step: AgentStep } {
+): {
+  element: Element | null;
+  error?: string;
+  item?: string;
+  reveal?: Element | null;
+  step: AgentStep;
+} {
   if (isRef(step.ref)) {
     return { element: elementOf(step.ref) ?? null, step };
   }
@@ -192,6 +223,14 @@ export function scopeStep(
       step: { ...step, ref: found[0].entry.ref },
     };
   }
+  if (
+    found.length > 1 &&
+    onlyThroughRegion(step.ref, snapshot, elementOf, root)
+  ) {
+    // "Preview > menu": the place only names the preview, so the bridge's
+    // own rule picks among the menus. Point at the outermost one.
+    return { element: outermost(found)?.element ?? null, step };
+  }
   if (found.length > 1) {
     return {
       element: null,
@@ -202,7 +241,109 @@ export function scopeStep(
     };
   }
 
-  return { element: buttonByText(root, step), step };
+  const button = buttonByText(root, step);
+  if (button) {
+    return { element: button, step };
+  }
+  const owner = itemOwner(step, snapshot, elementOf, root);
+  if (owner) {
+    // The step stays as written: the bridge needs the item's label.
+    return { element: owner.element, item: owner.item, step };
+  }
+  return { element: null, reveal: closedTrigger(snapshot, root), step };
+}
+
+function itemsOf(entry: AgentComponent): { label?: string; value?: unknown }[] {
+  const items = (entry as { items?: unknown }).items;
+  return Array.isArray(items) ? items : [];
+}
+
+/**
+ * The component in the preview whose item the step names, like an accordion
+ * for `open` on "Is it styled?", when exactly one takes the action.
+ */
+function itemOwner(
+  step: AgentStep,
+  snapshot: AgentComponent[],
+  elementOf: ElementOf,
+  root: Element
+) {
+  const wanted = normalize(step.ref).trim();
+  const owners = snapshot
+    .map((entry) => ({ entry, element: safeElement(elementOf, entry.ref) }))
+    .filter(({ element }) => element && root.contains(element))
+    .flatMap(({ entry, element }) => {
+      const item = itemsOf(entry).find(
+        (candidate) =>
+          typeof candidate.label === "string" &&
+          normalize(candidate.label).trim() === wanted
+      );
+      return item && element && entry.actions.includes(step.action)
+        ? [{ element, item: item.label as string }]
+        : [];
+    });
+  return owners.length === 1 ? owners[0] : undefined;
+}
+
+function safeElement(elementOf: ElementOf, ref: string) {
+  try {
+    return elementOf(ref) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The closed tab or accordion section in the preview that the bridge opens
+ * to find a component that isn't on the page, when the preview has only
+ * one of the closed items the snapshot lists.
+ */
+function closedTrigger(snapshot: AgentComponent[], root: Element) {
+  const closed = snapshot.find((entry) => entry.ref === "closed") as
+    | { closed?: unknown }
+    | undefined;
+  const names = Array.isArray(closed?.closed)
+    ? closed.closed.filter((name): name is string => typeof name === "string")
+    : [];
+  if (names.length === 0) {
+    return null;
+  }
+  const triggers = queryDom(root, {
+    selector: "[role=tab][aria-selected=false], [aria-expanded=false]",
+  }).filter((trigger) =>
+    names.some(
+      (name) =>
+        normalize(name).trim() === normalize(accessibleName(trigger)).trim()
+    )
+  );
+  return triggers.length === 1 ? triggers[0] : null;
+}
+
+/** Whether `ref` only finds components because a place names a page region. */
+function onlyThroughRegion(
+  ref: string,
+  snapshot: AgentComponent[],
+  elementOf: ElementOf,
+  root: Element
+) {
+  return (
+    ref.includes(">") &&
+    locate(ref, snapshot, elementOf, root, { regions: false }).length === 0
+  );
+}
+
+/** The candidate no other candidate contains (a menu, not its submenu). */
+function outermost(found: Located[]) {
+  return found.find(
+    ({ element }) =>
+      !found.some(
+        (other) =>
+          other.element &&
+          element &&
+          other.element !== element &&
+          other.element.contains(element)
+      )
+  );
 }
 
 function buttonByText(root: Element, step: AgentStep) {
@@ -236,6 +377,8 @@ export function summarizeState(state: Record<string, unknown>) {
 
 interface CheckContext {
   actError?: string;
+  /** The step that failed with `actError`: its ref as written and as sent. */
+  actErrorStep?: { ref: string; sent: string };
   changes: ObservedChange[];
   elementOf: ElementOf;
   root: Element;
@@ -332,6 +475,16 @@ function checkRefused(
       message: `Expected a refusal ("${expectation.refused}"), but every step ran`,
     };
   }
+  if (!refusedBy(expectation.ref, context)) {
+    return {
+      ok: false,
+      expected: expectation.refused,
+      actual: context.actError,
+      message: `Expected ${expectation.ref} to refuse, but ${
+        context.actErrorStep?.ref ?? "another step"
+      } did: ${context.actError}`,
+    };
+  }
   const ok = normalize(context.actError).includes(
     normalize(expectation.refused)
   );
@@ -343,6 +496,26 @@ function checkRefused(
       ? `refused: ${context.actError}`
       : `Refused with a different error: ${context.actError}`,
   };
+}
+
+/**
+ * Whether the step that failed acted on the component `ref` names: the same
+ * ref as written, or a label that resolves to the ref the step was sent to.
+ */
+function refusedBy(ref: string, context: CheckContext) {
+  const step = context.actErrorStep;
+  if (!step) {
+    return false;
+  }
+  if (normalize(ref) === normalize(step.ref) || ref === step.sent) {
+    return true;
+  }
+  return locateInPreview(
+    ref,
+    context.snapshot,
+    context.elementOf,
+    context.root
+  ).some(({ entry }) => entry.ref === step.sent);
 }
 
 function checkChange(
@@ -383,7 +556,8 @@ function checkDom(
 ): ExpectationResult {
   const count = query.count ?? 1;
   const found = queryDom(context.root, query);
-  return found.length >= count
+  // "At least 0" would hold for anything; behaviors files can't say it.
+  return count >= 1 && found.length >= count
     ? {
         ok: true,
         expected: query,
@@ -425,7 +599,9 @@ export function expectationElement(
   root: Element
 ): Element | null {
   if ("dom" in expectation) {
-    const found = queryDom(root, expectation.dom);
+    // A layout shows one of two copies (md:hidden on mobile): point at the
+    // one on screen.
+    const found = queryDom(root, expectation.dom).filter(isShown);
     return (
       found.sort(
         (a, b) => (a.textContent?.length ?? 0) - (b.textContent?.length ?? 0)
@@ -435,19 +611,35 @@ export function expectationElement(
   if ("change" in expectation) {
     return null;
   }
-  const [first] = locateInPreview(expectation.ref, snapshot, elementOf, root);
-  return first?.element ?? null;
+  const shown = locateInPreview(
+    expectation.ref,
+    snapshot,
+    elementOf,
+    root
+  ).find(({ element }) => isShown(element));
+  return shown?.element ?? null;
+}
+
+/** Laid out with a box and not hidden: something a person can see. */
+function isShown(element: Element | null | undefined): element is Element {
+  if (!element?.isConnected || element.closest("[hidden], [inert]")) {
+    return false;
+  }
+  const box = element.getBoundingClientRect();
+  return box.width > 0 && box.height > 0;
 }
 
 /* ------------------------------------------------------------------ steps */
 
+/** Types `text` out a chunk at a time; whether any chunk landed. */
 async function typeOut(
   options: RunOptions,
   info: StepInfo,
   text: string
-): Promise<void> {
+): Promise<boolean> {
   const delay = options.typeDelayMs ?? 0;
   const chunk = Math.max(1, Math.ceil(text.length / TYPE_CHUNKS));
+  let typed = false;
   for (let end = chunk; end < text.length; end += chunk) {
     throwIfAborted(options.signal);
     const partial = text.slice(0, end);
@@ -455,11 +647,22 @@ async function typeOut(
       steps: [{ ...info.step, args: [partial] }],
     });
     if (!result.ok) {
-      return;
+      return typed;
     }
+    typed = true;
     options.hooks?.onType?.(info, partial);
     await wait(delay, options.signal);
   }
+  return typed;
+}
+
+const REDACTED = "[redacted]";
+
+/** The text a field holds before a step types into it, when it's readable. */
+function textBefore(options: RunOptions, ref: string) {
+  const entry = options.agent.snapshot().find((item) => item.ref === ref);
+  const value = entry?.value;
+  return typeof value === "string" && value !== REDACTED ? value : undefined;
 }
 
 async function runStep(
@@ -467,16 +670,52 @@ async function runStep(
   info: StepInfo
 ): Promise<ActResult> {
   const value = info.step.args?.[0];
+  const before = isRef(info.step.ref)
+    ? textBefore(options, info.step.ref)
+    : undefined;
+  // Typing out is only for show: the field must end as the instant step
+  // leaves it, so it types only into a field whose text it can put back.
   if (
     options.typeDelayMs &&
+    before !== undefined &&
     info.step.action === "setValue" &&
     info.step.args?.length === 1 &&
     typeof value === "string" &&
     value.length > 1
   ) {
-    await typeOut(options, info, value);
+    const typed = await typeOut(options, info, value);
+    const result = await options.agent.act(
+      { steps: [info.step] },
+      { signal: options.signal }
+    );
+    if (!result.ok && typed) {
+      // Refused (too long, say): the instant step changes nothing.
+      await options.agent.act(
+        { steps: [{ ...info.step, args: [before] }] },
+        { signal: options.signal }
+      );
+    }
+    return result;
   }
   return options.agent.act({ steps: [info.step] }, { signal: options.signal });
+}
+
+/** Hands `afterStep` the component a step brought onto the page. */
+async function revealed(
+  options: RunOptions,
+  info: StepInfo,
+  rawStep: AgentStep
+) {
+  await settle();
+  const { element } = scopeStep(
+    rawStep,
+    options.agent.snapshot(),
+    options.elementOf,
+    options.preview.root
+  );
+  if (element) {
+    await options.hooks?.afterStep?.({ ...info, element });
+  }
 }
 
 async function runPattern(
@@ -496,7 +735,14 @@ async function runPattern(
       options.elementOf,
       root
     );
-    target = found?.element ?? root;
+    if (!found?.element) {
+      return {
+        ok: false,
+        expected: pattern.name,
+        message: `${pattern.name} pattern: no component named "${pattern.ref}" in this preview`,
+      };
+    }
+    target = found.element;
   }
   try {
     const { checkPattern } = await import("@ui-sdk/core/testing");
@@ -575,6 +821,7 @@ export async function runBehavior(
     changes.push(change);
   });
   let actError: string | undefined;
+  let actErrorStep: CheckContext["actErrorStep"];
 
   try {
     for (const [stepIndex, rawStep] of steps.entries()) {
@@ -603,6 +850,8 @@ export async function runBehavior(
         behaviorIndex,
         behaviorTotal,
         element: scoped.element,
+        item: scoped.item,
+        reveal: scoped.reveal,
         step: scoped.step,
         stepIndex,
       };
@@ -612,7 +861,11 @@ export async function runBehavior(
       const result = await runStep(options, info);
       if (!result.ok) {
         actError = result.error?.message ?? "The step failed";
+        actErrorStep = { ref: rawStep.ref, sent: scoped.step.ref };
         break;
+      }
+      if (!info.element && options.hooks?.afterStep) {
+        await revealed(options, info, rawStep);
       }
     }
 
@@ -631,7 +884,7 @@ export async function runBehavior(
     const checks = await evaluate(
       behavior,
       inputs,
-      { actError, changes, elementOf: options.elementOf, root },
+      { actError, actErrorStep, changes, elementOf: options.elementOf, root },
       options
     );
     const failed = checks.find((check) => !check.ok);

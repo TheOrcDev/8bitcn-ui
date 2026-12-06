@@ -1,4 +1,5 @@
 import { behaviorItems, behaviorLoaders } from "@/behaviors";
+import { behaviorsFor } from "@/lib/behaviors/run";
 import type { Behavior, BehaviorSpec } from "@/lib/behaviors/types";
 import {
   behaviorFlags,
@@ -82,11 +83,15 @@ const listBehaviors: BehaviorTool = {
           .list()
           .map(async (preview) => {
             const spec = await loadSpec(preview.name);
-            const behaviors = (spec?.behaviors ?? []).filter(
-              (behavior) =>
-                !behavior.previewTitle ||
-                behavior.previewTitle === preview.title
-            );
+            // The player's own rule: behaviors without a previewTitle run in
+            // the first preview with this name only.
+            const behaviors = spec
+              ? behaviorsFor(
+                  spec,
+                  { first: preview.index === 0, title: preview.title },
+                  { includeCiOnly: true }
+                )
+              : [];
             return {
               ...preview,
               item: spec?.item ?? preview.name,

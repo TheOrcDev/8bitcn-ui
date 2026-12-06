@@ -1,6 +1,11 @@
 import { Button as UiButton } from "@ui-sdk/react/button";
 import { type VariantProps, cva } from "class-variance-authority";
-import type { ButtonHTMLAttributes, MouseEvent, Ref } from "react";
+import type {
+  ButtonHTMLAttributes,
+  ComponentProps,
+  MouseEvent,
+  Ref,
+} from "react";
 
 import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
@@ -71,6 +76,8 @@ export interface BitButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   ref?: Ref<HTMLButtonElement>;
+  /** UI SDK's `render`: the element to render instead, like `<Link href="…" />`. */
+  render?: ComponentProps<typeof UiButton>["render"];
 }
 
 interface ButtonDecorationsProps {
@@ -128,6 +135,7 @@ function ButtonDecorations({ size, variant }: ButtonDecorationsProps) {
 
 function Button({
   asChild = false,
+  render: renderProp,
   children,
   className,
   font,
@@ -138,7 +146,11 @@ function Button({
   ...props
 }: BitButtonProps) {
   const decorations = <ButtonDecorations size={size} variant={variant} />;
-  const { render, children: content } = asChildProps(asChild, children);
+  const { render, children: content } = asChildProps(
+    asChild,
+    children,
+    renderProp
+  );
 
   return (
     <UiButton

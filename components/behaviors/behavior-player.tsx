@@ -20,6 +20,7 @@ import {
   isFirstPreview,
   type PlayOptions,
 } from "@/components/behaviors/behavior-hook";
+import { holdWhilePaused, wait } from "@/components/behaviors/player-timing";
 import { useStepVisuals } from "@/components/behaviors/step-visuals";
 import { Button } from "@/components/ui/button";
 import { getBridge } from "@/lib/behaviors/agent";
@@ -30,6 +31,7 @@ import {
   type RunHooks,
   runBehaviors,
   type StepInfo,
+  throwIfAborted,
 } from "@/lib/behaviors/run";
 import type {
   Behavior,
@@ -92,20 +94,6 @@ function usePrefersReducedMotion() {
     return () => query.removeEventListener("change", onChange);
   }, []);
   return reduced;
-}
-
-function wait(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      "abort",
-      () => {
-        clearTimeout(timer);
-        reject(new RunAborted());
-      },
-      { once: true }
-    );
-  });
 }
 
 function statusIcon(status: RowStatus) {
@@ -207,17 +195,13 @@ export function BehaviorPlayer({
   }, []);
 
   /** Holds the run while paused. */
-  const gate = useCallback((signal: AbortSignal) => {
-    if (!pausedRef.current) {
-      return Promise.resolve();
-    }
-    return new Promise<void>((resolve, reject) => {
-      resumeRef.current = resolve;
-      signal.addEventListener("abort", () => reject(new RunAborted()), {
-        once: true,
-      });
-    });
-  }, []);
+  const gate = useCallback(
+    (signal: AbortSignal) =>
+      holdWhilePaused(pausedRef.current, signal, (resume) => {
+        resumeRef.current = resume;
+      }),
+    []
+  );
 
   const updateRow = useCallback((index: number, patch: Partial<Row>) => {
     setRows((current) =>
@@ -280,7 +264,11 @@ export function BehaviorPlayer({
         }
         // Point at where the step acts, pause so a person can follow, then
         // act it out: press the control, or focus the field it types into.
-        const gestures = planStep(info.step, info.element, root);
+        // A component behind a closed tab: press the tab the bridge opens.
+        const gestures =
+          !info.element && info.reveal
+            ? [{ kind: "press" as const, element: info.reveal }]
+            : planStep(info.step, info.element, root, info.item);
         await point(
           gestures[0]?.element ?? info.element,
           stepSummary(info),
@@ -289,6 +277,19 @@ export function BehaviorPlayer({
         await delay();
         await gate(signal);
         await perform(gestures, signal);
+      },
+      // The step brought its component onto the page (a tooltip, a field
+      // behind a closed tab): point at it now that it's there.
+      afterStep: async (info) => {
+        if (!(visual && info.element)) {
+          return;
+        }
+        const [gesture] = planStep(info.step, info.element, root, info.item);
+        await point(
+          gesture?.element ?? info.element,
+          stepSummary(info),
+          signal
+        );
       },
       afterBehavior: (behaviorResult, index) => {
         updateRow(index, {
@@ -346,6 +347,9 @@ export function BehaviorPlayer({
           remount,
           stageRef,
         });
+        // Replay (or Stop) while this run prepared: a newer run owns the
+        // rows and the visuals now.
+        throwIfAborted(signal);
         const preview = { first: isFirstPreview(name, card), root, title };
         const list = behaviorsFor(spec, preview, options);
         setRows(list.map((behavior) => ({ behavior, status: "pending" })));
@@ -370,9 +374,13 @@ export function BehaviorPlayer({
           typeDelayMs: typing ? TYPE_DELAY_MS : undefined,
           hooks: makeHooks({ delay, list, root, signal, visual }),
         });
+        throwIfAborted(signal);
         if (!instant) {
-          await delay().catch(() => undefined);
+          // Stop or Replay during this pause ends the run like any other
+          // step, so it never covers the newer state with "done".
+          await delay();
         }
+        throwIfAborted(signal);
         setState("done");
         setCurrent(null);
         setBubble(summaryLine(result));

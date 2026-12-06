@@ -76,9 +76,9 @@ animate and parents that commit late still pass.
 | --- | --- |
 | `{ ref, state: { open: true } }` | The snapshot entry contains these keys and values (subset match; strings ignore case). Add `component: "dialog"` to pick between a trigger and its popup. |
 | `{ ref, absent: true }` | Nothing in the preview has that name any more (a closed popup that unmounts). |
-| `{ ref, refused: "No item \"Sepia\"" }` | A step failed and the bridge's error contains this text. Use it to prove bounds and closed lists. |
+| `{ ref, refused: "No item \"Sepia\"" }` | The step on `ref` failed and the bridge's error contains this text. A refusal from a different component fails it. Use it to prove bounds and closed lists. |
 | `{ change: { key: "value", ref: "Theme", value: "dark", source: "agent" } }` | A change with these fields was reported through `subscribe()` while the steps ran. |
-| `{ dom: { selector, role, name, text, count } }` | The preview's DOM has at least `count` (default 1) matching elements. For static items. |
+| `{ dom: { selector, role, name, text, count } }` | The preview's DOM has at least `count` (default 1, never less) matching elements. For static items. |
 
 ### Inputs and placeholders
 
@@ -153,7 +153,13 @@ typing.
 `visual` acts each step out the way a person would: the preview scrolls to the
 control, a pixel pointer moves onto it, the dashed ring marks it, and the
 control shows its own pressed, hover and focus looks. Typing appears a few
-characters at a time, and the running row is highlighted. It defaults to on for
+characters at a time, and the running row is highlighted. Typing ends where the
+instant step does: when the full value is refused (too long, say), the field
+goes back to what it held. The ring never lands on a hidden copy of a control
+or on a link a block happens to hold: a step that names an item ("Is it
+styled?") points at that item, a game step at the part it names ("Move left"),
+and a step whose component only appears once it runs (a tooltip, a field
+behind a closed tab) is pointed at as soon as it shows. It defaults to on for
 the ▶ Test button and Replay and off for `instant` runs, so `run()` and CI stay
 fast and their screenshots never include a pointer or a pressed look. With
 reduced motion, the ring and the control's looks stay, the scroll jumps instead

@@ -149,11 +149,13 @@ type TooltipTriggerProps = Omit<
 function TooltipTrigger({
   children,
   asChild = true,
+  render: renderProp,
   ...props
 }: TooltipTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiTooltipTrigger render={render} {...props}>

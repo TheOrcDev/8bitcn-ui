@@ -58,13 +58,15 @@ type HoverCardTriggerProps = Omit<
 
 function HoverCardTrigger({
   asChild = true,
+  render: renderProp,
   children,
   className,
   ...props
 }: HoverCardTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiHoverCardTrigger className={className} render={render} {...props}>

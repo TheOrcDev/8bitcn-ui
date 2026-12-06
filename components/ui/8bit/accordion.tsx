@@ -129,13 +129,15 @@ export interface BitAccordionItemProps
 
 function AccordionItem({
   asChild,
+  render: renderProp,
   children,
   className,
   ...props
 }: BitAccordionItemProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiAccordionItem
@@ -165,6 +167,7 @@ export interface BitAccordionTriggerProps
 
 function AccordionTrigger({
   asChild,
+  render: renderProp,
   className,
   children,
   font,
@@ -172,7 +175,8 @@ function AccordionTrigger({
 }: BitAccordionTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiAccordionHeader className="m-0 flex">

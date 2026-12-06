@@ -41,13 +41,16 @@ type DialogTriggerProps = UiTriggerProps & {
   asChild?: boolean;
 };
 
-function DialogTrigger({ asChild, children, ...props }: DialogTriggerProps) {
-  if (!asChild) {
-    return <UiDialogTrigger {...props}>{children}</UiDialogTrigger>;
-  }
+function DialogTrigger({
+  asChild,
+  children,
+  render: renderProp,
+  ...props
+}: DialogTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiDialogTrigger render={render} {...props}>
@@ -63,13 +66,16 @@ type DialogCloseProps = UiCloseProps & {
   asChild?: boolean;
 };
 
-function DialogClose({ asChild, children, ...props }: DialogCloseProps) {
-  if (!asChild) {
-    return <UiDialogClose {...props}>{children}</UiDialogClose>;
-  }
+function DialogClose({
+  asChild,
+  children,
+  render: renderProp,
+  ...props
+}: DialogCloseProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiDialogClose render={render} {...props}>

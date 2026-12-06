@@ -133,6 +133,7 @@ function Menubar({
 
 function MenubarTrigger({
   asChild,
+  render: renderProp,
   children,
   className,
   ...props
@@ -142,7 +143,8 @@ function MenubarTrigger({
 }) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiMenuTrigger
