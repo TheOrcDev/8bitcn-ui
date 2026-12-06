@@ -74,6 +74,7 @@ export interface BitToggleProps
  */
 function Toggle({
   asChild = false,
+  render: renderProp,
   children,
   className,
   font,
@@ -81,7 +82,11 @@ function Toggle({
   variant,
   ...props
 }: BitToggleProps) {
-  const { render, children: content } = asChildProps(asChild, children);
+  const { render, children: content } = asChildProps(
+    asChild,
+    children,
+    renderProp
+  );
 
   return (
     <UiToggle

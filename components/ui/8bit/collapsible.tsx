@@ -23,13 +23,15 @@ export interface BitCollapsibleProps extends Omit<UiRootProps, "className"> {
 /** `open`, `defaultOpen`, `onOpenChange(open)` and `disabled` work as with Radix. */
 function Collapsible({
   asChild,
+  render: renderProp,
   children,
   className,
   ...props
 }: BitCollapsibleProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <div className={cn("relative", className)}>
@@ -55,13 +57,15 @@ export interface BitCollapsibleTriggerProps
 
 function CollapsibleTrigger({
   asChild,
+  render: renderProp,
   children,
   className,
   ...props
 }: BitCollapsibleTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiCollapsibleTrigger
@@ -87,6 +91,7 @@ export interface BitCollapsibleContentProps
 
 function CollapsibleContent({
   asChild,
+  render: renderProp,
   children,
   className,
   forceMount,
@@ -95,7 +100,8 @@ function CollapsibleContent({
 }: BitCollapsibleContentProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiCollapsiblePanel

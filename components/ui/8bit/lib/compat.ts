@@ -1,5 +1,4 @@
 import {
-  Children,
   cloneElement,
   isValidElement,
   type ReactElement,
@@ -21,21 +20,31 @@ import {
  * Radix `asChild` → UI SDK `render`. The only child becomes the element the
  * part renders (its props merge with the part's), and that child's own
  * children become the part's children.
+ *
+ * Pass the caller's own `render` as the third argument and always hand the
+ * returned `render` to the part: a caller's `render` (UI SDK style) wins over
+ * `asChild`, even where `asChild` defaults to `true`, so the two styles never
+ * cancel each other out. With `asChild` and no single element child (plain
+ * text, several children), the children render inside the part's own element
+ * instead of throwing.
  */
-export function asChildProps(
+export function asChildProps<Render = ReactElement>(
   asChild: boolean | undefined,
-  children: ReactNode
-): { children: ReactNode; render?: ReactElement } {
+  children: ReactNode,
+  render?: Render
+): { children: ReactNode; render?: Render | ReactElement } {
+  if (render !== undefined) {
+    return { children, render };
+  }
   if (!asChild) {
     return { children };
   }
-  const child = Children.only(children);
-  if (!isValidElement<{ children?: ReactNode }>(child)) {
+  if (!isValidElement<{ children?: ReactNode }>(children)) {
     return { children };
   }
   return {
-    render: cloneElement(child, { children: undefined }),
-    children: child.props.children,
+    render: cloneElement(children, { children: undefined }),
+    children: children.props.children,
   };
 }
 

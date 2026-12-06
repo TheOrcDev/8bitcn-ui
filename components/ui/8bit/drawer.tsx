@@ -179,10 +179,16 @@ type DrawerCloseProps = Omit<
   className?: string;
 };
 
-function DrawerClose({ asChild, children, ...props }: DrawerCloseProps) {
+function DrawerClose({
+  asChild,
+  children,
+  render: renderProp,
+  ...props
+}: DrawerCloseProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiDrawerClose render={render} {...props}>
@@ -238,12 +244,14 @@ function DrawerTrigger({
   className,
   children,
   asChild,
+  render: renderProp,
   ...props
 }: DrawerTriggerProps) {
   const { triggerRef } = use(DrawerContext);
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiDrawerTrigger

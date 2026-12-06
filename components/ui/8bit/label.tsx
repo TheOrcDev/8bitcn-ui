@@ -37,12 +37,17 @@ export interface BitLabelProps
  */
 function Label({
   asChild = false,
+  render: renderProp,
   children,
   className,
   font,
   ...props
 }: BitLabelProps) {
-  const { render, children: content } = asChildProps(asChild, children);
+  const { render, children: content } = asChildProps(
+    asChild,
+    children,
+    renderProp
+  );
 
   return (
     <UiLabel

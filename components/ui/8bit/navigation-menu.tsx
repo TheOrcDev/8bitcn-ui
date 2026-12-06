@@ -254,7 +254,11 @@ function NavigationMenuLink({
     /** Radix-only, dropped: use `onClick`, and `closeOnSelect` to keep the menu open. */
     onSelect?: (event: Event) => void;
   }) {
-  const { render, children: content } = asChildProps(asChild, children);
+  const { render, children: content } = asChildProps(
+    asChild,
+    children,
+    renderProp
+  );
   return (
     <UiNavigationMenuLink
       className={cn(
@@ -263,7 +267,7 @@ function NavigationMenuLink({
         className
       )}
       current={current ?? active}
-      render={render ?? renderProp}
+      render={render}
       {...props}
     >
       {content}

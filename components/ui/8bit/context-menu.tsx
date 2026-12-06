@@ -59,6 +59,7 @@ function ContextMenu({
  */
 function ContextMenuTrigger({
   asChild,
+  render: renderProp,
   children,
   ...props
 }: WithClassName<ComponentProps<typeof UiMenuContextTrigger>> & {
@@ -67,7 +68,8 @@ function ContextMenuTrigger({
 }) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiMenuContextTrigger render={render ?? <span />} {...props}>

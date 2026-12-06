@@ -14,6 +14,7 @@ export interface BitSeparatorProps
 
 function Separator({
   asChild,
+  render: renderProp,
   children,
   className,
   orientation = "horizontal",
@@ -21,7 +22,11 @@ function Separator({
   decorative = true,
   ...props
 }: BitSeparatorProps) {
-  const { render, children: content } = asChildProps(asChild, children);
+  const { render, children: content } = asChildProps(
+    asChild,
+    children,
+    renderProp
+  );
 
   return (
     <UiSeparator

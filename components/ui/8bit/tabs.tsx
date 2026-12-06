@@ -94,27 +94,55 @@ function Tabs({
   activation,
   activationMode,
   asChild,
+  render: renderProp,
   children,
   className,
   defaultValue,
   font,
   onValueChange,
+  ref,
   value,
   variant: _variant,
   ...props
 }: BitTabsProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
-  const rootRef = useRef<HTMLDivElement>(null);
-  // Tabs always pass UI SDK a value, so a label can become its tab's value
-  // before it's stored, controlled or not.
-  const [uncontrolled, setUncontrolled] = useState(defaultValue ?? null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      if (typeof ref === "function") {
+        return ref(node);
+      }
+      if (ref) {
+        ref.current = node;
+        return () => {
+          ref.current = null;
+        };
+      }
+    },
+    [ref]
+  );
+  // Once a tab is chosen, Tabs pass UI SDK the value, so a label can become
+  // its tab's value before it's stored, controlled or not. Until then an
+  // uncontrolled Tabs without `defaultValue` leaves the value to UI SDK, which
+  // selects the first enabled tab (on the server too), as Radix did.
+  const [uncontrolled, setUncontrolled] = useState<string | null | undefined>(
+    defaultValue
+  );
   const controlled = value !== undefined;
+  const sdkHoldsValue = !controlled && uncontrolled === undefined;
   const handleValueChange = useCallback(
-    (next: string | null, details: unknown) => {
+    (next: string | null, details?: { cancel?: () => void }) => {
       const mapped = next === null ? null : tabValue(rootRef.current, next);
+      if (sdkHoldsValue && mapped !== next) {
+        // No tab fits, or a label stands for its tab's value: keep UI SDK
+        // from storing the label while it still holds the value itself.
+        details?.cancel?.();
+      }
       if (mapped === undefined) {
         return;
       }
@@ -123,8 +151,12 @@ function Tabs({
       }
       onValueChange?.(mapped ?? "", details);
     },
-    [controlled, onValueChange]
+    [controlled, onValueChange, sdkHoldsValue]
   );
+  let rootValue: string | null | undefined = uncontrolled;
+  if (controlled) {
+    rootValue = value || null;
+  }
   return (
     <UiTabs<string>
       {...props}
@@ -137,9 +169,9 @@ function Tabs({
       )}
       data-slot="tabs"
       onValueChange={handleValueChange}
-      ref={rootRef}
+      ref={mergedRef}
       render={render}
-      value={controlled ? value || null : uncontrolled}
+      value={rootValue}
     >
       {content}
     </UiTabs>
@@ -158,6 +190,7 @@ export interface BitTabsListProps extends Omit<UiListProps, "className"> {
 
 function TabsList({
   asChild,
+  render: renderProp,
   className,
   children,
   loop: _loop,
@@ -165,7 +198,8 @@ function TabsList({
 }: BitTabsListProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiTabsList
@@ -201,6 +235,7 @@ export interface BitTabsTriggerProps extends Omit<UiTabProps, "className"> {
 
 function TabsTrigger({
   asChild,
+  render: renderProp,
   className,
   children,
   value,
@@ -208,7 +243,8 @@ function TabsTrigger({
 }: BitTabsTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiTabsTab
@@ -239,6 +275,7 @@ export interface BitTabsContentProps extends Omit<UiPanelProps, "className"> {
 
 function TabsContent({
   asChild,
+  render: renderProp,
   children,
   className,
   forceMount,
@@ -247,7 +284,8 @@ function TabsContent({
 }: BitTabsContentProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as React.ReactNode
+    children as React.ReactNode,
+    renderProp
   );
   return (
     <UiTabsPanel

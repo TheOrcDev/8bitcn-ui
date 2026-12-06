@@ -116,6 +116,7 @@ export interface BitAvatarProps
 
 function Avatar({
   asChild,
+  render: renderProp,
   children,
   className = "",
   font,
@@ -123,7 +124,11 @@ function Avatar({
   ...props
 }: BitAvatarProps) {
   const isPixel = variant === "pixel";
-  const { render, children: content } = asChildProps(asChild, children);
+  const { render, children: content } = asChildProps(
+    asChild,
+    children,
+    renderProp
+  );
 
   return (
     <div className={cn("relative size-max", className)}>

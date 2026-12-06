@@ -53,10 +53,16 @@ type PopoverTriggerProps = Omit<
   className?: string;
 };
 
-function PopoverTrigger({ asChild, children, ...props }: PopoverTriggerProps) {
+function PopoverTrigger({
+  asChild,
+  children,
+  render: renderProp,
+  ...props
+}: PopoverTriggerProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiPopoverTrigger render={render} {...props}>

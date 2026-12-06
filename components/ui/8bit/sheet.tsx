@@ -122,11 +122,17 @@ type SheetTriggerProps = Omit<
   className?: string;
 };
 
-function SheetTrigger({ asChild, children, ...props }: SheetTriggerProps) {
+function SheetTrigger({
+  asChild,
+  children,
+  render: renderProp,
+  ...props
+}: SheetTriggerProps) {
   const { triggerRef } = use(SheetContext);
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiDrawerTrigger ref={triggerRef} render={render} {...props}>
@@ -144,10 +150,16 @@ type SheetCloseProps = Omit<
   className?: string;
 };
 
-function SheetClose({ asChild, children, ...props }: SheetCloseProps) {
+function SheetClose({
+  asChild,
+  children,
+  render: renderProp,
+  ...props
+}: SheetCloseProps) {
   const { render, children: content } = asChildProps(
     asChild,
-    children as ReactNode
+    children as ReactNode,
+    renderProp
   );
   return (
     <UiDrawerClose render={render} {...props}>
