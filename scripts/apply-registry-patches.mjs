@@ -21,6 +21,7 @@ const LEGACY_DIR = "components/ui/8bit/legacy";
 const TRAILING_PERIOD = /\.$/;
 const KNOWN_KEYS = new Set([
   "$schema",
+  "create",
   "item",
   "set",
   "addDependencies",
@@ -173,7 +174,14 @@ function applyPatch(patch, file) {
   checkKeys(patch, file);
   const index = registry.items.findIndex((item) => item.name === patch.item);
   if (index === -1) {
-    fail(`${file}: no registry item named "${patch.item}"`);
+    if (!patch.create) {
+      fail(`${file}: no registry item named "${patch.item}"`);
+    }
+    const item = { name: patch.item, files: [], ...(patch.set ?? {}) };
+    patchDependencies(item, patch);
+    patchFiles(item, patch);
+    registry.items.push(item);
+    return;
   }
   const before = registry.items[index];
   if (patch.legacy) {
