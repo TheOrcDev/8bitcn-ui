@@ -1,4 +1,25 @@
 import { renderElement } from "@ui-sdk/react/primitive";
+
+/**
+ * 8bitcn item. Usage (the install printed it too):
+ *
+ * import { Item, ItemContent, ItemActions, ItemTitle, ItemDescription } from "@/components/ui/8bit/item";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <Item variant="outline" role="listitem">
+ *   <ItemContent>
+ *     <ItemTitle>Slay the dragon</ItemTitle>
+ *     <ItemDescription>Reward: 500 gold</ItemDescription>
+ *   </ItemContent>
+ *   <ItemActions><Button size="sm" type="button">Accept</Button></ItemActions>
+ * </Item>
+ *
+ * Also exports: ItemMedia, ItemGroup, ItemSeparator, ItemHeader, ItemFooter.
+ * - variant: default | outline | muted. size: default | sm. ItemMedia variant: default | icon | image. Also ItemHeader, ItemFooter, ItemSeparator.
+ * - ItemGroup has role list, so give each Item role="listitem" inside it. asChild renders your own element (a link) as the item.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/item)
+ */
+
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 

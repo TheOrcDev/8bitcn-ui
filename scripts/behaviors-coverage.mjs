@@ -16,7 +16,11 @@ const allowlist = JSON.parse(
 );
 
 const allowed = new Map(allowlist.items.map((entry) => [entry.name, entry]));
+// An item that installs no code (agent-guide ships only a Markdown file)
+// has no UI to describe.
+const CODE_FILE = /\.(?:tsx?|jsx?)$/;
 const names = registry.items
+  .filter((item) => item.files?.some((file) => CODE_FILE.test(file.path)))
   .map((item) => item.name)
   .filter((name) => !name.startsWith("legacy-"));
 const known = new Set(names);

@@ -1,5 +1,24 @@
 "use client";
 
+/**
+ * 8bitcn sheet. Usage (the install printed it too):
+ *
+ * import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/8bit/sheet";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <Sheet open={open} onOpenChange={setOpen}>
+ *   <SheetTrigger asChild><Button>Open menu</Button></SheetTrigger>
+ *   <SheetContent side="left">
+ *     <SheetHeader><SheetTitle>Menu</SheetTitle><SheetDescription>Pick a destination.</SheetDescription></SheetHeader>
+ *     <SheetFooter><SheetClose asChild><Button>Close</Button></SheetClose></SheetFooter>
+ *   </SheetContent>
+ * </Sheet>
+ *
+ * - open/defaultOpen/onOpenChange(open) and modal. side="top" | "right" | "bottom" | "left" goes on SheetContent (default right) or on Sheet.
+ * - SheetContent has its own backdrop and a close button labelled "Close"; SheetClose adds another.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/sheet)
+ */
+
 import {
   DrawerBackdrop as UiDrawerBackdrop,
   DrawerClose as UiDrawerClose,
@@ -29,6 +48,28 @@ import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
 
 import "@/components/ui/8bit/styles/retro.css";
+
+/** The pixel X of the close button: one 14px square per point. */
+const CLOSE_SQUARES = [
+  [120, 152],
+  [104, 168],
+  [184, 184],
+  [88, 184],
+  [168, 104],
+  [184, 88],
+  [200, 72],
+  [200, 200],
+  [152, 120],
+  [152, 152],
+  [136, 136],
+  [120, 120],
+  [136, 136],
+  [168, 168],
+  [88, 88],
+  [72, 72],
+  [72, 200],
+  [104, 104],
+] as const;
 
 export const sheetVariants = cva("", {
   variants: {
@@ -317,114 +358,16 @@ function SheetContent({
             width={50}
             xmlns="http://www.w3.org/2000/svg"
           >
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 120 152)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 104 168)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 184 184)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 88 184)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 168 104)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 184 88)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 200 72)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 200 200)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 152 120)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 152 152)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 136 136)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 120 120)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 136 136)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 168 168)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 88 88)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 72 72)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 72 200)"
-              width={14}
-            />
-            <rect
-              height={14}
-              rx={1}
-              transform="matrix(0 -1 -1 0 104 104)"
-              width={14}
-            />
+            {CLOSE_SQUARES.map(([x, y], index) => (
+              <rect
+                height={14}
+                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list with a repeated square
+                key={index}
+                rx={1}
+                transform={`matrix(0 -1 -1 0 ${x} ${y})`}
+                width={14}
+              />
+            ))}
           </svg>
         </UiDrawerClose>
       </UiDrawerContent>

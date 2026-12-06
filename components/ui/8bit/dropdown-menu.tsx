@@ -1,5 +1,27 @@
 "use client";
 
+/**
+ * 8bitcn dropdown-menu. Usage (the install printed it too):
+ *
+ * import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/8bit/dropdown-menu";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <DropdownMenu>
+ *   <DropdownMenuTrigger asChild><Button>Account</Button></DropdownMenuTrigger>
+ *   <DropdownMenuContent>
+ *     <DropdownMenuLabel>My account</DropdownMenuLabel>
+ *     <DropdownMenuItem onSelect={() => setAction("Profile")}>Profile</DropdownMenuItem>
+ *     <DropdownMenuSeparator />
+ *     <DropdownMenuItem variant="destructive" onSelect={signOut}>Sign out</DropdownMenuItem>
+ *   </DropdownMenuContent>
+ * </DropdownMenu>
+ *
+ * Also exports: DropdownMenuPortal, DropdownMenuGroup, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent.
+ * - An item runs onSelect and closes the menu. DropdownMenuCheckboxItem (checked/onCheckedChange) and DropdownMenuRadioGroup/RadioItem (value/onValueChange) close it too.
+ * - Menu items have role menuitem.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/dropdown-menu)
+ */
+
 import {
   MenuCheckboxItem as UiMenuCheckboxItem,
   MenuContent as UiMenuContent,

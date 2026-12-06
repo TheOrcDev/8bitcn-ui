@@ -28,6 +28,8 @@
 //    CLI maps to the project's `utils` alias.
 import { dirname, posix } from "node:path";
 
+import { splitUsageHeader } from "@/lib/usage-header";
+
 const ALIAS_IMPORT = /(from\s+|import\s*\(\s*|import\s+)(["'])@\/([^"']+)\2/g;
 const SOURCE_FILE = /\.(?:tsx?|jsx?)$/;
 const RESOLVE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"];
@@ -239,26 +241,30 @@ export function styleSafeItem<T extends StyleSafeItem>(item: T): T {
     if (!SOURCE_FILE.test(file.path)) {
       return file;
     }
+    // The usage header's example isn't code: leave it as written.
+    const [before, header, after] = splitUsageHeader(file.content);
     // Classify on the source as written: its imports name shadcn parts.
-    const type = needsVerbatimAsChild(file.content, isShipped)
+    const type = needsVerbatimAsChild(before + after, isShipped)
       ? "registry:file"
       : file.type;
     const rootRelative =
       type === "registry:file" && !NON_ROOT_TARGET.test(targetOf(file));
-
-    const content = file.content.replace(
-      ALIAS_IMPORT,
-      (match, keyword: string, quote: string, rest: string) => {
-        const imported = shippedFile(rest, byPath);
-        if (imported && imported !== file) {
-          const to = withoutExtension(targetOf(imported));
-          return `${keyword}${quote}${relativeFrom(file, to)}${quote}`;
+    const relativeImports = (code: string) =>
+      code.replace(
+        ALIAS_IMPORT,
+        (match, keyword: string, quote: string, rest: string) => {
+          const imported = shippedFile(rest, byPath);
+          if (imported && imported !== file) {
+            const to = withoutExtension(targetOf(imported));
+            return `${keyword}${quote}${relativeFrom(file, to)}${quote}`;
+          }
+          return rootRelative
+            ? `${keyword}${quote}${relativeFrom(file, rest)}${quote}`
+            : match;
         }
-        return rootRelative
-          ? `${keyword}${quote}${relativeFrom(file, rest)}${quote}`
-          : match;
-      }
-    );
+      );
+
+    const content = relativeImports(before) + header + relativeImports(after);
     return { ...file, content, type };
   });
 

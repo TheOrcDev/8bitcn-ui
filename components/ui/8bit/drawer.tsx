@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * 8bitcn drawer. Usage (the install printed it too):
+ *
+ * import { Drawer, DrawerHeader, DrawerFooter, DrawerClose, DrawerTrigger, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/8bit/drawer";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <Drawer open={open} onOpenChange={setOpen}>
+ *   <DrawerTrigger asChild><Button>Open inventory</Button></DrawerTrigger>
+ *   <DrawerContent>
+ *     <DrawerHeader><DrawerTitle>Inventory</DrawerTitle><DrawerDescription>Your items.</DrawerDescription></DrawerHeader>
+ *     <DrawerFooter><DrawerClose asChild><Button>Close</Button></DrawerClose></DrawerFooter>
+ *   </DrawerContent>
+ * </Drawer>
+ *
+ * Also exports: DrawerOverlay, DrawerPortal.
+ * - open/defaultOpen/onOpenChange(open), modal, dismissible and snapPoints work as with vaul. Edge: side or direction on Drawer, or side="right" | "bottom" | "left" on DrawerContent (default bottom).
+ * - Snap points: snapPoint/onSnapPointChange (vaul names activeSnapPoint/setActiveSnapPoint). DrawerContent has no close button: add a DrawerClose.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/drawer)
+ */
+
 import {
   DrawerBackdrop as UiDrawerBackdrop,
   DrawerClose as UiDrawerClose,

@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * 8bitcn chart. Usage (the install printed it too):
+ *
+ * import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/8bit/chart";
+ * import { Bar, BarChart, XAxis } from "recharts";
+ *
+ * <ChartContainer config={{ desktop: { label: "Desktop", color: "var(--chart-1)" } }}>
+ *   <BarChart data={visitors}>
+ *     <XAxis dataKey="month" />
+ *     <ChartTooltip content={<ChartTooltipContent />} />
+ *     <Bar dataKey="desktop" fill="var(--color-desktop)" />
+ *   </BarChart>
+ * </ChartContainer>
+ *
+ * Also exports: ChartLegend, ChartLegendContent, ChartStyle.
+ * - ChartContainer wraps one recharts chart (aspect-video). Each config key becomes the CSS variable --color-<key>; use theme: { light, dark } instead of color for per-theme colors.
+ * - The chart's data (or the data prop on ChartContainer, labelKey names each point) feeds the agent snapshot. ChartTooltip and ChartLegend/ChartLegendContent must sit inside ChartContainer.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/chart)
+ */
+
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import * as React from "react";
 

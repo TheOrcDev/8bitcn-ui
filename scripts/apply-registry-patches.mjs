@@ -13,6 +13,18 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  componentPath,
+  docsFor,
+  GUIDE_ITEM,
+  GUIDE_PATH,
+  GUIDE_TARGET,
+  loadUsage,
+  syncHeaders,
+  USAGE_PATH,
+  withoutHeader,
+} from "./agent-usage.mjs";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const registryPath = join(root, "registry.json");
 const dir = join(root, "behaviors");
@@ -21,6 +33,7 @@ const LEGACY_DIR = "components/ui/8bit/legacy";
 const TRAILING_PERIOD = /\.$/;
 const KNOWN_KEYS = new Set([
   "$schema",
+  "create",
   "item",
   "set",
   "addDependencies",
@@ -49,8 +62,24 @@ const LOCAL_SPEC = /^(?:\.|\/|@\/|~\/|node:|#)/;
 const ALIAS = "@/";
 const SUPPORT_EXTENSIONS = [".ts", ".tsx"];
 const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
-const LAYER_DOCS =
-  'Built on UI SDK. Put @import "@ui-sdk/core/layer.css"; on the first line of your global CSS, above @import "tailwindcss" (the shadcn CLI can\'t place it there for you).';
+// The ui-sdk cascade layer, set up by the install itself. The shadcn CLI puts
+// `"@layer ui-sdk": {}` as `@layer ui-sdk;` on the first line of the global
+// CSS, which declares the layer before Tailwind's (so every class wins over
+// UI SDK's base rules), and adds the `@import` after the file's other
+// imports. Both are skipped when already there, and the CLI merges the keys
+// of every item it installs, so they land once.
+const UI_SDK_LAYER_CSS = {
+  "@layer ui-sdk": {},
+  '@import "@ui-sdk/core/layer.css"': {},
+};
+const UI_SDK_LAYER_KEYS = Object.keys(UI_SDK_LAYER_CSS);
+// The install notes items carried before the `css` field above set the layer
+// up, printed once per item: dropped from any item's docs. The Radix UI
+// version is named once, in the agent guide, instead.
+const OLD_DOCS = [
+  /Built on UI SDK\. Put @import "@ui-sdk\/core\/layer\.css"; on the first line of your global CSS, above @import "tailwindcss" \(the shadcn CLI can't place it there for you\)\.\s*/,
+  /The [\w-]+ version stays available as @8bitcn\/legacy-[\w-]+ for one release cycle\.\s*/,
+];
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -173,7 +202,14 @@ function applyPatch(patch, file) {
   checkKeys(patch, file);
   const index = registry.items.findIndex((item) => item.name === patch.item);
   if (index === -1) {
-    fail(`${file}: no registry item named "${patch.item}"`);
+    if (!patch.create) {
+      fail(`${file}: no registry item named "${patch.item}"`);
+    }
+    const item = { name: patch.item, files: [], ...(patch.set ?? {}) };
+    patchDependencies(item, patch);
+    patchFiles(item, patch);
+    registry.items.push(item);
+    return;
   }
   const before = registry.items[index];
   if (patch.legacy) {
@@ -220,8 +256,9 @@ const uiSdkDeps = ["@ui-sdk/react", "@ui-sdk/core"].map(
 
 function readSource(path) {
   const full = join(root, path);
+  // The usage header's example imports aren't the file's imports.
   return SOURCE_FILE.test(path) && existsSync(full)
-    ? readFileSync(full, "utf8")
+    ? withoutHeader(readFileSync(full, "utf8"))
     : "";
 }
 
@@ -365,16 +402,31 @@ function addImportedPackages(item, sources) {
   }
 }
 
+function dropOldDocs(item) {
+  if (!item.docs) {
+    return;
+  }
+  const docs = OLD_DOCS.reduce((text, old) => text.replace(old, ""), item.docs);
+  item.docs = docs.trim() || undefined;
+}
+
 function syncUiSdk(item) {
+  dropOldDocs(item);
   addSupportFiles(item);
   const sources = item.files.map((entry) => readSource(entry.path));
   if (sources.some((source) => UI_SDK_IMPORT.test(source))) {
     item.dependencies = addDeps(item.dependencies, uiSdkDeps);
-    item.docs ??= LAYER_DOCS;
+    item.css = { ...UI_SDK_LAYER_CSS, ...item.css };
   } else {
     // A legacy item that swapped its UI SDK files for Radix ones.
-    if (item.docs === LAYER_DOCS) {
-      item.docs = undefined;
+    if (item.css) {
+      // A new object: a legacy copy can share `css` with its UI SDK item.
+      const css = Object.fromEntries(
+        Object.entries(item.css).filter(
+          ([key]) => !UI_SDK_LAYER_KEYS.includes(key)
+        )
+      );
+      item.css = Object.keys(css).length > 0 ? css : undefined;
     }
     if (item.dependencies?.some(isUiSdk)) {
       item.dependencies = removeDeps(item.dependencies, UI_SDK_PACKAGES);
@@ -387,7 +439,59 @@ for (const item of registry.items) {
   syncUiSdk(item);
 }
 
+// Agent usage notes (scripts/agent-usage.mjs): the header of each listed
+// component file, its item's `docs`, and the guide file shipped with every
+// item that installs one of those files.
+const usage = loadUsage(root);
+const staleHeaders = syncHeaders(root, usage, { check });
+const headered = new Set(Object.keys(usage).map(componentPath));
+const guideFile = {
+  path: GUIDE_PATH,
+  type: "registry:file",
+  target: GUIDE_TARGET,
+};
+
+function syncAgentUsage(item) {
+  const files = item.files.filter((file) => file.path !== GUIDE_PATH);
+  // A legacy item's Radix copy (legacy/x.tsx installed as x.tsx) has no header.
+  if (files.some((file) => headered.has(file.path))) {
+    files.push(guideFile);
+  }
+  item.files = files;
+  const entry = usage[item.name];
+  if (entry && files.some((file) => file.path === componentPath(item.name))) {
+    item.docs = docsFor(item.name, entry);
+  }
+}
+
+for (const item of registry.items) {
+  syncAgentUsage(item);
+}
+
+// `@8bitcn/agent-guide` installs the guide alone (every item above ships it
+// too), for a project that wants it before or without a component.
+const guideItem = {
+  name: GUIDE_ITEM,
+  type: "registry:item",
+  title: "8bitcn guide for coding agents",
+  description:
+    "Notes for coding agents on using 8bitcn components: imports, the shadcn/Radix-style props, labels and testing. Installs components/ui/8bit/AGENTS.md.",
+  files: [guideFile],
+  docs: `8bitcn notes for coding agents: ${GUIDE_TARGET}`,
+};
+const guideIndex = registry.items.findIndex((item) => item.name === GUIDE_ITEM);
+if (guideIndex === -1) {
+  registry.items.push(guideItem);
+} else {
+  registry.items[guideIndex] = guideItem;
+}
+
 if (check) {
+  if (staleHeaders.length > 0) {
+    fail(
+      `usage headers are out of date with ${USAGE_PATH}: ${staleHeaders.join(", ")}. Run node scripts/apply-registry-patches.mjs`
+    );
+  }
   if (JSON.stringify(registry) !== JSON.stringify(JSON.parse(original))) {
     fail(
       "registry.json is out of date with behaviors/*.registry.json. Run node scripts/apply-registry-patches.mjs"

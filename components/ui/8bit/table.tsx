@@ -1,5 +1,26 @@
 "use client";
 
+/**
+ * 8bitcn table. Usage (the install printed it too):
+ *
+ * import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell, TableCaption } from "@/components/ui/8bit/table";
+ *
+ * <Table>
+ *   <TableCaption>Top players</TableCaption>
+ *   <TableHeader>
+ *     <TableRow><TableHead>Player</TableHead><TableHead>Score</TableHead></TableRow>
+ *   </TableHeader>
+ *   <TableBody>
+ *     <TableRow><TableCell>Ash</TableCell><TableCell>9001</TableCell></TableRow>
+ *   </TableBody>
+ * </Table>
+ *
+ * Also exports: TableFooter.
+ * - Plain table elements with pixel borders: every part takes its native element's props. Table also has variant: default | borderless (no pixel border) and font="normal".
+ * - Table's className goes to the <table> itself; the border wrapper around it is sized to fit.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/table)
+ */
+
 import type * as React from "react";
 
 import { type VariantProps, cva } from "class-variance-authority";

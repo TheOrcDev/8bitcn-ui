@@ -1,5 +1,22 @@
 "use client";
 
+/**
+ * 8bitcn scroll-area. Usage (the install printed it too):
+ *
+ * import { ScrollArea } from "@/components/ui/8bit/scroll-area";
+ *
+ * <ScrollArea className="h-48 w-64" aria-label="Quest log">
+ *   {quests.map((quest) => (
+ *     <p key={quest}>{quest}</p>
+ *   ))}
+ * </ScrollArea>
+ *
+ * Also exports: ScrollBar.
+ * - Give it a fixed size with className; content taller than that scrolls. type ("hover" by default) and scrollHideDelay work as with Radix.
+ * - aria-label (or aria-labelledby) moves to the scrolling viewport, which becomes a region landmark. It renders a vertical ScrollBar itself.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/scroll-area)
+ */
+
 import {
   ScrollAreaContent as UiScrollAreaContent,
   ScrollAreaCorner as UiScrollAreaCorner,

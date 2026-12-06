@@ -1,5 +1,26 @@
 "use client";
 
+/**
+ * 8bitcn radio-group. Usage (the install printed it too):
+ *
+ * import { RadioGroup, RadioGroupItem } from "@/components/ui/8bit/radio-group";
+ *
+ * <RadioGroup value={level} onValueChange={setLevel} aria-label="Difficulty">
+ *   <div className="flex items-center gap-2">
+ *     <RadioGroupItem value="easy" aria-label="Easy" />
+ *     <span>Easy</span>
+ *   </div>
+ *   <div className="flex items-center gap-2">
+ *     <RadioGroupItem value="hard" aria-label="Hard" />
+ *     <span>Hard</span>
+ *   </div>
+ * </RadioGroup>
+ *
+ * - value/defaultValue/onValueChange(value: string); "" (or no value) checks nothing, and clearing reports "". Also disabled, required, name, loop. dir and orientation are ignored.
+ * - The group has role radiogroup and each RadioGroupItem (value is required) role radio: name each item with aria-label.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/radio-group)
+ */
+
 import {
   Radio,
   RadioIndicator,

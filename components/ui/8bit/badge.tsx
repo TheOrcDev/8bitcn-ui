@@ -1,5 +1,18 @@
 import { type VariantProps, cva } from "class-variance-authority";
 
+/**
+ * 8bitcn badge. Usage (the install printed it too):
+ *
+ * import { Badge } from "@/components/ui/8bit/badge";
+ *
+ * <Badge variant="secondary">New</Badge>
+ * <Badge variant="destructive" font="normal">Boss</Badge>
+ *
+ * - variant: default | destructive | outline | secondary. font="normal" drops the pixel font.
+ * - Colour, border, text and rounded classes in className go to the badge itself; the rest (spacing, size) go to the wrapper.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/badge)
+ */
+
 import { cn } from "@/lib/utils";
 
 import { Badge as ShadcnBadge } from "@/components/ui/badge";

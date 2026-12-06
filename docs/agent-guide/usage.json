@@ -1,0 +1,394 @@
+{
+  "$comment": "One source for the usage header at the top of each components/ui/8bit/<name>.tsx and its registry item's docs (printed after install). Edit here, then run pnpm registry:patch. Keys: use (a short working example, JSX), also (other 8bit files the example imports from), imports (extra import lines), notes (one line each, props and gotchas an agent would otherwise read the source for).",
+  "components": {
+    "accordion": {
+      "use": "<Accordion type=\"single\" collapsible value={open} onValueChange={setOpen}>\n  <AccordionItem value=\"rules\">\n    <AccordionTrigger>Game rules</AccordionTrigger>\n    <AccordionContent>Three lives, no continues.</AccordionContent>\n  </AccordionItem>\n</Accordion>",
+      "notes": [
+        "type=\"single\": value/onValueChange(value: string), \"\" when all are closed; collapsible (lets the open item close) defaults to false. type=\"multiple\": string[]. defaultValue and disabled work too.",
+        "Without type it is UI SDK style: values are string[], set multiple. A closed AccordionContent unmounts unless keepMounted (or forceMount)."
+      ]
+    },
+    "alert": {
+      "use": "<Alert variant=\"destructive\">\n  <AlertTitle>Save failed</AlertTitle>\n  <AlertDescription>Check your connection and try again.</AlertDescription>\n</Alert>",
+      "notes": [
+        "variant: default | destructive. font=\"normal\" drops the pixel font. Root has role alert.",
+        "An svg as a direct child of Alert shows as the icon, left of the title."
+      ]
+    },
+    "alert-dialog": {
+      "use": "<AlertDialog open={open} onOpenChange={setOpen}>\n  <AlertDialogTrigger><Button variant=\"destructive\">Delete save</Button></AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader><AlertDialogTitle>Delete this save?</AlertDialogTitle><AlertDialogDescription>This cannot be undone.</AlertDialogDescription></AlertDialogHeader>\n    <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={deleteSave}>Delete</AlertDialogAction></AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>",
+      "also": ["button"],
+      "notes": [
+        "open/defaultOpen/onOpenChange(open). AlertDialogTrigger renders its child as the trigger (asChild is on by default). AlertDialogContent renders its own backdrop.",
+        "AlertDialogAction and AlertDialogCancel both close the dialog; Action's onClick runs first. Put Cancel first so it gets the initial focus."
+      ]
+    },
+    "avatar": {
+      "use": "<Avatar>\n  <AvatarImage src=\"/avatars/hero.png\" alt=\"Hero\" />\n  <AvatarFallback>HE</AvatarFallback>\n</Avatar>",
+      "notes": [
+        "variant: pixel (default, round pixel frame) | default | retro (both square frame). font=\"normal\" drops the pixel font.",
+        "Default size is size-10: pass className (size-16) to resize. AvatarFallback shows while there is no loaded image; delay (or delayMs) postpones it."
+      ]
+    },
+    "badge": {
+      "use": "<Badge variant=\"secondary\">New</Badge>\n<Badge variant=\"destructive\" font=\"normal\">Boss</Badge>",
+      "notes": [
+        "variant: default | destructive | outline | secondary. font=\"normal\" drops the pixel font.",
+        "Colour, border, text and rounded classes in className go to the badge itself; the rest (spacing, size) go to the wrapper."
+      ]
+    },
+    "breadcrumb": {
+      "use": "<Breadcrumb>\n  <BreadcrumbList>\n    <BreadcrumbItem><BreadcrumbLink href=\"/\">Home</BreadcrumbLink></BreadcrumbItem>\n    <BreadcrumbSeparator />\n    <BreadcrumbItem><BreadcrumbPage>Quests</BreadcrumbPage></BreadcrumbItem>\n  </BreadcrumbList>\n</Breadcrumb>",
+      "notes": [
+        "BreadcrumbLink renders an <a href>; asChild renders your router link instead. BreadcrumbPage is the current page (aria-current=\"page\", not a link).",
+        "BreadcrumbEllipsis marks collapsed crumbs. The nav is named \"breadcrumb\"."
+      ]
+    },
+    "button": {
+      "use": "<Button onClick={save}>Save</Button>\n<Button variant=\"outline\" size=\"sm\" type=\"button\">Cancel</Button>\n<Button asChild><Link href=\"/play\">Play</Link></Button>",
+      "imports": ["import Link from \"next/link\";"],
+      "notes": [
+        "variant: default | destructive | outline | secondary | ghost | link. size: default | sm | lg | icon. font=\"normal\" drops the pixel font.",
+        "Defaults to type=\"submit\" like a native button: use type=\"button\" for other buttons inside a form.",
+        "asChild (or render={<Link />}) renders your element with the button's look."
+      ]
+    },
+    "button-group": {
+      "use": "<ButtonGroup aria-label=\"Game actions\">\n  <Button type=\"button\" onClick={save}>Save</Button>\n  <Button type=\"button\" onClick={load}>Load</Button>\n</ButtonGroup>",
+      "also": ["button"],
+      "notes": [
+        "The group is a toolbar (role toolbar, aria-label names it): 8bit Buttons placed directly in it become one tab stop with arrow keys between them. orientation: horizontal | vertical.",
+        "A Button with asChild (a link) stays as it is. ButtonGroupSeparator and ButtonGroupText go between the buttons."
+      ]
+    },
+    "calendar": {
+      "use": "<Calendar mode=\"single\" selected={date} onSelect={setDate} disabled={{ before: new Date() }} />",
+      "notes": [
+        "mode: single | multiple | range. selected/onSelect take a Date, a Date[] or { from, to? }; onSelect gets undefined when cleared. Pass selected to control it, omit it to leave it uncontrolled.",
+        "disabled takes react-day-picker matchers (a Date, a list, { before }, { after }, { from, to }, { dayOfWeek }, a function) or true. Also month/onMonthChange, numberOfMonths, captionLayout=\"dropdown\"."
+      ]
+    },
+    "card": {
+      "use": "<Card>\n  <CardHeader>\n    <CardTitle>Quest log</CardTitle>\n    <CardDescription>3 quests active</CardDescription>\n  </CardHeader>\n  <CardContent>Slay the dragon.</CardContent>\n  <CardFooter>Reward: 500 gold</CardFooter>\n</Card>",
+      "notes": [
+        "font=\"normal\" drops the pixel font (retro is the default); pass it to each part you want to change, it is not inherited.",
+        "Also exports CardAction for a control in the header's corner."
+      ]
+    },
+    "carousel": {
+      "use": "<Carousel aria-label=\"Screenshots\" opts={{ loop: true }} onPageChange={(page) => setPage(page)}>\n  <CarouselContent>\n    <CarouselItem>Level 1</CarouselItem>\n    <CarouselItem>Level 2</CarouselItem>\n  </CarouselContent>\n  <CarouselPrevious />\n  <CarouselNext />\n</Carousel>",
+      "notes": [
+        "UI SDK pages count from 1: page/defaultPage/onPageChange(page: number, details). opts (loop, align, axis, startIndex, ...) and setApi (snaps from 0) still work; embla plugins don't.",
+        "Autoplay: defaultPlaying and interval on Carousel, plus CarouselPlayToggle. Previous/Next sit outside the carousel's edges (labels \"Previous slide\"/\"Next slide\"): leave margin."
+      ]
+    },
+    "chart": {
+      "use": "<ChartContainer config={{ desktop: { label: \"Desktop\", color: \"var(--chart-1)\" } }}>\n  <BarChart data={visitors}>\n    <XAxis dataKey=\"month\" />\n    <ChartTooltip content={<ChartTooltipContent />} />\n    <Bar dataKey=\"desktop\" fill=\"var(--color-desktop)\" />\n  </BarChart>\n</ChartContainer>",
+      "imports": ["import { Bar, BarChart, XAxis } from \"recharts\";"],
+      "notes": [
+        "ChartContainer wraps one recharts chart (aspect-video). Each config key becomes the CSS variable --color-<key>; use theme: { light, dark } instead of color for per-theme colors.",
+        "The chart's data (or the data prop on ChartContainer, labelKey names each point) feeds the agent snapshot. ChartTooltip and ChartLegend/ChartLegendContent must sit inside ChartContainer."
+      ]
+    },
+    "checkbox": {
+      "use": "<Checkbox id=\"terms\" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} />\n<Label htmlFor=\"terms\">I accept the terms</Label>",
+      "also": ["label"],
+      "notes": [
+        "checked: true | false | \"indeterminate\". Also defaultChecked, disabled, required, name, value."
+      ]
+    },
+    "collapsible": {
+      "use": "<Collapsible open={open} onOpenChange={setOpen}>\n  <CollapsibleTrigger asChild><Button>Toggle inventory</Button></CollapsibleTrigger>\n  <CollapsibleContent>Potion x3, Sword x1</CollapsibleContent>\n</Collapsible>",
+      "also": ["button"],
+      "notes": [
+        "open/defaultOpen/onOpenChange(open) and disabled. A closed CollapsibleContent unmounts unless keepMounted (or forceMount)."
+      ]
+    },
+    "command": {
+      "use": "<CommandDialog open={open} onOpenChange={setOpen}>\n  <CommandInput placeholder=\"Search...\" />\n  <CommandList>\n    <CommandEmpty>No results.</CommandEmpty>\n    <CommandGroup heading=\"Go to\">\n      <CommandItem onSelect={() => go(\"Quests\")}>Quests</CommandItem>\n    </CommandGroup>\n  </CommandList>\n</CommandDialog>",
+      "notes": [
+        "CommandInput filters the items as you type. CommandItem onSelect(value) gets its value (its text when it has none).",
+        "Use <Command> instead of <CommandDialog> for an inline list. Open the dialog yourself for a shortcut: a keydown listener for Ctrl/Cmd+K that calls setOpen(true)."
+      ]
+    },
+    "context-menu": {
+      "use": "<ContextMenu>\n  <ContextMenuTrigger>Right-click the map</ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuItem onSelect={() => setAction(\"Ping\")}>Ping</ContextMenuItem>\n    <ContextMenuSeparator />\n    <ContextMenuItem onSelect={removeMarker}>Remove marker</ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>",
+      "notes": [
+        "ContextMenuTrigger is a span that opens on right-click, long press or Shift+F10; asChild uses your element. ContextMenu takes onOpenChange(open) and modal.",
+        "ContextMenuCheckboxItem (checked/onCheckedChange) and ContextMenuRadioItem (inside ContextMenuRadioGroup) close the menu on select; closeOnSelect={false} keeps it open."
+      ]
+    },
+    "dialog": {
+      "use": "<Dialog open={open} onOpenChange={setOpen}>\n  <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>Settings</DialogTitle>\n      <DialogDescription>Change your profile.</DialogDescription>\n    </DialogHeader>\n    <DialogFooter><Button onClick={() => setOpen(false)}>Save</Button></DialogFooter>\n  </DialogContent>\n</Dialog>",
+      "also": ["button"],
+      "notes": [
+        "open/defaultOpen/onOpenChange(open) and modal as with Radix. DialogContent has its own close button and backdrop; DialogClose asChild closes too."
+      ]
+    },
+    "drawer": {
+      "use": "<Drawer open={open} onOpenChange={setOpen}>\n  <DrawerTrigger asChild><Button>Open inventory</Button></DrawerTrigger>\n  <DrawerContent>\n    <DrawerHeader><DrawerTitle>Inventory</DrawerTitle><DrawerDescription>Your items.</DrawerDescription></DrawerHeader>\n    <DrawerFooter><DrawerClose asChild><Button>Close</Button></DrawerClose></DrawerFooter>\n  </DrawerContent>\n</Drawer>",
+      "also": ["button"],
+      "notes": [
+        "open/defaultOpen/onOpenChange(open), modal, dismissible and snapPoints work as with vaul. Edge: side or direction on Drawer, or side=\"right\" | \"bottom\" | \"left\" on DrawerContent (default bottom).",
+        "Snap points: snapPoint/onSnapPointChange (vaul names activeSnapPoint/setActiveSnapPoint). DrawerContent has no close button: add a DrawerClose."
+      ]
+    },
+    "dropdown-menu": {
+      "use": "<DropdownMenu>\n  <DropdownMenuTrigger asChild><Button>Account</Button></DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuLabel>My account</DropdownMenuLabel>\n    <DropdownMenuItem onSelect={() => setAction(\"Profile\")}>Profile</DropdownMenuItem>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem variant=\"destructive\" onSelect={signOut}>Sign out</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>",
+      "also": ["button"],
+      "notes": [
+        "An item runs onSelect and closes the menu. DropdownMenuCheckboxItem (checked/onCheckedChange) and DropdownMenuRadioGroup/RadioItem (value/onValueChange) close it too.",
+        "Menu items have role menuitem."
+      ]
+    },
+    "empty": {
+      "use": "<Empty>\n  <EmptyHeader>\n    <EmptyMedia variant=\"icon\"><InboxIcon size={24} /></EmptyMedia>\n    <EmptyTitle>No quests yet</EmptyTitle>\n    <EmptyDescription>Accept a quest to see it here.</EmptyDescription>\n  </EmptyHeader>\n  <EmptyContent><Button>Find quests</Button></EmptyContent>\n</Empty>",
+      "also": ["button", "icons"],
+      "notes": [
+        "EmptyMedia variant: default (bare) | icon (framed box, size-12). font=\"normal\" on Empty drops the pixel font.",
+        "EmptyContent holds the actions below the header."
+      ]
+    },
+    "enemy-health-display": {
+      "use": "<EnemyHealthDisplay enemyName=\"Goblin King\" level={12} currentHealth={850} maxHealth={1000} />",
+      "imports": [
+        "import EnemyHealthDisplay from \"@/components/ui/8bit/enemy-health-display\";"
+      ],
+      "notes": [
+        "Default export. enemyName, currentHealth and maxHealth are required. Without onHealthChange, currentHealth is a reading the display follows when it changes.",
+        "Pass onHealthChange(health, details) to control it. showLevel, showHealthText, healthBarVariant (retro | default), size (sm | md | lg), textColor (red, orange, yellow, green, blue, purple).",
+        "healthBarColor is ignored: the bar is always red. The bar is a progressbar; HP at 0 marks the name as defeated."
+      ]
+    },
+    "health-bar": {
+      "use": "<HealthBar value={hp} max={100} variant=\"retro\" />",
+      "imports": ["import HealthBar from \"@/components/ui/8bit/health-bar\";"],
+      "notes": [
+        "Default export. value is clamped to 0..max (max defaults to 100). variant: retro (20 segments) | default (smooth fill, used when left out).",
+        "Without onValueChange the bar follows value; with onValueChange(value, details) it is controlled. defaultValue starts it uncontrolled.",
+        "Pulses at lowThreshold percent or under (default 30). A h-* class in className sets the height (default h-2). Role progressbar, aria-label \"Health\"."
+      ]
+    },
+    "hover-card": {
+      "use": "<HoverCard>\n  <HoverCardTrigger><a href=\"/players/1\">Player One</a></HoverCardTrigger>\n  <HoverCardContent>Level 12 mage, 340 wins.</HoverCardContent>\n</HoverCard>",
+      "notes": [
+        "Opens when the pointer rests on the trigger or keyboard focus stays on it. delay (or openDelay) defaults to 600 ms, closeDelay to 300 ms. Also open/defaultOpen/onOpenChange(open).",
+        "HoverCardTrigger renders its only child (asChild is on by default); the trigger is an <a> by default, so give it an href."
+      ]
+    },
+    "icons": {
+      "use": "<HomeIcon size={24} className=\"text-primary\" />\n<SearchIcon />",
+      "notes": [
+        "Each icon is named <Name>Icon (HomeIcon, SearchIcon, ...) and takes only size (a number in px, default 16) and className."
+      ]
+    },
+    "input": {
+      "use": "<Label htmlFor=\"name\">Display name</Label>\n<Input id=\"name\" value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Player One\" />",
+      "also": ["label"],
+      "notes": [
+        "Every native input prop works (type, required, aria-invalid, ...). onValueChange(value) is there too."
+      ]
+    },
+    "input-otp": {
+      "use": "<InputOTP maxLength={4} pattern=\"digits\" value={code} onChange={setCode} onComplete={verify} aria-label=\"PIN\">\n  <InputOTPGroup>\n    <InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /><InputOTPSlot index={3} />\n  </InputOTPGroup>\n</InputOTP>",
+      "notes": [
+        "maxLength is required and needs one InputOTPSlot per index. onChange(value: string) on every change (onValueChange works too), onComplete(value: string) once every slot is filled.",
+        "pattern: \"digits\" | \"letters\" | \"alphanumeric\", a RegExp, or a regex source string tested per character. id and aria-* go to the one real input. InputOTPSeparator goes between groups."
+      ]
+    },
+    "item": {
+      "use": "<Item variant=\"outline\" role=\"listitem\">\n  <ItemContent>\n    <ItemTitle>Slay the dragon</ItemTitle>\n    <ItemDescription>Reward: 500 gold</ItemDescription>\n  </ItemContent>\n  <ItemActions><Button size=\"sm\" type=\"button\">Accept</Button></ItemActions>\n</Item>",
+      "also": ["button"],
+      "notes": [
+        "variant: default | outline | muted. size: default | sm. ItemMedia variant: default | icon | image. Also ItemHeader, ItemFooter, ItemSeparator.",
+        "ItemGroup has role list, so give each Item role=\"listitem\" inside it. asChild renders your own element (a link) as the item."
+      ]
+    },
+    "kbd": {
+      "use": "<KbdGroup>\n  <Kbd>Ctrl</Kbd>\n  <Kbd>K</Kbd>\n</KbdGroup>",
+      "notes": [
+        "Kbd renders a <kbd> with pixel font; KbdGroup lays several keys in a row. Inside a TooltipContent the keys restyle themselves."
+      ]
+    },
+    "label": {
+      "use": "<Label htmlFor=\"email\">Email</Label>\n<Input id=\"email\" type=\"email\" />",
+      "also": ["input"],
+      "notes": [
+        "htmlFor names the control with that id: Input, Textarea, Checkbox, Switch, a SelectTrigger."
+      ]
+    },
+    "mana-bar": {
+      "use": "<ManaBar value={mp} max={50} variant=\"retro\" />",
+      "imports": ["import ManaBar from \"@/components/ui/8bit/mana-bar\";"],
+      "notes": [
+        "Default export, same props as HealthBar with a blue fill: value is clamped to 0..max (default 100), variant retro | default (smooth, when left out).",
+        "Without onValueChange the bar follows value; with onValueChange(value, details) it is controlled. A h-* class in className sets the height. Role progressbar, aria-label \"Mana\"."
+      ]
+    },
+    "menubar": {
+      "use": "<Menubar>\n  <MenubarMenu>\n    <MenubarTrigger>File</MenubarTrigger>\n    <MenubarContent>\n      <MenubarItem onSelect={newGame}>New game <MenubarShortcut>Ctrl+N</MenubarShortcut></MenubarItem>\n      <MenubarItem onSelect={quit}>Quit</MenubarItem>\n    </MenubarContent>\n  </MenubarMenu>\n</Menubar>",
+      "notes": [
+        "Menubar takes loop, disabled, modal, orientation. Each MenubarMenu takes open/defaultOpen/onOpenChange(open); Radix's value/onValueChange on Menubar and MenubarMenu are ignored.",
+        "MenubarCheckboxItem (checked/onCheckedChange) and MenubarRadioItem (inside MenubarRadioGroup) close the menu on select; closeOnSelect={false} keeps it open. The bar has role menubar."
+      ]
+    },
+    "navigation-menu": {
+      "use": "<NavigationMenu>\n  <NavigationMenuList>\n    <NavigationMenuItem value=\"learn\">\n      <NavigationMenuTrigger>Learn</NavigationMenuTrigger>\n      <NavigationMenuContent><NavigationMenuLink href=\"/docs\">Docs</NavigationMenuLink></NavigationMenuContent>\n    </NavigationMenuItem>\n    <NavigationMenuItem><NavigationMenuLink href=\"/blog\">Blog</NavigationMenuLink></NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>",
+      "notes": [
+        "value/defaultValue/onValueChange(value: string): the open item's value, \"\" when closed. orientation and delayDuration work; viewport={false} drops the shared viewport.",
+        "NavigationMenuLink is an <a>: current (or active) marks the page, render={<Link href=\"...\" />} (or asChild) swaps the element. It takes no onSelect: use onClick."
+      ]
+    },
+    "pagination": {
+      "use": "<Pagination page={page} pageCount={10} onPageChange={setPage}>\n  <PaginationContent>\n    <PaginationItem><PaginationPrevious /></PaginationItem>\n    <PaginationItem><PaginationLink>1</PaginationLink></PaginationItem>\n    <PaginationItem><PaginationLink>2</PaginationLink></PaginationItem>\n    <PaginationItem><PaginationNext /></PaginationItem>\n  </PaginationContent>\n</Pagination>",
+      "notes": [
+        "With pageCount (or total and pageSize) it holds the page: page/defaultPage/onPageChange(page: number, details), from 1. A PaginationLink's page is its numeric child or a page prop.",
+        "Without pageCount or total it is static markup: set isActive and href on each PaginationLink. In stateful mode use getHref on Pagination for link URLs; a per-link href is dropped."
+      ]
+    },
+    "popover": {
+      "use": "<Popover open={open} onOpenChange={setOpen}>\n  <PopoverTrigger asChild><Button>Filters</Button></PopoverTrigger>\n  <PopoverContent>\n    <Label htmlFor=\"min\">Min level</Label>\n    <Input id=\"min\" type=\"number\" />\n  </PopoverContent>\n</Popover>",
+      "also": ["button", "input", "label"],
+      "notes": [
+        "open/defaultOpen/onOpenChange(open) and modal. PopoverContent takes side, align (default center) and sideOffset.",
+        "PopoverAnchor positions the content against another element instead of the trigger."
+      ]
+    },
+    "progress": {
+      "use": "<Progress value={60} variant=\"retro\" />",
+      "notes": [
+        "value from min (0) to max (100); null or no value shows an empty indeterminate bar. variant: default (smooth) | retro (20 squares). progressBg sets the fill class, e.g. \"bg-green-500\".",
+        "A h-* class in className sets the height (default h-2)."
+      ]
+    },
+    "radio-group": {
+      "use": "<RadioGroup value={level} onValueChange={setLevel} aria-label=\"Difficulty\">\n  <div className=\"flex items-center gap-2\">\n    <RadioGroupItem value=\"easy\" aria-label=\"Easy\" />\n    <span>Easy</span>\n  </div>\n  <div className=\"flex items-center gap-2\">\n    <RadioGroupItem value=\"hard\" aria-label=\"Hard\" />\n    <span>Hard</span>\n  </div>\n</RadioGroup>",
+      "notes": [
+        "value/defaultValue/onValueChange(value: string); \"\" (or no value) checks nothing, and clearing reports \"\". Also disabled, required, name, loop. dir and orientation are ignored.",
+        "The group has role radiogroup and each RadioGroupItem (value is required) role radio: name each item with aria-label."
+      ]
+    },
+    "resizable": {
+      "use": "<ResizablePanelGroup orientation=\"horizontal\" className=\"h-48\" onLayoutCommit={setLayout}>\n  <ResizablePanel defaultSize={30} minSize={15}>Menu</ResizablePanel>\n  <ResizableHandle withHandle aria-label=\"Resize panels\" />\n  <ResizablePanel defaultSize={70}>Map</ResizablePanel>\n</ResizablePanelGroup>",
+      "notes": [
+        "orientation (or the older direction), autoSaveId. Layouts are number[] in percent: onLayoutChange(layout) on every frame, onLayoutCommit(layout) when a drag ends.",
+        "Panels take defaultSize, minSize, maxSize, collapsible, collapsedSize (numbers are percent, or \"240px\"). The handle has role separator: name it with aria-label. Give the group a height."
+      ]
+    },
+    "scroll-area": {
+      "use": "<ScrollArea className=\"h-48 w-64\" aria-label=\"Quest log\">\n  {quests.map((quest) => (\n    <p key={quest}>{quest}</p>\n  ))}\n</ScrollArea>",
+      "notes": [
+        "Give it a fixed size with className; content taller than that scrolls. type (\"hover\" by default) and scrollHideDelay work as with Radix.",
+        "aria-label (or aria-labelledby) moves to the scrolling viewport, which becomes a region landmark. It renders a vertical ScrollBar itself."
+      ]
+    },
+    "select": {
+      "use": "<Label htmlFor=\"theme\">Theme</Label>\n<Select value={theme} onValueChange={setTheme}>\n  <SelectTrigger id=\"theme\"><SelectValue placeholder=\"Pick a theme\" /></SelectTrigger>\n  <SelectContent>\n    <SelectItem value=\"Light\">Light</SelectItem>\n    <SelectItem value=\"Dark\">Dark</SelectItem>\n  </SelectContent>\n</Select>",
+      "also": ["label"],
+      "notes": [
+        "onValueChange(value: string); value \"\" shows the placeholder. Also defaultValue, open/onOpenChange, name, required, disabled.",
+        "The trigger has role combobox and the items role option. SelectFieldLabel inside Select also names it."
+      ]
+    },
+    "separator": {
+      "use": "<p>Quests</p>\n<Separator className=\"my-4\" />\n<p>Inventory</p>",
+      "notes": [
+        "orientation: horizontal (default) | vertical; a vertical one fills its parent's height, so the parent needs one.",
+        "decorative defaults to true (no role). Pass decorative={false} for a semantic separator (role separator)."
+      ]
+    },
+    "sheet": {
+      "use": "<Sheet open={open} onOpenChange={setOpen}>\n  <SheetTrigger asChild><Button>Open menu</Button></SheetTrigger>\n  <SheetContent side=\"left\">\n    <SheetHeader><SheetTitle>Menu</SheetTitle><SheetDescription>Pick a destination.</SheetDescription></SheetHeader>\n    <SheetFooter><SheetClose asChild><Button>Close</Button></SheetClose></SheetFooter>\n  </SheetContent>\n</Sheet>",
+      "also": ["button"],
+      "notes": [
+        "open/defaultOpen/onOpenChange(open) and modal. side=\"top\" | \"right\" | \"bottom\" | \"left\" goes on SheetContent (default right) or on Sheet.",
+        "SheetContent has its own backdrop and a close button labelled \"Close\"; SheetClose adds another."
+      ]
+    },
+    "skeleton": {
+      "use": "<Skeleton className=\"h-4 w-40\" />\n<Skeleton className=\"size-12\" />",
+      "notes": [
+        "A pulsing pixel-framed placeholder with no intrinsic size: give it dimensions in className."
+      ]
+    },
+    "slider": {
+      "use": "<Label htmlFor=\"volume\">Volume</Label>\n<Slider id=\"volume\" value={volume} onValueChange={setVolume} max={100} step={1} />",
+      "also": ["label"],
+      "notes": [
+        "value/defaultValue are a number or the Radix-era [n]; onValueChange(value) and onValueCommit(value) get the shape you passed. A two-number array makes a range with two thumbs.",
+        "id goes on the thumb (role slider) and Label htmlFor names it from the label's text, read once after mount; aria-label works too. Also min, max, step, disabled, name."
+      ]
+    },
+    "spinner": {
+      "use": "<Spinner />\n<Spinner variant=\"diamond\" className=\"size-6\" />",
+      "notes": [
+        "variant: classic (default, size-5, spins) | diamond (size-4, pixels blink in turn). Resize with className (size-*); colour follows currentColor.",
+        "It is an svg with role status and aria-label \"Loading\"; other svg props pass through."
+      ]
+    },
+    "switch": {
+      "use": "<Switch id=\"email-notifications\" checked={on} onCheckedChange={setOn} />\n<Label htmlFor=\"email-notifications\">Email notifications</Label>",
+      "also": ["label"],
+      "notes": [
+        "checked/defaultChecked/onCheckedChange(checked: boolean), disabled, name. Role switch."
+      ]
+    },
+    "table": {
+      "use": "<Table>\n  <TableCaption>Top players</TableCaption>\n  <TableHeader>\n    <TableRow><TableHead>Player</TableHead><TableHead>Score</TableHead></TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow><TableCell>Ash</TableCell><TableCell>9001</TableCell></TableRow>\n  </TableBody>\n</Table>",
+      "notes": [
+        "Plain table elements with pixel borders: every part takes its native element's props. Table also has variant: default | borderless (no pixel border) and font=\"normal\".",
+        "Table's className goes to the <table> itself; the border wrapper around it is sized to fit."
+      ]
+    },
+    "tabs": {
+      "use": "<Tabs defaultValue=\"profile\">\n  <TabsList>\n    <TabsTrigger value=\"profile\">Profile</TabsTrigger>\n    <TabsTrigger value=\"preferences\">Preferences</TabsTrigger>\n  </TabsList>\n  <TabsContent value=\"profile\">...</TabsContent>\n  <TabsContent value=\"preferences\">...</TabsContent>\n</Tabs>",
+      "notes": [
+        "value/defaultValue/onValueChange(value: string), orientation, activationMode as with Radix. A hidden panel unmounts unless keepMounted (or forceMount): keep form state in the parent."
+      ]
+    },
+    "textarea": {
+      "use": "<Label htmlFor=\"bio\">Bio</Label>\n<Textarea id=\"bio\" value={bio} onChange={(e) => setBio(e.target.value)} placeholder=\"Tell us about your hero\" />",
+      "also": ["label"],
+      "notes": [
+        "Every native textarea prop works (rows, maxLength, required, aria-invalid, ...). onValueChange(value, details) is there too. value/defaultValue are held as a string."
+      ]
+    },
+    "toast": {
+      "use": "toast(\"Saved\", { description: \"Your settings are stored.\" });",
+      "notes": [
+        "Call toast() from a client event handler. It mounts its own region the first time it runs: no Toaster needed in your layout. Render <Toaster side=\"top\" align=\"center\" /> yourself only to move it.",
+        "toast.dismiss(id) closes one; toast() returns the id."
+      ]
+    },
+    "toggle": {
+      "use": "<Toggle pressed={bold} onPressedChange={setBold} aria-label=\"Bold\">B</Toggle>",
+      "notes": [
+        "pressed/defaultPressed/onPressedChange(pressed: boolean), disabled as with Radix. It is a button with aria-pressed; an icon-only toggle needs an aria-label.",
+        "variant: default | outline. size: default | sm | lg. asChild renders your element."
+      ]
+    },
+    "toggle-group": {
+      "use": "<ToggleGroup type=\"single\" value={align} onValueChange={setAlign} aria-label=\"Text alignment\">\n  <ToggleGroupItem value=\"left\">Left</ToggleGroupItem>\n  <ToggleGroupItem value=\"center\">Center</ToggleGroupItem>\n  <ToggleGroupItem value=\"right\">Right</ToggleGroupItem>\n</ToggleGroup>",
+      "notes": [
+        "type is required. single: value is a string, onValueChange(value: string) reports \"\" when nothing is pressed, items have role radio. multiple: value is string[], onValueChange(value: string[]), items are aria-pressed buttons.",
+        "Also defaultValue, disabled, orientation, loop. size and variant on the group style every item. dir and rovingFocus are ignored."
+      ]
+    },
+    "tooltip": {
+      "use": "<Tooltip>\n  <TooltipTrigger><Button size=\"icon\" type=\"button\" aria-label=\"Username help\">?</Button></TooltipTrigger>\n  <TooltipContent>3 to 16 letters or digits</TooltipContent>\n</Tooltip>",
+      "also": ["button"],
+      "notes": [
+        "Opens on hover and on keyboard focus. TooltipTrigger renders its only child as the trigger (asChild is on by default). No TooltipProvider needed; delayDuration works on Tooltip.",
+        "The content has role tooltip and stays in the page with hidden while closed."
+      ]
+    },
+    "xp-bar": {
+      "use": "<XpBar value={xp} max={1000} variant=\"retro\" levelUpMessage=\"LEVEL UP!\" />",
+      "imports": ["import XpBar from \"@/components/ui/8bit/xp-bar\";"],
+      "notes": [
+        "Default export. value is clamped to 0..max (default 100) and the bar shows levelUpMessage (default \"LEVEL UP!\") and pulses when full. variant: retro | default (smooth, when left out).",
+        "Without onValueChange the bar follows value; with onValueChange(value, details) it is controlled. The track is always h-2; className sizes the outer box. Role progressbar, aria-label \"XP\"."
+      ]
+    }
+  }
+}

@@ -1,5 +1,25 @@
 import { type VariantProps, cva } from "class-variance-authority";
 
+/**
+ * 8bitcn card. Usage (the install printed it too):
+ *
+ * import { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
+ *
+ * <Card>
+ *   <CardHeader>
+ *     <CardTitle>Quest log</CardTitle>
+ *     <CardDescription>3 quests active</CardDescription>
+ *   </CardHeader>
+ *   <CardContent>Slay the dragon.</CardContent>
+ *   <CardFooter>Reward: 500 gold</CardFooter>
+ * </Card>
+ *
+ * Also exports: CardAction.
+ * - font="normal" drops the pixel font (retro is the default); pass it to each part you want to change, it is not inherited.
+ * - Also exports CardAction for a control in the header's corner.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/card)
+ */
+
 import { cn } from "@/lib/utils";
 
 import {

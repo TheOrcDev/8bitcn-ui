@@ -1,5 +1,26 @@
 "use client";
 
+/**
+ * 8bitcn select. Usage (the install printed it too):
+ *
+ * import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/8bit/select";
+ * import { Label } from "@/components/ui/8bit/label";
+ *
+ * <Label htmlFor="theme">Theme</Label>
+ * <Select value={theme} onValueChange={setTheme}>
+ *   <SelectTrigger id="theme"><SelectValue placeholder="Pick a theme" /></SelectTrigger>
+ *   <SelectContent>
+ *     <SelectItem value="Light">Light</SelectItem>
+ *     <SelectItem value="Dark">Dark</SelectItem>
+ *   </SelectContent>
+ * </Select>
+ *
+ * Also exports: SelectFieldLabel, SelectGroup, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator.
+ * - onValueChange(value: string); value "" shows the placeholder. Also defaultValue, open/onOpenChange, name, required, disabled.
+ * - The trigger has role combobox and the items role option. SelectFieldLabel inside Select also names it.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/select)
+ */
+
 import {
   SelectContent as UiSelectContent,
   SelectGroup as UiSelectGroup,

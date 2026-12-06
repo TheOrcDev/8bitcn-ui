@@ -9,6 +9,62 @@ Install the default UI SDK version (`@8bitcn/dialog`) for the bridge. The Radix 
 
 ## Turn on the bridge in your app
 
+Install `@8bitcn/agent` to add the dev-only bridge and a headless check CLI to your project:
+
+```bash
+pnpm dlx shadcn@latest add @8bitcn/agent
+```
+
+Render `<AgentBridge />` once in your root layout, next to `{children}`:
+
+```tsx title="app/layout.tsx"
+import { AgentBridge } from "@/components/ui/8bit/agent";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <AgentBridge />
+        {children}
+      </body>
+    </html>
+  );
+}
+```
+
+In development, `<AgentBridge />` creates the UI SDK agent bridge on `window.__8bitcn.agent`, attaches the 8bitcn behavior runner on `window.__8bitcn.behaviors`, and registers WebMCP tools when supported. In production builds it is a no-op and its runtime is completely excluded from the bundle. To turn it on in production, import and call `mountAgentBridge()` from `@/components/ui/8bit/lib/agent-runtime`.
+
+### Check pages from a coding agent
+
+`@8bitcn/agent` also installs `scripts/8bit-agent.mjs`, a compact CLI that drives your running dev server through `window.__8bitcn` with no Playwright scripts or screenshots. It works with Claude Code, Codex, and Cursor:
+
+```bash
+# Compact component snapshot of a page
+node scripts/8bit-agent.mjs snapshot /settings
+
+# List mounted/installed 8bitcn items and their published behaviors
+node scripts/8bit-agent.mjs list /settings
+
+# Run published behaviors for an item (or one behavior by id)
+node scripts/8bit-agent.mjs run /settings difficulty-select
+node scripts/8bit-agent.mjs run /settings difficulty-select/pick-hard
+
+# Run multiple UI SDK act() steps in one call and get a compact snapshot back
+node scripts/8bit-agent.mjs act /settings \
+  'press "Open settings"' \
+  'setValue "Display name" "Player One"' \
+  'setValue "Theme" "Retro"' \
+  'setChecked "Email notifications" true' \
+  'press "Save"' \
+  --text
+```
+
+Pass `--url http://localhost:3001` if your dev server runs on another port, or `--json` for machine-readable output.
+
+It needs Node 20.10 or newer. It uses Playwright when your project has it. Otherwise it drives an installed Chrome or Chromium through Node's built-in WebSocket: that's on by default from Node 22, and on Node 20.10 to 21 the script turns it on itself (`--experimental-websocket`).
+
+### Or wire the bridge manually
+
 Three lines. Add a client component that creates the bridge once:
 
 ```tsx title="components/agent-bridge.tsx"
