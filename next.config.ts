@@ -8,6 +8,16 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
   },
+  turbopack: {
+    resolveAlias: {
+      // Docs preview bodies (lib/component-previews.mjs): lazy chunks in the
+      // browser, static imports on the server so prerendering stays sync.
+      "@/previews": {
+        browser: "./previews/index.ts",
+        default: "./previews/server.ts",
+      },
+    },
+  },
 };
 
 export default withMDX(nextConfig);

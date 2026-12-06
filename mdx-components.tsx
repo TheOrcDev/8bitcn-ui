@@ -8,6 +8,7 @@ import {
   isValidElement,
   type ReactNode,
 } from "react";
+import { MdxParagraph } from "@/components/mdx-paragraph";
 import { Kbd } from "@/components/ui/8bit/kbd";
 import {
   Accordion,
@@ -90,12 +91,7 @@ export const mdxComponents = {
       {...props}
     />
   ),
-  p: ({ className, ...props }: ComponentProps<"p">) => (
-    <p
-      className={cn("leading-relaxed [&:not(:first-child)]:mt-6", className)}
-      {...props}
-    />
-  ),
+  p: MdxParagraph,
   strong: ({ className, ...props }: HTMLAttributes<HTMLElement>) => (
     <strong className={cn("font-medium", className)} {...props} />
   ),

@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "behaviors:index": "node scripts/behaviors-index.mjs",
-    "predev": "node scripts/behaviors-index.mjs",
+    "previews:index": "node scripts/previews-index.mjs",
+    "predev": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/behaviors-index.mjs && node scripts/behaviors-publish.mjs",
+    "prebuild": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs && node scripts/behaviors-publish.mjs",
     "build": "next build",
     "start": "next start",
-    "pretest": "node scripts/behaviors-index.mjs",
+    "pretest": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:behaviors": "playwright test",
@@ -21,7 +22,7 @@
     "check": "ultracite check",
     "fix": "ultracite fix",
     "prepare": "husky",
-    "postinstall": "node scripts/behaviors-index.mjs"
+    "postinstall": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs"
   },
   "dependencies": {
     "@creem_io/nextjs": "^0.6.0",

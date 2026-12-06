@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import { ActiveThemeProvider } from "@/components/active-theme";
 import { ModeUrlSync } from "@/components/mode-url-sync";
 import { ScreenSize } from "@/components/screen-size";
-import SearchDialog from "@/components/search";
+import SearchDialog from "@/components/search-lazy";
 import SiteFooter from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -35,6 +35,8 @@ export default function RootLayout({
           <RootProvider
             search={{
               SearchDialog,
+              // Mount (and so load) the dialog on first open, not on every page.
+              preload: false,
             }}
           >
             <ThemeProvider

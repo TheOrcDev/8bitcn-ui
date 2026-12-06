@@ -2,7 +2,7 @@
 
 import { useThemeConfig } from "@/components/active-theme";
 import CodeSnippet from "@/components/code-snippet";
-import InstallationCommands from "@/components/installation-commands";
+import { InstallationCommandsBlock } from "@/components/installation-commands-block";
 import { SelectThemeDropdown } from "@/components/select-theme-dropdown";
 import { Badge } from "@/components/ui/8bit/badge";
 import { Theme } from "@/lib/themes";
@@ -10,7 +10,14 @@ import { Theme } from "@/lib/themes";
 import { Button } from "../ui/8bit/button";
 import { Separator } from "../ui/8bit/separator";
 
-export default function ThemeSelectorExample() {
+interface ThemeSelectorExampleProps {
+  /** From the server (lib/radix-items reads registry.json, server only). */
+  hasRadix: boolean;
+}
+
+export default function ThemeSelectorExample({
+  hasRadix,
+}: ThemeSelectorExampleProps) {
   const { activeTheme, setActiveTheme } = useThemeConfig();
 
   return (
@@ -67,7 +74,10 @@ export default function ThemeSelectorExample() {
 
       <Separator />
 
-      <InstallationCommands packageName="theme-selector" />
+      <InstallationCommandsBlock
+        hasRadix={hasRadix}
+        packageName="theme-selector"
+      />
 
       {/* Usage Examples */}
       <div className="space-y-4">
