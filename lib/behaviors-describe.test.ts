@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -103,6 +103,35 @@ describe("behaviors-publish", () => {
         expect(behavior.expected).toHaveLength(behavior.expect.length);
         expect(typeof behavior.needsPerson).toBe("boolean");
         expect(typeof behavior.ciOnly).toBe("boolean");
+      }
+    }
+  });
+
+  it("links each item to its own docs page, with the previews it needs", () => {
+    const index = JSON.parse(readFileSync(join(out, "behaviors.json"), "utf8"));
+    const docsOf = (item: string) =>
+      index.items.find((entry: { item: string }) => entry.item === item)?.docs;
+
+    // calendar-block.mdx also previews "calendar", without "Calendar range".
+    expect(docsOf("calendar")).toBe("/docs/components/calendar");
+    expect(docsOf("chart")).toBe("/docs/components/chart");
+    expect(docsOf("not-found1")).toBe("/docs/blocks/layout/not-found1");
+
+    for (const entry of index.items as {
+      behaviors: { previewTitle?: string }[];
+      docs: string;
+      item: string;
+    }[]) {
+      // A page of its own, not a section index that previews many items.
+      const page = join("content", `${entry.docs}.mdx`);
+      expect(existsSync(page), `${entry.item}: ${entry.docs}`).toBe(true);
+      const source = readFileSync(page, "utf8");
+      for (const { previewTitle } of entry.behaviors) {
+        if (previewTitle) {
+          expect(source, `${entry.item}: ${entry.docs}`).toContain(
+            `title="${previewTitle}"`
+          );
+        }
       }
     }
   });

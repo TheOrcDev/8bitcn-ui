@@ -33,8 +33,10 @@ const SCHEMA_VERSION = 1;
 const EXTENSIONS = [".ts", ".tsx", "/index.ts", "/index.tsx"];
 const MDX_EXTENSION = /\.mdx$/;
 const INDEX_SEGMENT = /(^|\/)index$/;
-const PREVIEW_NAME_PATTERN =
-  /<ComponentPreview\b[^>]*?\bname=["']([^"']+)["']/g;
+const PREVIEW_TAG_PATTERN = /<ComponentPreview\b([^>]*)>/g;
+const NAME_ATTRIBUTE = /\bname=["']([^"']+)["']/;
+const TITLE_ATTRIBUTE = /\btitle=["']([^"']+)["']/;
+const COMPONENT_TYPES = new Set(["registry:component", "registry:ui"]);
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
@@ -111,24 +113,81 @@ function mdxFiles(dir) {
   return found.sort();
 }
 
-/** ComponentPreview name → docs URL of the first page that previews it. */
+/**
+ * ComponentPreview name → every docs page that previews it: its URL, its
+ * section (`components`, `blocks`, …), whether it's a section index, and the
+ * titles of its previews of that name.
+ */
 function docsPages() {
   const docsDir = join(root, "content/docs");
   const pages = new Map();
   for (const file of mdxFiles(docsDir)) {
-    const slug = relative(docsDir, file)
-      .replace(MDX_EXTENSION, "")
-      .replace(INDEX_SEGMENT, "");
-    const url = slug ? `/docs/${slug}` : "/docs";
-    for (const match of readFileSync(file, "utf8").matchAll(
-      PREVIEW_NAME_PATTERN
+    const path = relative(docsDir, file).replace(MDX_EXTENSION, "");
+    const slug = path.replace(INDEX_SEGMENT, "");
+    const page = {
+      url: slug ? `/docs/${slug}` : "/docs",
+      section: path.split("/")[0],
+      leaf: path.split("/").at(-1),
+      isIndex: slug !== path,
+    };
+    const titles = new Map();
+    for (const [, attributes] of readFileSync(file, "utf8").matchAll(
+      PREVIEW_TAG_PATTERN
     )) {
-      if (!pages.has(match[1])) {
-        pages.set(match[1], url);
+      const name = NAME_ATTRIBUTE.exec(attributes)?.[1];
+      if (!name) {
+        continue;
       }
+      if (!titles.has(name)) {
+        titles.set(name, new Set());
+      }
+      const title = TITLE_ATTRIBUTE.exec(attributes)?.[1];
+      if (title) {
+        titles.get(name).add(title);
+      }
+    }
+    for (const [name, previewTitles] of titles) {
+      if (!pages.has(name)) {
+        pages.set(name, []);
+      }
+      pages.get(name).push({ ...page, titles: previewTitles });
     }
   }
   return pages;
+}
+
+/**
+ * The docs page an item's behaviors run on. Several pages can preview the
+ * same name (calendar has its component page and a block page; blocks have a
+ * section index that previews them all), so in order of preference: a page
+ * with every preview the behaviors name in `previewTitle`, not a section
+ * index, named after the item, in the section that matches its type
+ * (components/ for components), then the first alphabetically.
+ */
+function docsPageFor(spec, preview, type, pages) {
+  const needed = [
+    ...new Set(
+      spec.behaviors.map((behavior) => behavior.previewTitle).filter(Boolean)
+    ),
+  ];
+  const section = COMPONENT_TYPES.has(type) ? "components" : "blocks";
+  const rank = (page) => [
+    needed.every((title) => page.titles.has(title)) ? 0 : 1,
+    page.isIndex ? 1 : 0,
+    page.leaf === spec.item || page.leaf === preview ? 0 : 1,
+    page.section === section ? 0 : 1,
+  ];
+  const candidates = pages.get(preview) ?? [];
+  const best = candidates.reduce((chosen, page) => {
+    if (!chosen) {
+      return page;
+    }
+    const a = rank(page);
+    const b = rank(chosen);
+    const index = a.findIndex((value, i) => value !== b[i]);
+    return index !== -1 && a[index] < b[index] ? page : chosen;
+  }, null);
+  return best?.url ?? null;
 }
 
 function registryItems() {
@@ -218,7 +277,7 @@ for (const file of files) {
   }
   const preview = spec.preview ?? spec.item;
   const entry = registry.get(spec.item);
-  const docs = pages.get(preview) ?? null;
+  const docs = docsPageFor(spec, preview, entry?.type ?? null, pages);
   const meta = {
     item: spec.item,
     title: entry?.title ?? spec.item,
