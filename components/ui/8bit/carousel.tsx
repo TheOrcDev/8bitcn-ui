@@ -245,22 +245,10 @@ function CarouselItem({ className, ...props }: CarouselItemProps) {
 const stepButtonClasses =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 size-9 rounded-none active:translate-y-1 transition-transform relative inline-flex items-center justify-center gap-1.5 border-none mx-1 my-0 retro";
 
-function IconButtonFrame() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none contents"
-      data-slot="button-decorations"
-    >
-      <span className="absolute top-0 left-0 h-[5px] w-full bg-foreground md:h-1.5 dark:bg-ring" />
-      <span className="absolute bottom-0 h-[5px] w-full bg-foreground md:h-1.5 dark:bg-ring" />
-      <span className="absolute top-1 -left-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-      <span className="absolute bottom-1 -left-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-      <span className="absolute top-1 -right-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-      <span className="absolute -right-1 bottom-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-    </span>
-  );
-}
+// The icon Button's pixel frame, drawn with CSS on the step button itself:
+// ::before draws the top and bottom bars, ::after the notched sides.
+const iconPixelBorder =
+  "[--pixel-border:var(--foreground)] dark:[--pixel-border:var(--ring)] before:pointer-events-none before:absolute before:border-(--pixel-border) before:inset-0 before:border-y-[5px] md:before:border-y-[6px] after:pointer-events-none after:absolute after:border-(--pixel-border) after:inset-x-[-4px] after:inset-y-[4px] after:border-x-[5px] md:after:border-x-[6px]";
 
 type UiStepProps = React.ComponentProps<typeof UiCarouselPrevious>;
 
@@ -281,8 +269,10 @@ function CarouselPrevious({
 
   return (
     <UiCarouselPrevious
+      data-pixel-border="icon"
       className={cn(
         stepButtonClasses,
+        iconPixelBorder,
         orientation === "horizontal"
           ? "top-1/2 -left-10 md:-left-14 -translate-y-1/2 active:-translate-y-1 w-8 h-9 md:w-9 md:h-10 "
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90 w-8 h-10 md:w-9 md:h-11",
@@ -318,7 +308,6 @@ function CarouselPrevious({
         <rect height="14" rx="1" width="14" x="128" y="120" />
       </svg>
       <span className="sr-only">Previous slide</span>
-      <IconButtonFrame />
     </UiCarouselPrevious>
   );
 }
@@ -333,8 +322,10 @@ function CarouselNext({
 
   return (
     <UiCarouselNext
+      data-pixel-border="icon"
       className={cn(
         stepButtonClasses,
+        iconPixelBorder,
         orientation === "horizontal"
           ? "top-1/2 -right-10 md:-right-14 -translate-y-1/2 active:-translate-y-1 aspect-square shrink-0 w-8 h-9 md:w-9 md:h-10 "
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90 w-8 h-10 md:w-9 md:h-11",
@@ -371,7 +362,6 @@ function CarouselNext({
         <rect height="14" rx="1" width="14" x="128" y="120" />
       </svg>
       <span className="sr-only">Next slide</span>
-      <IconButtonFrame />
     </UiCarouselNext>
   );
 }
