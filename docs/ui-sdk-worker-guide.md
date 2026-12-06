@@ -12,7 +12,7 @@ that plays the item's behaviors live. Decisions that apply to your work:
 | --- | --- |
 | Base | Rebase the 8bit wrappers on `@ui-sdk/react`: same file path, same exports, UI SDK replaces Radix underneath (Q2 A). |
 | Props | Keep today's props through the compat adapter (`asChild`, `onOpenChange(open)`, same names). Minor version, no breaking call sites (Q3 A). |
-| Legacy | Keep the Radix version as `@8bitcn/legacy-<name>` for one release cycle (Q3 C). |
+| Legacy | Keep the Radix version for one release cycle (Q3 C). People install it as `@8bitcn/radix/<name>` ("Radix UI" in everything they see); `@8bitcn/legacy-<name>` is the old alias for the same item. |
 | Static items | Value displays get read-only primitives; purely static items get a 1–2 behavior render check (Q4 A). |
 | Behaviors | Live in `behaviors/`, never installed into user projects (Q5 A). |
 | Third-party | Switch to the UI SDK equivalent where one exists (calendar, date-picker, carousel, toast, resizable, scroll-area, OTP). Wrap recharts, dnd-kit and the games in custom primitives (Q7 A). |
@@ -316,6 +316,31 @@ The per-item rule:
 | `addRegistryDependencies` / `removeRegistryDependencies` | shadcn registry deps, such as dropping the shadcn `"dialog"`. |
 | `addFiles` / `removeFiles` | `{ path, type, target }` entries to add; paths to remove. |
 | `legacy` | `true` creates `legacy-<name>` from the item as it is before the patch, pointing at `components/ui/8bit/legacy/<name>.tsx`. Components only. |
+
+### How the Radix UI version is served
+
+`legacy-<name>` in `registry.json` is the Radix UI version. Nothing else to
+write: the registry serves it two ways, built at request time by
+`lib/package.ts`, so `pnpm registry:patch` can't undo either.
+
+- `pnpm dlx shadcn@latest add @8bitcn/radix/<name>` fetches
+  `/r/radix/<name>.json` through the default `@8bitcn` URL template, with no
+  `components.json` setup. `@8bitcn/legacy-<name>` serves the same item.
+- The served item says "Radix UI", not "legacy", and points the UI SDK
+  item's `docs` sentence at `@8bitcn/radix/<name>`
+  (`lib/registry-variants.ts`).
+- It ships its own Radix shadcn parts at `components/ui/8bit/radix/<part>.tsx`
+  and rewrites the Radix copy's `@/components/ui/<part>` (or `../<part>`)
+  imports to them, with every file as `registry:file`
+  (`lib/radix-item.ts`). That keeps it working in shadcn's default Base UI
+  style, where a plain `"dialog"` dependency installs Base UI's dialog and
+  the CLI rewrites `asChild` into `render`. The parts are a snapshot of
+  shadcn's `new-york-v4` style in `lib/radix-shadcn-parts.json`. If your
+  Radix copy imports a shadcn part the snapshot lacks, run
+  `node scripts/snapshot-radix-shadcn-parts.mjs`; `lib/radix-item.test.ts`
+  fails until you do.
+- The docs page's install block shows a "UI SDK | Radix UI" switch for the
+  item on its own.
 
 Check your patch locally without committing the result:
 
