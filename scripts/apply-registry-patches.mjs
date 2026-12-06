@@ -51,6 +51,9 @@ const SUPPORT_EXTENSIONS = [".ts", ".tsx"];
 const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
 const LAYER_DOCS =
   'Built on UI SDK. Put @import "@ui-sdk/core/layer.css"; on the first line of your global CSS, above @import "tailwindcss" (the shadcn CLI can\'t place it there for you).';
+const RETRO_CSS_PATH = "components/ui/8bit/styles/retro.css";
+const FONT_DOCS =
+  'Load the "Press Start 2P" pixel font in your app (for example via next/font/google with variable "--font-press-start-2p", or a Google Fonts <link>) — retro.css no longer fetches it via @import.';
 
 const args = process.argv.slice(2);
 const check = args.includes("--check");
@@ -379,6 +382,9 @@ function syncUiSdk(item) {
     if (item.dependencies?.some(isUiSdk)) {
       item.dependencies = removeDeps(item.dependencies, UI_SDK_PACKAGES);
     }
+  }
+  if (ships(item, RETRO_CSS_PATH) && !item.docs?.includes(FONT_DOCS)) {
+    item.docs = item.docs ? `${item.docs} ${FONT_DOCS}` : FONT_DOCS;
   }
   addImportedPackages(item, sources);
 }

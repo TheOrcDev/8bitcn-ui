@@ -112,10 +112,13 @@ export default function Hero2({
           <div className="w-full h-full">{visual}</div>
         ) : (
           <img
-            src="/images/8bit-orc.png"
+            src="/images/8bit-orc.webp"
             alt="Hero 2"
+            width={512}
+            height={512}
             className="w-full h-full object-cover"
             loading="lazy"
+            decoding="async"
           />
         )}
       </div>

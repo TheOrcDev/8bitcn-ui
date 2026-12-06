@@ -79,7 +79,8 @@ export default function Sponsors() {
           alt="Wizard"
           className="pixelated"
           height={200}
-          src="/images/8bit-treasure.png"
+          sizes="200px"
+          src="/images/8bit-treasure.webp"
           width={200}
         />
       </div>

@@ -54,7 +54,8 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
                 alt="Wizard"
                 className="pixelated mx-auto mt-2"
                 height={140}
-                src="/images/8bit-wizard.png"
+                sizes="140px"
+                src="/images/8bit-wizard.webp"
                 width={140}
               />
             </div>
@@ -71,7 +72,8 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
                 alt="Troll"
                 className="pixelated mx-auto mt-2"
                 height={140}
-                src="/images/8bit-troll.png"
+                sizes="140px"
+                src="/images/8bit-troll.webp"
                 width={140}
               />
             </div>
@@ -88,7 +90,8 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
                 alt="Orc Warrior"
                 className="pixelated mx-auto mt-2"
                 height={140}
-                src="/images/8bit-orc-warrior.png"
+                sizes="140px"
+                src="/images/8bit-orc-warrior.webp"
                 width={140}
               />
             </div>
@@ -144,7 +147,7 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
           <div className="flex justify-end">
             <Dialogue
               avatarFallback="Goblin"
-              avatarSrc="/images/goblin.png"
+              avatarSrc="/images/goblin.webp"
               description="`Screeches like a dying flute`"
               player={false}
               title="Goblin"

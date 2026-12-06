@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { geistMono } from "@/app/fonts/mono";
 import { JsonLd } from "@/components/json-ld";
 import ProfileCreator from "@/components/profile-creator";
 import { Skeleton } from "@/components/ui/8bit/skeleton";
@@ -32,7 +33,7 @@ const profileCreatorStructuredData = webPageJsonLd({
 
 export default function ProfileCreatorPage() {
   return (
-    <div className="retro space-y-6 p-4 md:p-6">
+    <div className={`${geistMono.variable} retro space-y-6 p-4 md:p-6`}>
       <JsonLd data={profileCreatorStructuredData} />
       <div className="space-y-2">
         <h1 className="retro font-bold text-xl md:text-2xl">Profile Creator</h1>

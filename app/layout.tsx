@@ -1,9 +1,9 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { RootProvider } from "fumadocs-ui/provider/next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
+import { Press_Start_2P } from "next/font/google";
+import localFont from "next/font/local";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
 import { ActiveThemeProvider } from "@/components/active-theme";
@@ -17,6 +17,20 @@ import { sharedMetaData } from "@/lib/metadata";
 
 import "./globals.css";
 
+const geistSans = localFont({
+  src: "./fonts/Geist-Variable-latin.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  display: "swap",
+});
+
+const pressStart2P = Press_Start_2P({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-press-start-2p",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   ...sharedMetaData,
 };
@@ -29,7 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${GeistSans.variable} ${GeistMono.variable} flex min-h-screen flex-col antialiased`}
+        className={`${geistSans.variable} ${pressStart2P.variable} flex min-h-screen flex-col antialiased`}
       >
         <NuqsAdapter>
           <RootProvider
