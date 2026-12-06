@@ -1,5 +1,18 @@
 "use client";
 
+/**
+ * 8bitcn enemy-health-display. Usage (the install printed it too):
+ *
+ * import EnemyHealthDisplay from "@/components/ui/8bit/enemy-health-display";
+ *
+ * <EnemyHealthDisplay enemyName="Goblin King" level={12} currentHealth={850} maxHealth={1000} />
+ *
+ * - Default export. enemyName, currentHealth and maxHealth are required. Without onHealthChange, currentHealth is a reading the display follows when it changes.
+ * - Pass onHealthChange(health, details) to control it. showLevel, showHealthText, healthBarVariant (retro | default), size (sm | md | lg), textColor (red, orange, yellow, green, blue, purple).
+ * - healthBarColor is ignored: the bar is always red. The bar is a progressbar; HP at 0 marks the name as defeated.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/enemy-health-display)
+ */
+
 import type { ChangeDetails } from "@ui-sdk/core";
 import {
   type PartProps,

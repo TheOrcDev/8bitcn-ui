@@ -1,8 +1,5 @@
 {
   "item": "scroll-area",
-  "set": {
-    "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-scroll-area for one release cycle."
-  },
   "addDependencies": [
     "@ui-sdk/react@0.1.0-beta.24",
     "@ui-sdk/core@0.1.0-beta.24"

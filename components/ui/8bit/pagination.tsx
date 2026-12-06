@@ -1,5 +1,25 @@
 "use client";
 
+/**
+ * 8bitcn pagination. Usage (the install printed it too):
+ *
+ * import { Pagination, PaginationContent, PaginationLink, PaginationItem, PaginationPrevious, PaginationNext } from "@/components/ui/8bit/pagination";
+ *
+ * <Pagination page={page} pageCount={10} onPageChange={setPage}>
+ *   <PaginationContent>
+ *     <PaginationItem><PaginationPrevious /></PaginationItem>
+ *     <PaginationItem><PaginationLink>1</PaginationLink></PaginationItem>
+ *     <PaginationItem><PaginationLink>2</PaginationLink></PaginationItem>
+ *     <PaginationItem><PaginationNext /></PaginationItem>
+ *   </PaginationContent>
+ * </Pagination>
+ *
+ * Also exports: PaginationEllipsis.
+ * - With pageCount (or total and pageSize) it holds the page: page/defaultPage/onPageChange(page: number, details), from 1. A PaginationLink's page is its numeric child or a page prop.
+ * - Without pageCount or total it is static markup: set isActive and href on each PaginationLink. In stateful mode use getHref on Pagination for link URLs; a per-link href is dropped.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/pagination)
+ */
+
 import {
   PaginationEllipsis as UiPaginationEllipsis,
   PaginationItem as UiPaginationItem,

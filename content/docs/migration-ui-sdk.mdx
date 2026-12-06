@@ -10,25 +10,26 @@ This is a minor release. Your call sites keep working: 8bitcn keeps today's prop
 ## Requirements
 
 - **React 19** and React DOM 19 or newer. UI SDK's peer dependencies are `react >= 19`, `react-dom >= 19` and, for TypeScript, `@types/react >= 19.2.10`. On React 18, install the [Radix UI versions](#install-the-radix-ui-version) until you upgrade.
-- **The `ui-sdk` CSS layer.** Add one line at the top of your global stylesheet, above Tailwind:
+- **The `ui-sdk` CSS layer.** The install adds it to your global stylesheet: `@layer ui-sdk;` on the first line and `@import "@ui-sdk/core/layer.css";` with your other imports.
 
 ```css title="app/globals.css"
-@import "@ui-sdk/core/layer.css";
+@layer ui-sdk;
+
 @import "tailwindcss";
+@import "@ui-sdk/core/layer.css";
 ```
 
-It declares the `ui-sdk` cascade layer first, so your own styles and the 8bit classes always win over UI SDK's few base rules (keeping a closed popup hidden, dimming the page behind a sheet). Where your build can't import CSS from a package, `@layer ui-sdk;` as the first line does the same.
+Declaring the `ui-sdk` cascade layer first means your own styles and the 8bit classes always win over UI SDK's few base rules (keeping a closed popup hidden, dimming the page behind a sheet). If you already added `@import "@ui-sdk/core/layer.css";` above Tailwind yourself, that works too.
 
 ## Checklist
 
 1. Upgrade to React 19 and React DOM 19.
-2. Add `@import "@ui-sdk/core/layer.css";` above `@import "tailwindcss";` yourself. The shadcn CLI prints this reminder after install, but it can't place the line above Tailwind for you.
-3. Re-add each component you use, which installs `@ui-sdk/react` and `@ui-sdk/core`: `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`.
-4. Replace the Radix-only props you pass, using the [table below](#props-per-component).
-5. Rewrite `data-[state=…]` selectors in your own `className` overrides ([State selectors](#state-selectors)).
-6. Remove portal assumptions. Popups render in place: check that a popup inside an `overflow: hidden` or low `z-index` parent still shows on top, and that it doesn't inherit text styles from where it sits. The 8-bit popups reset `white-space` and `text-align`, so a drawer opened from a `whitespace-nowrap` table cell still wraps.
-7. Give every control a name with a `<Label>` or `aria-label`. Screen readers and agents both find components by it.
-8. Optional: turn on the [agent bridge](/docs/agents) with `createAgent()`.
+2. Re-add each component you use, which installs `@ui-sdk/react` and `@ui-sdk/core` and adds the `ui-sdk` layer to your global CSS: `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`.
+3. Replace the Radix-only props you pass, using the [table below](#props-per-component).
+4. Rewrite `data-[state=…]` selectors in your own `className` overrides ([State selectors](#state-selectors)).
+5. Remove portal assumptions. Popups render in place: check that a popup inside an `overflow: hidden` or low `z-index` parent still shows on top, and that it doesn't inherit text styles from where it sits. The 8-bit popups reset `white-space` and `text-align`, so a drawer opened from a `whitespace-nowrap` table cell still wraps.
+6. Give every control a name with a `<Label>` or `aria-label`. Screen readers and agents both find components by it.
+7. Optional: turn on the [agent bridge](/docs/agents) with `createAgent()`.
 
 Stuck on one component? Install its [Radix UI version](#install-the-radix-ui-version) and migrate it later.
 

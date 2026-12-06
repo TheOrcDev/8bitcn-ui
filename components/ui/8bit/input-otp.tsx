@@ -1,5 +1,22 @@
 "use client";
 
+/**
+ * 8bitcn input-otp. Usage (the install printed it too):
+ *
+ * import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/8bit/input-otp";
+ *
+ * <InputOTP maxLength={4} pattern="digits" value={code} onChange={setCode} onComplete={verify} aria-label="PIN">
+ *   <InputOTPGroup>
+ *     <InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /><InputOTPSlot index={3} />
+ *   </InputOTPGroup>
+ * </InputOTP>
+ *
+ * Also exports: InputOTPSeparator.
+ * - maxLength is required and needs one InputOTPSlot per index. onChange(value: string) on every change (onValueChange works too), onComplete(value: string) once every slot is filled.
+ * - pattern: "digits" | "letters" | "alphanumeric", a RegExp, or a regex source string tested per character. id and aria-* go to the one real input. InputOTPSeparator goes between groups.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/input-otp)
+ */
+
 import {
   OTPInputGroup,
   OTPInputSeparator,

@@ -6,6 +6,7 @@ vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
 
 import { buildPackage } from "@/lib/package";
 import { radixItemNames, registryItemName } from "@/lib/registry-variants";
+import { withoutUsageHeader } from "@/lib/usage-header";
 import registry from "@/registry.json";
 
 // What `shadcn add` receives for every item and every Radix UI version must
@@ -52,7 +53,9 @@ describe("served registry items", () => {
       for (const file of pkg.files.filter((entry) =>
         SOURCE_FILE.test(entry.path)
       )) {
-        for (const [, spec] of file.content.matchAll(IMPORT_SPEC)) {
+        for (const [, spec] of withoutUsageHeader(file.content).matchAll(
+          IMPORT_SPEC
+        )) {
           if (LOCAL_SPEC.test(spec) || PROVIDED.has(packageOf(spec))) {
             continue;
           }
@@ -76,7 +79,9 @@ describe("served registry items", () => {
           continue;
         }
         const from = file.target ?? file.path;
-        for (const [, spec] of file.content.matchAll(IMPORT_SPEC)) {
+        for (const [, spec] of withoutUsageHeader(file.content).matchAll(
+          IMPORT_SPEC
+        )) {
           let base: string | undefined;
           if (spec.startsWith(".")) {
             base = posix.join(posix.dirname(from), spec);

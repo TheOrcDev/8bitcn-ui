@@ -1,5 +1,22 @@
 "use client";
 
+/**
+ * 8bitcn button-group. Usage (the install printed it too):
+ *
+ * import { ButtonGroup } from "@/components/ui/8bit/button-group";
+ * import { Button } from "@/components/ui/8bit/button";
+ *
+ * <ButtonGroup aria-label="Game actions">
+ *   <Button type="button" onClick={save}>Save</Button>
+ *   <Button type="button" onClick={load}>Load</Button>
+ * </ButtonGroup>
+ *
+ * Also exports: ButtonGroupSeparator, ButtonGroupText.
+ * - The group is a toolbar (role toolbar, aria-label names it): 8bit Buttons placed directly in it become one tab stop with arrow keys between them. orientation: horizontal | vertical.
+ * - A Button with asChild (a link) stays as it is. ButtonGroupSeparator and ButtonGroupText go between the buttons.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/button-group)
+ */
+
 import { Button as UiButton } from "@ui-sdk/react/button";
 import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import { type VariantProps, cva } from "class-variance-authority";

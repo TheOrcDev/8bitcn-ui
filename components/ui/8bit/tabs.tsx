@@ -1,5 +1,23 @@
 "use client";
 
+/**
+ * 8bitcn tabs. Usage (the install printed it too):
+ *
+ * import { Tabs, TabsList, TabsContent, TabsTrigger } from "@/components/ui/8bit/tabs";
+ *
+ * <Tabs defaultValue="profile">
+ *   <TabsList>
+ *     <TabsTrigger value="profile">Profile</TabsTrigger>
+ *     <TabsTrigger value="preferences">Preferences</TabsTrigger>
+ *   </TabsList>
+ *   <TabsContent value="profile">...</TabsContent>
+ *   <TabsContent value="preferences">...</TabsContent>
+ * </Tabs>
+ *
+ * - value/defaultValue/onValueChange(value: string), orientation, activationMode as with Radix. A hidden panel unmounts unless keepMounted (or forceMount): keep form state in the parent.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/tabs)
+ */
+
 import {
   TabsList as UiTabsList,
   TabsPanel as UiTabsPanel,

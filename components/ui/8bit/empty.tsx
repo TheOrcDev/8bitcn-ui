@@ -1,5 +1,26 @@
 "use client";
 
+/**
+ * 8bitcn empty. Usage (the install printed it too):
+ *
+ * import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from "@/components/ui/8bit/empty";
+ * import { Button } from "@/components/ui/8bit/button";
+ * import { InboxIcon } from "@/components/ui/8bit/icons";
+ *
+ * <Empty>
+ *   <EmptyHeader>
+ *     <EmptyMedia variant="icon"><InboxIcon size={24} /></EmptyMedia>
+ *     <EmptyTitle>No quests yet</EmptyTitle>
+ *     <EmptyDescription>Accept a quest to see it here.</EmptyDescription>
+ *   </EmptyHeader>
+ *   <EmptyContent><Button>Find quests</Button></EmptyContent>
+ * </Empty>
+ *
+ * - EmptyMedia variant: default (bare) | icon (framed box, size-12). font="normal" on Empty drops the pixel font.
+ * - EmptyContent holds the actions below the header.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/empty)
+ */
+
 import { type VariantProps, cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";

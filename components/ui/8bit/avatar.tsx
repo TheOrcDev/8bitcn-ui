@@ -1,5 +1,20 @@
 "use client";
 
+/**
+ * 8bitcn avatar. Usage (the install printed it too):
+ *
+ * import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/8bit/avatar";
+ *
+ * <Avatar>
+ *   <AvatarImage src="/avatars/hero.png" alt="Hero" />
+ *   <AvatarFallback>HE</AvatarFallback>
+ * </Avatar>
+ *
+ * - variant: pixel (default, round pixel frame) | default | retro (both square frame). font="normal" drops the pixel font.
+ * - Default size is size-10: pass className (size-16) to resize. AvatarFallback shows while there is no loaded image; delay (or delayMs) postpones it.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/avatar)
+ */
+
 import {
   AvatarFallback as UiAvatarFallback,
   AvatarImage as UiAvatarImage,

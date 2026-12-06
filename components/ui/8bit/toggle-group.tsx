@@ -1,5 +1,21 @@
 "use client";
 
+/**
+ * 8bitcn toggle-group. Usage (the install printed it too):
+ *
+ * import { ToggleGroup, ToggleGroupItem } from "@/components/ui/8bit/toggle-group";
+ *
+ * <ToggleGroup type="single" value={align} onValueChange={setAlign} aria-label="Text alignment">
+ *   <ToggleGroupItem value="left">Left</ToggleGroupItem>
+ *   <ToggleGroupItem value="center">Center</ToggleGroupItem>
+ *   <ToggleGroupItem value="right">Right</ToggleGroupItem>
+ * </ToggleGroup>
+ *
+ * - type is required. single: value is a string, onValueChange(value: string) reports "" when nothing is pressed, items have role radio. multiple: value is string[], onValueChange(value: string[]), items are aria-pressed buttons.
+ * - Also defaultValue, disabled, orientation, loop. size and variant on the group style every item. dir and rovingFocus are ignored.
+ * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/toggle-group)
+ */
+
 import {
   SegmentedControlItem,
   SegmentedControl as UiSegmentedControl,
