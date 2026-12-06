@@ -4,7 +4,7 @@
 
 <p><strong>Accessible retro components that you can copy and paste into your apps.<br>Free. Open Source. Built on shadcn/ui.</strong></p>
 
-<a href="https://8bitcn.com">
+<a href="https://www.8bitcn.com">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/assets/8bitcn-showcase-dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./public/assets/8bitcn-showcase-light.png">
@@ -21,10 +21,10 @@
 </p>
 
 <p>
-  <a href="https://8bitcn.com/docs"><strong>Documentation</strong></a> ·
-  <a href="https://8bitcn.com/docs/components"><strong>Components</strong></a> ·
-  <a href="https://8bitcn.com/docs/blocks"><strong>Blocks</strong></a> ·
-  <a href="https://8bitcn.com/themes"><strong>Themes</strong></a> ·
+  <a href="https://www.8bitcn.com/docs"><strong>Documentation</strong></a> ·
+  <a href="https://www.8bitcn.com/docs/components"><strong>Components</strong></a> ·
+  <a href="https://www.8bitcn.com/docs/blocks"><strong>Blocks</strong></a> ·
+  <a href="https://www.8bitcn.com/themes"><strong>Themes</strong></a> ·
   <a href="https://discord.com/invite/uFB5YzH9YG"><strong>Discord</strong></a>
 </p>
 

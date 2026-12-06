@@ -13,7 +13,7 @@ const exampleSlots: SaveSlot[] = [
     isEmpty: false,
     name: "Crystal Caves Adventure",
     timestamp: new Date("2025-12-01T14:30:00"),
-    preview: "/images/save-preview-1.png",
+    preview: "/images/save-preview-1.webp",
     description: "Level 15 - Crystal Caves, 3 hearts remaining",
   },
   {
@@ -21,7 +21,7 @@ const exampleSlots: SaveSlot[] = [
     isEmpty: false,
     name: "Dragon's Lair",
     timestamp: new Date("2025-11-28T10:15:00"),
-    preview: "/images/save-preview-1.png",
+    preview: "/images/save-preview-1.webp",
     description: "Level 42 - Final Boss Area",
   },
   {
@@ -33,7 +33,7 @@ const exampleSlots: SaveSlot[] = [
     isEmpty: false,
     name: "Tutorial Complete",
     timestamp: new Date("2025-11-25T16:45:00"),
-    preview: "/images/save-preview-1.png",
+    preview: "/images/save-preview-1.webp",
     description: "Level 1 - Village Square",
   },
 ];
@@ -75,7 +75,7 @@ export function SaveSlotsExample() {
                     isEmpty: false,
                     name: NEW_SAVE_NAME,
                     timestamp: new Date(),
-                    preview: "/images/save-preview-1.png",
+                    preview: "/images/save-preview-1.webp",
                     description: "Level 7 - Haunted Forest",
                   }
                 : entry

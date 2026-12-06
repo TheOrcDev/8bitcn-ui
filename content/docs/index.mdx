@@ -16,7 +16,7 @@ This will add the 8bitcn registry to your `components.json`:
 ```json
 {
   "registries": {
-    "@8bitcn": "https://8bitcn.com/r/{name}.json"
+    "@8bitcn": "https://www.8bitcn.com/r/{name}.json"
   }
 }
 ```
@@ -47,6 +47,42 @@ Components built on [UI SDK](https://ui-sdk.dev) need one line at the very top o
 ```
 
 It puts UI SDK's few base styles in a cascade layer below Tailwind's, so your classes always win. Add it yourself: the shadcn CLI would place it below Tailwind.
+
+### Load the Press Start 2P font
+
+8bitcn components use the **Press Start 2P** pixel font through the `.retro` class in `components/ui/8bit/styles/retro.css`. To avoid a render-blocking third-party stylesheet chain, `retro.css` does not `@import` Google Fonts — load the font once in your app instead.
+
+In Next.js, self-host it with `next/font/google` and attach `--font-press-start-2p` to `<body>`:
+
+```tsx title="app/layout.tsx"
+import { Press_Start_2P } from "next/font/google";
+
+const pressStart2P = Press_Start_2P({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-press-start-2p",
+  display: "swap",
+});
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={pressStart2P.variable}>{children}</body>
+    </html>
+  );
+}
+```
+
+In non-Next.js apps, load `"Press Start 2P"` via `@fontsource/press-start-2p` or a `<link>` tag in your HTML `<head>`:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+/>
+```
+
+`retro.css` resolves `var(--font-press-start-2p, "Press Start 2P")`, so both approaches work without changing any component styles.
 
 ### Initialize MCP (optional)
 

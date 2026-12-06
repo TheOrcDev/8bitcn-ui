@@ -52,7 +52,8 @@ export function ColumnOne({ onReady }: ColumnOneProps = {}) {
               fetchPriority="high"
               height={150}
               preload
-              src="/images/8bit-treasure.png"
+              sizes="150px"
+              src="/images/8bit-treasure.webp"
               width={150}
             />
             <div className="space-y-1">

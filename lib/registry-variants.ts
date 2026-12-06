@@ -2,7 +2,7 @@
 //
 // `@8bitcn/<name>` installs the UI SDK version. Components that still have
 // their Radix-era version also install it as `@8bitcn/radix/<name>`: the
-// shadcn CLI turns that into https://8bitcn.com/r/radix/<name>.json with the
+// shadcn CLI turns that into https://www.8bitcn.com/r/radix/<name>.json with the
 // default `@8bitcn` URL template, so it needs no components.json setup.
 // registry.json keeps those items as `legacy-<name>` (made by
 // scripts/apply-registry-patches.mjs), and `@8bitcn/legacy-<name>` keeps

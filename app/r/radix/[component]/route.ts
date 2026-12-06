@@ -4,7 +4,6 @@ import {
   packageNameOf,
   registryError,
   registryJson,
-  trackDownload,
 } from "@/lib/registry-response";
 import { registryItemName } from "@/lib/registry-variants";
 
@@ -28,8 +27,6 @@ export const GET = async (_: NextRequest, { params }: RegistryParams) => {
   if (!pkg) {
     return registryError(`Component ${packageName} not found`, 404);
   }
-
-  await trackDownload(packageName);
 
   return registryJson(pkg);
 };

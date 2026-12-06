@@ -1,0 +1,9 @@
+{
+  "enforce": false,
+  "lighthouseMobile": {
+    "scriptKB": 250,
+    "imageKB": 150,
+    "LCP": 2500,
+    "CLS": 0.05
+  }
+}

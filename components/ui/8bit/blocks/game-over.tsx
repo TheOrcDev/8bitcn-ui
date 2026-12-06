@@ -226,8 +226,12 @@ export default function GameOver({
           </ChoiceGroup>
           <div className="relative hidden bg-muted md:block">
             <img
-              src="/images/8-bit-skull.png"
+              src="/images/8-bit-skull.webp"
               alt="Image"
+              width={512}
+              height={512}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale opacity-70"
             />
           </div>
