@@ -60,6 +60,10 @@ const INIT = () => {
   const P = {
     inject: [],
     commits: [],
+    // First commit whose root is no longer dehydrated: the shell has
+    // hydrated. The first commit alone can come earlier (a deferred-value
+    // pass), which made a docs page look like it hydrated sooner.
+    rootHydrated: null,
     longtasks: [],
     events: [],
     lcp: 0,
@@ -79,8 +83,15 @@ const INIT = () => {
       this.renderers.set(id, r);
       return id;
     },
-    onCommitFiberRoot() {
-      P.commits.push(performance.now());
+    onCommitFiberRoot(_id, root) {
+      const now = performance.now();
+      P.commits.push(now);
+      if (
+        P.rootHydrated === null &&
+        root?.current?.memoizedState?.isDehydrated === false
+      ) {
+        P.rootHydrated = now;
+      }
     },
     onCommitFiberUnmount: noop,
     onPostCommitFiberRoot: noop,
@@ -307,6 +318,7 @@ async function measure(browser, path, run) {
   const longTaskTotal = p0.longtasks.reduce((a, [, d]) => a + d, 0);
   const inject = p0.inject[0] ?? null;
   const firstCommit = p0.commits[0] ?? null;
+  const hydrated = p0.rootHydrated ?? firstCommit;
   const res = {
     path,
     profile,
@@ -323,9 +335,9 @@ async function measure(browser, path, run) {
     longTaskTotal: Math.round(longTaskTotal),
     longTasks: p0.longtasks.length,
     reactInjectAt: inject && Math.round(inject),
-    hydratedAt: firstCommit && Math.round(firstCommit),
-    hydrationWindow:
-      inject && firstCommit ? Math.round(firstCommit - inject) : null,
+    firstCommitAt: firstCommit && Math.round(firstCommit),
+    hydratedAt: hydrated && Math.round(hydrated),
+    hydrationWindow: inject && hydrated ? Math.round(hydrated - inject) : null,
     commitsDuringLoad: p0.commits.length,
     domNodesInitial: nav.domNodes,
     domNodesAfterScroll: p1.domNodes,

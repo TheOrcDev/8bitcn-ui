@@ -76,7 +76,7 @@ for form in ("mobile", "desktop"):
         out["lh"].setdefault(form, {})[path] = m
     for path, runs in load_runs("pw", form).items():
         m = {"runs": len(runs)}
-        for k in ("ttfb", "fcp", "lcp", "cls", "dcl", "load", "tbtAfterFcp", "longTaskTotal", "reactInjectAt", "hydratedAt", "hydrationWindow", "commitsDuringLoad", "domNodesInitial", "domNodesAfterScroll"):
+        for k in ("ttfb", "fcp", "lcp", "cls", "dcl", "load", "tbtAfterFcp", "longTaskTotal", "reactInjectAt", "firstCommitAt", "hydratedAt", "hydrationWindow", "commitsDuringLoad", "domNodesInitial", "domNodesAfterScroll"):
             m[k] = med([r.get(k) for r in runs])
         for k in ("requests", "kB", "js", "css", "font", "img", "jsReq"):
             m["initial_" + k] = med([r["initial"].get(k) for r in runs])
