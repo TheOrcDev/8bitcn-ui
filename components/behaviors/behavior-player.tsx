@@ -264,7 +264,11 @@ export function BehaviorPlayer({
         }
         // Point at where the step acts, pause so a person can follow, then
         // act it out: press the control, or focus the field it types into.
-        const gestures = planStep(info.step, info.element, root);
+        // A component behind a closed tab: press the tab the bridge opens.
+        const gestures =
+          !info.element && info.reveal
+            ? [{ kind: "press" as const, element: info.reveal }]
+            : planStep(info.step, info.element, root, info.item);
         await point(
           gestures[0]?.element ?? info.element,
           stepSummary(info),
@@ -273,6 +277,19 @@ export function BehaviorPlayer({
         await delay();
         await gate(signal);
         await perform(gestures, signal);
+      },
+      // The step brought its component onto the page (a tooltip, a field
+      // behind a closed tab): point at it now that it's there.
+      afterStep: async (info) => {
+        if (!(visual && info.element)) {
+          return;
+        }
+        const [gesture] = planStep(info.step, info.element, root, info.item);
+        await point(
+          gesture?.element ?? info.element,
+          stepSummary(info),
+          signal
+        );
       },
       afterBehavior: (behaviorResult, index) => {
         updateRow(index, {

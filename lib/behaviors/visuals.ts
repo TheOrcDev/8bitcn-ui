@@ -236,21 +236,120 @@ function isTextField(element: Element) {
 }
 
 /**
- * The control a person would act on for this component element: the element
- * itself when it is one, the control a `<label for>` names, or the first
- * visible control inside it.
+ * Controls a component wraps: its field, thumb, trigger, toggle or choices.
+ * Not plain buttons and links: a block holds those for other jobs.
  */
-export function controlOf(element: Element): Element {
+const FIELD = [
+  "[role=tab]",
+  "[role=radio]",
+  "[role=option]",
+  "[role=menuitem]",
+  "[role=menuitemcheckbox]",
+  "[role=menuitemradio]",
+  "[role=treeitem]",
+  "select",
+  "input:not([type=hidden])",
+  "textarea",
+  "[contenteditable=true]",
+  "[role=switch]",
+  "[role=checkbox]",
+  "[role=combobox]",
+  "[role=slider]",
+  "[role=spinbutton]",
+  "[role=textbox]",
+  "[role=searchbox]",
+  "[aria-haspopup]",
+  "[aria-expanded]",
+].join(",");
+
+const CAMEL_HUMP = /([a-z])([A-Z])/g;
+
+/** "setSnapPoint" → "set snap point", so an action reads like a button's name. */
+function words(action: string) {
+  return action.replace(CAMEL_HUMP, "$1 $2").toLowerCase();
+}
+
+/** A visible control inside `element` whose name says what the step does. */
+function namedPart(element: Element, step: AgentStep) {
+  const args = (step.args ?? [])
+    .filter((arg) => typeof arg === "string" || typeof arg === "number")
+    .join(" ");
+  const phrases = [
+    args ? `${words(step.action)} ${args}` : "",
+    words(step.action),
+  ].filter(Boolean);
+  const parts = Array.from(element.querySelectorAll(PRESSABLE)).filter(
+    isVisible
+  );
+  for (const phrase of phrases) {
+    const part = parts.find((candidate) =>
+      namesMatch(phrase, accessibleName(candidate))
+    );
+    if (part) {
+      return part;
+    }
+  }
+  return null;
+}
+
+/**
+ * The control a person would act on for this component element: the element
+ * itself when it is one, the control a `<label for>` names, the part the
+ * step names ("Move left" for `move "left"`), or the field, thumb or trigger
+ * it wraps. Otherwise the component itself: never an unrelated link or
+ * button inside it.
+ */
+export function controlOf(element: Element, step?: AgentStep): Element {
   if (element instanceof HTMLLabelElement && element.control) {
     return element.control;
   }
   if (element.matches(PRESSABLE) && isVisible(element)) {
     return element;
   }
-  const inside = Array.from(element.querySelectorAll(PRESSABLE)).find(
-    isVisible
-  );
-  return inside ?? element;
+  const named = step ? namedPart(element, step) : null;
+  if (named) {
+    return named;
+  }
+  const field = Array.from(element.querySelectorAll(FIELD)).find(isVisible);
+  if (field) {
+    return field;
+  }
+  return surfaceOf(element) ?? element;
+}
+
+/** Focusable parts that can be a component's surface: not links or items. */
+const SURFACE =
+  "[tabindex='0'], button, canvas, [role=application], [role=grid], tbody";
+const NOT_SURFACE =
+  "a, [role=link], td, [role=gridcell], [role=option], [role=tab], [role=radio], [role=treeitem], [role=menuitem]";
+/** Share of the component's box a part must cover to count as its surface. */
+const SURFACE_SHARE = 0.25;
+
+function area(element: Element) {
+  const box = element.getBoundingClientRect();
+  return box.width * box.height;
+}
+
+/**
+ * The part a block takes keys or touches on (a game board, a playfield, a
+ * calendar's grid): its largest focusable part, when that covers a good
+ * share of it. Small buttons and links a block also holds never count.
+ */
+function surfaceOf(element: Element) {
+  const whole = area(element);
+  let best: Element | null = null;
+  let bestArea = 0;
+  for (const part of Array.from(element.querySelectorAll(SURFACE))) {
+    if (part.matches(NOT_SURFACE) || !isVisible(part)) {
+      continue;
+    }
+    const size = area(part);
+    if (size > bestArea) {
+      best = part;
+      bestArea = size;
+    }
+  }
+  return best && bestArea >= whole * SURFACE_SHARE ? best : null;
 }
 
 /** The trigger of a popup component (select, menu, dialog), if any. */
@@ -370,7 +469,7 @@ function choiceGestures(
 const MIN_TARGET_PX = 4;
 
 /** The element to ring and point at: a visually hidden control's box. */
-function onScreen(element: Element): Element {
+export function onScreen(element: Element): Element {
   let current: Element | null = element;
   while (current) {
     const box = current.getBoundingClientRect();
@@ -390,23 +489,76 @@ function onScreen(element: Element): Element {
 export function planStep(
   step: AgentStep,
   element: Element | null,
-  root: Element
+  root: Element,
+  item?: string
 ): Gesture[] {
   if (!element?.isConnected) {
     return [];
   }
-  return gesturesFor(step, element, root).map((gesture) => ({
+  return gesturesFor(step, element, root, item).map((gesture) => ({
     ...gesture,
     element: onScreen(gesture.element),
   }));
 }
 
+function isOpening(step: AgentStep) {
+  return (
+    step.action === "open" ||
+    step.action === "openAll" ||
+    (step.action === "setOpen" && step.args?.[0] !== false)
+  );
+}
+
+/**
+ * The step names one of the component's items ("Is it styled?" on an
+ * accordion): press that item's trigger.
+ */
+function itemGesture(
+  item: string,
+  element: Element,
+  control: Element
+): Gesture | null {
+  const trigger = triggerOf(element, control);
+  const popup = trigger ? popupOf(trigger) : null;
+  const choice = findChoice(
+    item,
+    [popup, element].filter((scope): scope is Element => scope !== null)
+  );
+  return choice ? { kind: "press", element: choice } : null;
+}
+
+/**
+ * Any step but opening, closing or pressing, on a component whose popup is
+ * open (a drawer's setSnapPoint), acts on the popup, not the trigger
+ * behind it.
+ */
+function openPopupGesture(
+  step: AgentStep,
+  element: Element,
+  control: Element
+): Gesture | null {
+  if (isOpening(step) || isClosing(step) || step.action === "press") {
+    return null;
+  }
+  const trigger = triggerOf(element, control);
+  const popup = trigger && isOpen(trigger) ? popupOf(trigger) : null;
+  return popup && isVisible(popup) && popup !== element
+    ? { kind: "point", element: popup }
+    : null;
+}
+
 function gesturesFor(
   step: AgentStep,
   element: Element,
-  root: Element
+  root: Element,
+  item?: string
 ): Gesture[] {
-  const control = controlOf(element);
+  const control = controlOf(element, step);
+
+  const itemChoice = item ? itemGesture(item, element, control) : null;
+  if (itemChoice) {
+    return [itemChoice];
+  }
 
   if (LOOK_ACTIONS.has(step.action)) {
     return [{ kind: "point", element: control }];
@@ -429,6 +581,11 @@ function gesturesFor(
       const close = closePart(trigger);
       return [{ kind: "press", element: close ?? trigger }];
     }
+  }
+
+  const onPopup = openPopupGesture(step, element, control);
+  if (onPopup) {
+    return [onPopup];
   }
 
   const trigger =
@@ -486,6 +643,74 @@ export function clearVisualAttrs(doc: Document) {
   }
 }
 
+/**
+ * Whether the player may ring and point at `element`: visible, with a box,
+ * and somewhere a person can scroll to (not parked off the page, as
+ * visually hidden text is).
+ */
+export function isPointable(
+  element: Element | null | undefined
+): element is Element {
+  // Inert is fine: a modal makes the page behind it inert, and a step may
+  // still act there (closing a drawer from its trigger).
+  if (!element?.isConnected || element.closest("[hidden]")) {
+    return false;
+  }
+  const box = element.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) {
+    return false;
+  }
+  // Past a scrolling container's edge (a wide table's last column) is still
+  // reachable: scrolling into view scrolls the container too.
+  const scroller = scrollerOf(element);
+  if (scroller) {
+    return inScrollArea(box, scroller) && isPointable(scroller);
+  }
+  const view = element.ownerDocument.defaultView;
+  const page = element.ownerDocument.documentElement;
+  const left = box.left + (view?.scrollX ?? 0);
+  const top = box.top + (view?.scrollY ?? 0);
+  const width = Math.max(page.scrollWidth, view?.innerWidth ?? 0);
+  const height = Math.max(page.scrollHeight, view?.innerHeight ?? 0);
+  return (
+    left + box.width > 0 && top + box.height > 0 && left < width && top < height
+  );
+}
+
+const SCROLLS = /auto|scroll/;
+
+/** The nearest ancestor that scrolls its overflow, below the page itself. */
+function scrollerOf(element: Element): Element | null {
+  const document = element.ownerDocument;
+  const view = document.defaultView;
+  for (
+    let node = element.parentElement;
+    node && node !== document.body && node !== document.documentElement;
+    node = node.parentElement
+  ) {
+    const style = view?.getComputedStyle(node);
+    if (style && SCROLLS.test(`${style.overflowX} ${style.overflowY}`)) {
+      return node;
+    }
+  }
+  return null;
+}
+
+/** Whether `box` lies within everything `scroller` can scroll to. */
+function inScrollArea(box: DOMRect, scroller: Element) {
+  const area = scroller.getBoundingClientRect();
+  const left = area.left - scroller.scrollLeft;
+  const top = area.top - scroller.scrollTop;
+  const width = Math.max(scroller.scrollWidth, area.width);
+  const height = Math.max(scroller.scrollHeight, area.height);
+  return (
+    box.right > left &&
+    box.bottom > top &&
+    box.left < left + width &&
+    box.top < top + height
+  );
+}
+
 /** Where the pointer's tip lands on an element, in viewport pixels. */
 export function pointOn(element: Element) {
   const box = element.getBoundingClientRect();
@@ -502,10 +727,33 @@ export function inViewport(element: Element) {
   if (!view) {
     return true;
   }
-  return (
+  const inWindow =
     box.top >= 0 &&
     box.left >= 0 &&
     box.bottom <= view.innerHeight &&
-    box.right <= view.innerWidth
-  );
+    box.right <= view.innerWidth;
+  return inWindow && !clippedByScroller(element, box);
+}
+
+/**
+ * Whether a scrolling container hides part of `box` (a wide table's last
+ * column, past the edge it shows): in the window isn't in view then.
+ */
+function clippedByScroller(element: Element, box: DOMRect) {
+  for (
+    let scroller = scrollerOf(element);
+    scroller;
+    scroller = scrollerOf(scroller)
+  ) {
+    const area = scroller.getBoundingClientRect();
+    const outside =
+      box.left < area.left ||
+      box.top < area.top ||
+      box.right > area.right ||
+      box.bottom > area.bottom;
+    if (outside) {
+      return true;
+    }
+  }
+  return false;
 }

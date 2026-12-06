@@ -201,7 +201,8 @@ export function locate(
   ref: string,
   snapshot: AgentComponent[],
   elementOf: ElementOf,
-  root?: Element | null
+  root?: Element | null,
+  { regions = true }: { regions?: boolean } = {}
 ): Located[] {
   const located: Located[] = snapshot
     .filter((entry) => entry.ref !== "more" && entry.ref !== "closed")
@@ -230,11 +231,36 @@ export function locate(
             container.element &&
             element &&
             container.element.contains(element)
-        )
+        ) ||
+        (regions && inNamedRegion(element, place))
     );
   }
 
   return candidatesFor(name, scope);
+}
+
+/**
+ * Whether `element` sits in a labelled region of the page named `place`,
+ * such as a docs preview's stage ("8-bit Dropdown Menu component > menu").
+ * The bridge reads those regions as sections too.
+ */
+function inNamedRegion(element: Element | null | undefined, place: string) {
+  let current = element?.parentElement ?? null;
+  while (current) {
+    if (
+      (current.hasAttribute("aria-label") ||
+        current.hasAttribute("aria-labelledby")) &&
+      exactRegionName(place, accessibleName(current))
+    ) {
+      return true;
+    }
+    current = current.parentElement;
+  }
+  return false;
+}
+
+function exactRegionName(place: string, name: string) {
+  return normalize(place).trim() === normalize(name).trim();
 }
 
 function safeElementOf(elementOf: ElementOf, ref: string) {

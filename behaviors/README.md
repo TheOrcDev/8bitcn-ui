@@ -153,7 +153,13 @@ typing.
 `visual` acts each step out the way a person would: the preview scrolls to the
 control, a pixel pointer moves onto it, the dashed ring marks it, and the
 control shows its own pressed, hover and focus looks. Typing appears a few
-characters at a time, and the running row is highlighted. It defaults to on for
+characters at a time, and the running row is highlighted. Typing ends where the
+instant step does: when the full value is refused (too long, say), the field
+goes back to what it held. The ring never lands on a hidden copy of a control
+or on a link a block happens to hold: a step that names an item ("Is it
+styled?") points at that item, a game step at the part it names ("Move left"),
+and a step whose component only appears once it runs (a tooltip, a field
+behind a closed tab) is pointed at as soon as it shows. It defaults to on for
 the ▶ Test button and Replay and off for `instant` runs, so `run()` and CI stay
 fast and their screenshots never include a pointer or a pressed look. With
 reduced motion, the ring and the control's looks stay, the scroll jumps instead

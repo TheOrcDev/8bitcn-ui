@@ -11,6 +11,7 @@ import {
   installInteractionMirror,
   inViewport,
   isDisabled,
+  isPointable,
   PRESS_ATTR,
   pointOn,
 } from "@/lib/behaviors/visuals";
@@ -18,6 +19,9 @@ import { cn } from "@/lib/utils";
 
 /** How long the pointer takes to reach its target. */
 const POINTER_TRAVEL_MS = 350;
+/** How long `point` waits for an element still arriving (10 × 50 ms). */
+const LAND_TRIES = 10;
+const LAND_POLL_MS = 50;
 /** How long a press holds the control's pressed look (plan: 150–250 ms). */
 const PRESS_HOLD_MS = 200;
 /** Pause after a press before the step's change lands, like a mouse-up. */
@@ -107,14 +111,22 @@ function wait(ms: number, signal: AbortSignal) {
   });
 }
 
+/** The dashed ring around `element`, kept inside the viewport. */
 function ringAround(element: Element, label: string): Ring {
   const box = element.getBoundingClientRect();
+  const view = element.ownerDocument.defaultView;
+  const maxRight = view?.innerWidth ?? box.right + RING_PAD;
+  const maxBottom = view?.innerHeight ?? box.bottom + RING_PAD;
+  const left = Math.max(0, box.left - RING_PAD);
+  const top = Math.max(0, box.top - RING_PAD);
+  const right = Math.min(maxRight, box.right + RING_PAD);
+  const bottom = Math.min(maxBottom, box.bottom + RING_PAD);
   return {
     label,
-    left: box.left - RING_PAD,
-    top: box.top - RING_PAD,
-    width: box.width + RING_PAD * 2,
-    height: box.height + RING_PAD * 2,
+    left,
+    top,
+    width: Math.max(0, right - left),
+    height: Math.max(0, bottom - top),
   };
 }
 
@@ -235,7 +247,17 @@ export function useStepVisuals(reducedMotion: boolean) {
       session.focus = undefined;
       session.target = element;
       session.label = label;
-      if (!element?.isConnected) {
+      // Never ring a 0×0 or off-page element (a copy a layout hides). One
+      // that's still arriving (a sheet sliding in, a section opening) gets a
+      // moment to land first.
+      for (
+        let tries = 0;
+        tries < LAND_TRIES && element?.isConnected && !isPointable(element);
+        tries++
+      ) {
+        await wait(LAND_POLL_MS, signal);
+      }
+      if (!(isPointable(element) && sessionRef.current === session)) {
         setRing(null);
         return;
       }
