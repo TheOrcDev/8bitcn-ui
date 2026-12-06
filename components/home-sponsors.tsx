@@ -7,10 +7,7 @@ import { defineIsland, LazyIsland } from "@/components/lazy-island";
 // it near. The server requires it synchronously (see defineIsland).
 const sponsors = defineIsland(
   () => import("./sponsors").then((module) => module.default),
-  typeof window === "undefined"
-    ? // biome-ignore lint/style/noCommonJs: Server-only synchronous render; see defineIsland.
-      require("./sponsors").default
-    : undefined
+  typeof window === "undefined" ? require("./sponsors").default : undefined
 );
 
 export function HomeSponsors() {

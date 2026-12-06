@@ -20,8 +20,7 @@ const columnOne = defineIsland(
       (module) => module.ColumnOne
     ),
   typeof window === "undefined"
-    ? // biome-ignore lint/style/noCommonJs: Server-only synchronous render; see above.
-      require("./component-showcase/column-one").ColumnOne
+    ? require("./component-showcase/column-one").ColumnOne
     : undefined
 );
 const featureColumn = defineIsland(
@@ -30,8 +29,7 @@ const featureColumn = defineIsland(
       (module) => module.FeatureColumn
     ),
   typeof window === "undefined"
-    ? // biome-ignore lint/style/noCommonJs: Server-only synchronous render; see above.
-      require("./component-showcase/feature-column").FeatureColumn
+    ? require("./component-showcase/feature-column").FeatureColumn
     : undefined
 );
 const interactiveColumn = defineIsland(
@@ -40,8 +38,7 @@ const interactiveColumn = defineIsland(
       (module) => module.InteractiveColumn
     ),
   typeof window === "undefined"
-    ? // biome-ignore lint/style/noCommonJs: Server-only synchronous render; see above.
-      require("./component-showcase/interactive-column").InteractiveColumn
+    ? require("./component-showcase/interactive-column").InteractiveColumn
     : undefined
 );
 
