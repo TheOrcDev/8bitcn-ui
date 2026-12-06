@@ -280,17 +280,21 @@ The per-item rule:
    `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
    pinned version and the layer `docs` note to **every** item whose shipped
    files import UI SDK, and every 8bit file a shipped file imports,
-   transitively: other 8bit components, `lib/*` and `primitives/*`, by `@/`
-   alias or relative path (victory-screen ships `item.tsx`, which imports
-   `./separator`). That includes items that only bundle a copy of a rebased
+   transitively: other 8bit components, `lib/*`, `primitives/*` and
+   stylesheets (`styles/retro.css`), by `@/` alias or relative path, side-effect
+   imports included (victory-screen ships `item.tsx`, which imports
+   `./separator`). It also adds every npm package a shipped file imports that
+   the item doesn't list yet (faq1 ships `accordion.tsx`, which imports
+   `lucide-react`); `lib/registry-imports.test.ts` fails if a served item
+   misses a package or a file. That includes items that only bundle a copy of a rebased
    file (combo-box ships `8bit/button.tsx`). A `legacy-<name>` patch that
    swaps a file for its `legacy/` copy (same `target`) is respected, and the
    layer note is dropped once no shipped file imports UI SDK. Legacy items
    whose Radix file imports another rebased 8bit file need a patch pointing
    at that file's `legacy/` copy too (see `legacy-health-bar` and
    `legacy-item`).
-2. `addDependencies`: npm packages your file now imports directly that the
-   shadcn item used to bring (`class-variance-authority`, `lucide-react`, …).
+2. `addDependencies`: only to pin a version (`@tanstack/react-table@^8.21.3`);
+   the script adds imported packages by name itself.
    `removeDependencies`: the `@radix-ui/*` (or `vaul`, `sonner`, `cmdk`,
    `embla-carousel-react`, `react-day-picker`, `react-resizable-panels`)
    packages the item no longer imports.

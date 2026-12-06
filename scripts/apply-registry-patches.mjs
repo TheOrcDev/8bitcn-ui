@@ -35,11 +35,17 @@ const KNOWN_KEYS = new Set([
 
 const UI_SDK_IMPORT = /from\s+["']@ui-sdk\/(?:react|core)[/"']/;
 // The 8bit files an item's files import: other 8bit components, the compat
-// adapter and the custom primitives, by "@/" alias or relative path. An item
-// ships every one of them, transitively, so an install never has a missing
-// import (victory-screen ships item.tsx, which imports ./separator).
-const IMPORT_SPEC = /from\s+["']([^"']+)["']/g;
+// adapter, the custom primitives and stylesheets (styles/retro.css), by "@/"
+// alias or relative path, including side-effect imports. An item ships every
+// one of them, transitively, so an install never has a missing import
+// (victory-screen ships item.tsx, which imports ./separator).
+const IMPORT_SPEC = /(?:from\s+|import\s+)["']([^"']+)["']/g;
 const SUPPORT_PATH = /^components\/ui\/8bit\/(?:(lib|primitives)\/)?[\w-]+$/;
+const SUPPORT_STYLESHEET = /^components\/ui\/8bit\/(?:[\w-]+\/)*[\w-]+\.css$/;
+// Packages every React project already has; every other package a shipped
+// file imports goes into the item's dependencies.
+const PROVIDED_PACKAGES = new Set(["react", "react-dom", "next"]);
+const LOCAL_SPEC = /^(?:\.|\/|@\/|~\/|node:|#)/;
 const ALIAS = "@/";
 const SUPPORT_EXTENSIONS = [".ts", ".tsx"];
 const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
@@ -232,6 +238,11 @@ function supportEntry(spec, from) {
   } else if (spec.startsWith(".")) {
     base = posix.join(posix.dirname(from), spec);
   }
+  if (base && SUPPORT_STYLESHEET.test(base)) {
+    return existsSync(join(root, base))
+      ? { path: base, type: "registry:component", target: base }
+      : undefined;
+  }
   const match = base?.match(SUPPORT_PATH);
   if (!match) {
     return;
@@ -327,6 +338,33 @@ function addSupportFiles(item) {
   }
 }
 
+/** The npm package an import names: "@tabler/icons-react/x" → "@tabler/icons-react". */
+function packageOf(spec) {
+  const segments = spec.split("/");
+  return spec.startsWith("@") ? segments.slice(0, 2).join("/") : segments[0];
+}
+
+/**
+ * Adds every package a shipped file imports that the item doesn't list yet
+ * (faq1 ships accordion.tsx, which imports lucide-react). Versions already
+ * listed stay as they are.
+ */
+function addImportedPackages(item, sources) {
+  const listed = new Set((item.dependencies ?? []).map(depName));
+  const missing = new Set();
+  for (const source of sources) {
+    for (const [, spec] of source.matchAll(IMPORT_SPEC)) {
+      const name = LOCAL_SPEC.test(spec) ? null : packageOf(spec);
+      if (name && !PROVIDED_PACKAGES.has(name) && !listed.has(name)) {
+        missing.add(name);
+      }
+    }
+  }
+  if (missing.size > 0) {
+    item.dependencies = addDeps(item.dependencies, [...missing].sort());
+  }
+}
+
 function syncUiSdk(item) {
   addSupportFiles(item);
   const sources = item.files.map((entry) => readSource(entry.path));
@@ -342,6 +380,7 @@ function syncUiSdk(item) {
       item.dependencies = removeDeps(item.dependencies, UI_SDK_PACKAGES);
     }
   }
+  addImportedPackages(item, sources);
 }
 
 for (const item of registry.items) {

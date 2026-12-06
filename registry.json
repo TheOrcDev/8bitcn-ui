@@ -26,7 +26,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/card.tsx"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "button",
@@ -185,7 +186,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "textarea",
@@ -317,7 +319,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "carousel",
@@ -349,7 +352,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-carousel for one release cycle."
     },
@@ -675,7 +679,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "alert-dialog",
@@ -1020,7 +1025,8 @@
       "description": "A simple 8-bit game progress component",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "categories": ["gaming"],
       "registryDependencies": ["card"],
@@ -1074,7 +1080,8 @@
       "description": "A simple 8-bit dialogue component",
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "registryDependencies": ["alert"],
       "categories": ["gaming"],
@@ -1115,7 +1122,8 @@
       "registryDependencies": ["card", "button", "badge"],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "files": [
         {
@@ -1288,7 +1296,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "tabs",
@@ -1351,7 +1360,8 @@
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1504,7 +1514,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1749,7 +1760,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "recharts"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1784,7 +1796,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "recharts"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1819,7 +1832,9 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react",
+        "recharts"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1869,7 +1884,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1920,7 +1936,8 @@
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -1970,7 +1987,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2080,7 +2098,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2226,7 +2245,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2276,7 +2296,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2346,7 +2367,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2397,7 +2419,8 @@
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
-        "lucide-react"
+        "lucide-react",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2447,7 +2470,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2722,8 +2746,14 @@
           "path": "components/ui/8bit/empty.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/empty.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "item",
@@ -2746,6 +2776,11 @@
           "path": "components/ui/8bit/lib/compat.ts",
           "type": "registry:lib",
           "target": "components/ui/8bit/lib/compat.ts"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
         }
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The Radix version stays available as @8bitcn/legacy-item for one release cycle.",
@@ -2826,7 +2861,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2876,7 +2912,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2906,7 +2943,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2944,7 +2982,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -2982,7 +3021,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3012,7 +3052,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "hero3",
@@ -3052,7 +3093,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3090,7 +3132,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3137,7 +3180,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3183,7 +3227,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3229,7 +3274,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3263,7 +3309,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3289,7 +3336,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "faq3",
@@ -3325,7 +3373,9 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3389,7 +3439,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "social-proof3",
@@ -3434,7 +3485,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3460,7 +3512,8 @@
           "path": "components/ui/8bit/badge.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "timeline2",
@@ -3508,7 +3561,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "cta1",
@@ -3532,7 +3586,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "cta2",
@@ -3572,7 +3627,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3606,7 +3662,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3648,7 +3705,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3690,7 +3748,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3732,7 +3791,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3758,7 +3818,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "advanced2",
@@ -3793,7 +3854,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3839,7 +3901,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3881,7 +3944,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3911,7 +3975,8 @@
           "path": "components/ui/8bit/card.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "game-hero2",
@@ -3951,7 +4016,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -3993,7 +4059,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4030,7 +4097,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4101,7 +4169,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4139,7 +4208,9 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority",
+        "lucide-react"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4173,7 +4244,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4207,7 +4279,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4247,7 +4320,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4312,7 +4386,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4372,7 +4447,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4417,7 +4493,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4477,7 +4554,8 @@
       ],
       "dependencies": [
         "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24",
+        "class-variance-authority"
       ],
       "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you)."
     },
@@ -4498,7 +4576,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority", "radix-ui"]
     },
     {
       "name": "legacy-dialog",
@@ -4517,7 +4596,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "legacy-select",
@@ -4536,7 +4616,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-select", "class-variance-authority"]
     },
     {
       "name": "legacy-slider",
@@ -4555,7 +4636,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-slider"]
     },
     {
       "name": "legacy-switch",
@@ -4574,7 +4656,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-switch"]
     },
     {
       "name": "legacy-enemy-health-display",
@@ -4604,7 +4687,7 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
     },
     {
       "name": "legacy-health-bar",
@@ -4629,7 +4712,7 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
     },
     {
       "name": "legacy-mana-bar",
@@ -4654,7 +4737,7 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
     },
     {
       "name": "legacy-xp-bar",
@@ -4679,7 +4762,7 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
     },
     {
       "name": "legacy-avatar",
@@ -4698,7 +4781,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-avatar", "class-variance-authority"]
     },
     {
       "name": "legacy-item",
@@ -4716,6 +4800,11 @@
           "path": "components/ui/8bit/legacy/separator.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/separator.tsx"
+        },
+        {
+          "path": "components/ui/8bit/styles/retro.css",
+          "type": "registry:component",
+          "target": "components/ui/8bit/styles/retro.css"
         }
       ],
       "dependencies": [
@@ -4729,7 +4818,7 @@
       "type": "registry:component",
       "title": "8-bit Progress (legacy Radix)",
       "description": "A simple 8-bit progress component. Radix-based version kept for one release cycle; prefer @8bitcn/progress.",
-      "dependencies": ["@radix-ui/react-progress"],
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
       "registryDependencies": [],
       "files": [
         {
@@ -4776,7 +4865,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-accordion"]
     },
     {
       "name": "legacy-breadcrumb",
@@ -4795,6 +4885,11 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "lucide-react"
       ]
     },
     {
@@ -4843,7 +4938,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-collapsible"]
     },
     {
       "name": "legacy-pagination",
@@ -4862,7 +4958,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority", "lucide-react"]
     },
     {
       "name": "legacy-resizable",
@@ -4921,7 +5018,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-tabs", "class-variance-authority"]
     },
     {
       "name": "legacy-button-group",
@@ -4951,7 +5049,11 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-separator"]
+      "dependencies": [
+        "@radix-ui/react-separator",
+        "class-variance-authority",
+        "radix-ui"
+      ]
     },
     {
       "name": "legacy-calendar",
@@ -4981,7 +5083,12 @@
           "target": "components/ui/8bit/select.tsx"
         }
       ],
-      "dependencies": ["react-day-picker"]
+      "dependencies": [
+        "react-day-picker",
+        "class-variance-authority",
+        "radix-ui",
+        "@radix-ui/react-select"
+      ]
     },
     {
       "name": "legacy-checkbox",
@@ -5000,7 +5107,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-checkbox", "class-variance-authority"]
     },
     {
       "name": "legacy-input-otp",
@@ -5019,7 +5127,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "legacy-input",
@@ -5038,7 +5147,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "legacy-label",
@@ -5057,7 +5167,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-label", "class-variance-authority"]
     },
     {
       "name": "legacy-radio-group",
@@ -5076,6 +5187,10 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "dependencies": [
+        "@radix-ui/react-radio-group",
+        "class-variance-authority"
       ]
     },
     {
@@ -5095,7 +5210,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "legacy-toggle-group",
@@ -5114,6 +5230,10 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "dependencies": [
+        "@radix-ui/react-toggle-group",
+        "class-variance-authority"
       ]
     },
     {
@@ -5133,7 +5253,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-toggle", "class-variance-authority"]
     },
     {
       "name": "legacy-alert-dialog",
@@ -5152,6 +5273,10 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "dependencies": [
+        "@radix-ui/react-alert-dialog",
+        "class-variance-authority"
       ]
     },
     {
@@ -5177,7 +5302,7 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-separator"]
+      "dependencies": ["@radix-ui/react-separator", "cmdk"]
     },
     {
       "name": "legacy-context-menu",
@@ -5216,7 +5341,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority", "vaul"]
     },
     {
       "name": "legacy-dropdown-menu",
@@ -5235,6 +5361,10 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "dependencies": [
+        "@radix-ui/react-dropdown-menu",
+        "class-variance-authority"
       ]
     },
     {
@@ -5254,7 +5384,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-hover-card", "class-variance-authority"]
     },
     {
       "name": "legacy-menubar",
@@ -5297,6 +5428,10 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
+      ],
+      "dependencies": [
+        "@radix-ui/react-navigation-menu",
+        "class-variance-authority"
       ]
     },
     {
@@ -5316,7 +5451,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-popover", "class-variance-authority"]
     },
     {
       "name": "legacy-sheet",
@@ -5335,7 +5471,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["@radix-ui/react-dialog", "class-variance-authority"]
     },
     {
       "name": "legacy-tooltip",
@@ -5354,7 +5491,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["class-variance-authority"]
     },
     {
       "name": "legacy-toast",
@@ -5373,7 +5511,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "dependencies": ["sonner"]
     }
   ]
 }
