@@ -10,6 +10,7 @@ import {
   radixItemNames,
   sourceItemName,
 } from "@/lib/registry-variants";
+import { styleSafeItem } from "@/lib/style-safe-item";
 
 const readRegistry = async (): Promise<Registry> => {
   const registryPath = join(process.cwd(), "registry.json");
@@ -20,7 +21,8 @@ const readRegistry = async (): Promise<Registry> => {
 /**
  * One registry item with its files' contents, as the shadcn CLI expects.
  * `radix/<name>` serves the item's Radix UI version (`legacy-<name>`), with
- * its own Radix shadcn parts so it installs in any shadcn style.
+ * its own Radix shadcn parts so it installs in any shadcn style. Every other
+ * item gets the fixes in lib/style-safe-item.ts for the same reason.
  */
 export const getPackage = async (packageName: string) => {
   const registry = await readRegistry();
@@ -55,7 +57,7 @@ export const getPackage = async (packageName: string) => {
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     ...(radixBaseName(packageItem.name) === null
-      ? served
+      ? styleSafeItem(served)
       : withRadixParts(served)),
   };
 };

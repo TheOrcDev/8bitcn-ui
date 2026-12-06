@@ -342,6 +342,15 @@ write: the registry serves it two ways, built at request time by
 - The docs page's install block shows a "UI SDK | Radix UI" switch for the
   item on its own.
 
+Every other item is served through `lib/style-safe-item.ts`, so it installs
+in shadcn's default Base UI style too: imports between the item's own files
+become relative (the CLI otherwise resolves `@/…/primitives/sidebar` to a
+same-named `blocks/sidebar.tsx`), and a file that passes `asChild` only to
+8bit or UI SDK components is served as `registry:file`, so the CLI doesn't
+rewrite it into Base UI's `render`. Passing `asChild` to a shadcn part
+(`@/components/ui/sidebar`) is fine: the CLI adapts it to the project's
+style. Don't mix both kinds of `asChild` in one file.
+
 Check your patch locally without committing the result:
 
 ```sh
