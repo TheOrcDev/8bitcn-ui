@@ -13,6 +13,7 @@
       "!lib/utils.ts",
       "!.source",
       "!behaviors/index.ts",
+      "!previews",
       "!test-results",
       "!playwright-report"
     ]

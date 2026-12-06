@@ -1,0 +1,10 @@
+{
+  "name": "8bitcn-perf",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "chrome-launcher": "^1.2.3",
+    "lighthouse": "^12.8.2",
+    "playwright-core": "~1.55.1"
+  }
+}

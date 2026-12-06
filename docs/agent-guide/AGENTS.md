@@ -31,6 +31,6 @@ Roles and names follow ARIA, so Playwright's `getByRole("button", { name: "Save"
 ## More help, only if you need it
 
 - UI SDK's own skill, for building new components on it: `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`.
-- Each component's behaviors (what a person or agent can do with it) as JSON: `https://8bitcn.com/r/behaviors/<name>.json`.
-- More on the bridge and the CLI: https://8bitcn.com/docs/agents.
+- Each component's behaviors (what a person or agent can do with it) as JSON: `https://www.8bitcn.com/r/behaviors/<name>.json`.
+- More on the bridge and the CLI: https://www.8bitcn.com/docs/agents.
 - The Radix UI versions install as `@8bitcn/radix/<name>`.

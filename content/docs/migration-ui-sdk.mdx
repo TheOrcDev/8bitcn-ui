@@ -135,7 +135,7 @@ Every rebased component also installs its Radix UI version: put `radix/` in fron
 pnpm dlx shadcn@latest add @8bitcn/radix/dialog --overwrite
 ```
 
-- **No setup.** It uses the same `@8bitcn` registry as every other item. The shadcn CLI fetches `https://8bitcn.com/r/radix/dialog.json`.
+- **No setup.** It uses the same `@8bitcn` registry as every other item. The shadcn CLI fetches `https://www.8bitcn.com/r/radix/dialog.json`.
 - **UI SDK stays the default.** `@8bitcn/dialog`, without `radix/`, installs the UI SDK version. Switch back when you're ready with `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`.
 - **Any shadcn style.** It works in shadcn's default Base UI style (`base-nova`) as well as in Radix styles (`radix-*`, `new-york`). The Radix UI version brings its own copy of the Radix shadcn parts it wraps (shadcn's `new-york-v4` dialog, button, …) in `components/ui/8bit/radix/`, so it never touches your `components/ui/*.tsx`.
 - **Any import alias.** Its files import each other and `lib/utils` by relative paths, so `@/`, `~/` or any other alias works, with or without `src/`. Keep `lib/utils.ts` where `shadcn init` puts it.

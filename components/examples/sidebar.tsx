@@ -46,7 +46,7 @@ const menus: SidebarExampleMenu[] = [
     subMenus: ["Mirrorwall", "Hearthguard", "Oathkeeper"],
   },
   {
-    imgSrc: "/images/goblin.png",
+    imgSrc: "/images/goblin.webp",
     title: "Monsters",
     subMenus: ["Goblin", "Giant", "Dragon"],
   },
@@ -123,6 +123,7 @@ function CollapsibleSidebarMenu({
         <Image
           alt=""
           height={16}
+          sizes="16px"
           src={menu.imgSrc}
           style={{ width: "16px" }}
           width={16}

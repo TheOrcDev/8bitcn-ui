@@ -9,50 +9,26 @@ import {
 } from "react";
 
 import { installBehaviorsHook } from "@/components/behaviors/behavior-hook";
-import { type Bridge, getBridge } from "@/lib/behaviors/agent";
+import { type Bridge, onBridge } from "@/lib/behaviors/agent";
+import { installAgentStub } from "@/lib/behaviors/agent-stub";
 
 const AgentBridgeContext = createContext<Bridge | null>(null);
 
 /**
- * Creates the page's one UI SDK agent bridge (decision Q8: docs pages only,
- * WebMCP comes in Phase 4) and exposes it as `window.__8bitcn.agent`, next to
- * `window.__8bitcn.behaviors`. The bridge loads after the page is idle, so it
- * stays off the critical path; components work without it.
+ * The page's one UI SDK agent bridge (decision Q8: docs pages only), exposed
+ * as `window.__8bitcn.agent` next to `window.__8bitcn.behaviors`. It loads on
+ * first use (decision Q22), not with the page: the first read of
+ * `window.__8bitcn.agent`, a ▶ Test click or a WebMCP tool call. Until then
+ * `window.__8bitcn.agent` is a stub that loads it and forwards each call.
+ * Components work without it.
  */
 export function AgentBridgeProvider({ children }: { children: ReactNode }) {
   const [bridge, setBridge] = useState<Bridge | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
     installBehaviorsHook();
-
-    const start = () => {
-      getBridge()
-        .then((created) => {
-          if (cancelled) {
-            return;
-          }
-          window.__8bitcn ??= {};
-          window.__8bitcn.agent = created.agent;
-          setBridge(created);
-        })
-        .catch(() => {
-          // The bridge is optional for the docs; the player reports its own errors.
-        });
-    };
-
-    if ("requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(start, { timeout: 2000 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(id);
-      };
-    }
-    const timer = setTimeout(start, 200);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
+    installAgentStub();
+    return onBridge(setBridge);
   }, []);
 
   return (
@@ -62,7 +38,7 @@ export function AgentBridgeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** The bridge once it has loaded, or `null`. */
+/** The bridge once something has loaded it, or `null`. */
 export function useAgentBridge() {
   return useContext(AgentBridgeContext);
 }

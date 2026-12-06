@@ -8,6 +8,28 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
   },
+  // Self-hosted font files carry their version in the name (v16-latin.woff2).
+  headers: async () => [
+    {
+      source: "/fonts/:path*",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=31536000, immutable",
+        },
+      ],
+    },
+  ],
+  turbopack: {
+    resolveAlias: {
+      // Docs preview bodies (lib/component-previews.mjs): lazy chunks in the
+      // browser, static imports on the server so prerendering stays sync.
+      "@/previews": {
+        browser: "./previews/index.ts",
+        default: "./previews/server.ts",
+      },
+    },
+  },
 };
 
 export default withMDX(nextConfig);

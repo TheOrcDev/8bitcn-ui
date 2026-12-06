@@ -49,8 +49,11 @@ export function ColumnOne({ onReady }: ColumnOneProps = {}) {
             <Image
               alt="Treasure"
               className="pixelated"
+              fetchPriority="high"
               height={150}
-              src="/images/8bit-treasure.png"
+              preload
+              sizes="150px"
+              src="/images/8bit-treasure.webp"
               width={150}
             />
             <div className="space-y-1">

@@ -49,11 +49,12 @@ export const Button = ({ className, ...props }: ButtonProps) => {
 }
 ```
 
-**Pixelated Border Construction**: Use absolute-positioned divs for 8-bit borders:
+**Pixelated Border Construction**: Prefer drawing the border with CSS on the component's own element over extra elements. Button, Alert and the Carousel step buttons use `::before` and `::after` with borders and box-shadows (see `pixelBorderStyles` in `components/ui/8bit/button.tsx`). A Button is 1 element instead of 15 this way. Older components still use absolute-positioned divs:
 ```tsx
 <div className="absolute -top-1.5 w-1/2 left-1.5 h-1.5 bg-foreground dark:bg-ring" />
 <div className="absolute -top-1.5 w-1/2 right-1.5 h-1.5 bg-foreground dark:bg-ring" />
 ```
+Avoid gradients, `mask` and `clip-path` for these borders: Chromium dithers gradients and antialiases clip paths, so they don't match the old borders pixel for pixel. Check any border change with `node scripts/pixel-border-diff/run.mjs`.
 
 **Required Retro CSS**: All 8-bit components must import the retro stylesheet:
 ```tsx

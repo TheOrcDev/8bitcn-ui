@@ -32,7 +32,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "button",
@@ -382,7 +383,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "card",
@@ -1377,7 +1379,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "dialogue",
@@ -1426,7 +1429,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "profile-card",
@@ -1479,7 +1483,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "slider",
@@ -1739,7 +1744,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "command",
@@ -1937,7 +1943,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-form",
@@ -1996,7 +2003,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-form-2",
@@ -2055,7 +2063,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-form-with-image",
@@ -2114,7 +2123,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "login-page",
@@ -2179,7 +2189,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "chart",
@@ -2268,7 +2279,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "chart-area-step",
@@ -2313,7 +2325,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "main-menu",
@@ -2372,7 +2385,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "pause-menu",
@@ -2432,7 +2446,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-over",
@@ -2491,7 +2506,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "audio-settings",
@@ -2554,7 +2570,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "toggle-group",
@@ -2622,7 +2639,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "accordion",
@@ -2804,7 +2822,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "leaderboard",
@@ -2863,7 +2882,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "player-profile-card",
@@ -2942,7 +2962,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "quest-log",
@@ -3002,7 +3023,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "save-slots",
@@ -3061,7 +3083,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "dashboard-01",
@@ -3219,7 +3242,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "theme-selector",
@@ -3274,7 +3298,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "spinner",
@@ -3352,7 +3377,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "empty",
@@ -3506,7 +3532,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "victory-screen",
@@ -3565,7 +3592,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "loading-screen",
@@ -3604,7 +3632,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "hero1",
@@ -3651,7 +3680,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "hero2",
@@ -3698,7 +3728,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "feature1",
@@ -3732,7 +3763,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "hero3",
@@ -3783,7 +3815,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "feature2",
@@ -3830,7 +3863,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "feature3",
@@ -3886,7 +3920,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "pricing1",
@@ -3941,7 +3976,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "pricing2",
@@ -3996,7 +4032,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "faq1",
@@ -4039,7 +4076,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "faq2",
@@ -4069,7 +4107,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "faq3",
@@ -4117,7 +4156,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "social-proof1",
@@ -4159,7 +4199,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "social-proof2",
@@ -4193,7 +4234,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "social-proof3",
@@ -4249,7 +4291,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "timeline1",
@@ -4279,7 +4322,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "timeline2",
@@ -4299,7 +4343,8 @@
           "type": "registry:file",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "timeline3",
@@ -4333,7 +4378,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "cta1",
@@ -4363,7 +4409,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "cta2",
@@ -4414,7 +4461,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "footer1",
@@ -4457,7 +4505,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "team1",
@@ -4508,7 +4557,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "team2",
@@ -4559,7 +4609,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "team3",
@@ -4610,7 +4661,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "advanced1",
@@ -4640,7 +4692,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "advanced2",
@@ -4686,7 +4739,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "advanced3",
@@ -4741,7 +4795,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-hero1",
@@ -4792,7 +4847,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-roadmap1",
@@ -4826,7 +4882,8 @@
           "target": "components/ui/8bit/AGENTS.md"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-hero2",
@@ -4877,7 +4934,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-cta1",
@@ -4928,7 +4986,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-features1",
@@ -4974,7 +5033,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-team1",
@@ -5054,7 +5114,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "game-faq1",
@@ -5102,7 +5163,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found1",
@@ -5145,7 +5207,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found2",
@@ -5188,7 +5251,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found3",
@@ -5237,7 +5301,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found-crate-pusher",
@@ -5311,7 +5376,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "not-found-brick-breaker",
@@ -5380,7 +5446,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "portal-transition",
@@ -5434,7 +5501,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "duel-block",
@@ -5503,7 +5571,8 @@
       "css": {
         "@layer ui-sdk": {},
         "@import \"@ui-sdk/core/layer.css\"": {}
-      }
+      },
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-button",
@@ -5523,7 +5592,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority", "radix-ui"]
+      "dependencies": ["class-variance-authority", "radix-ui"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-dialog",
@@ -5543,7 +5613,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-select",
@@ -5563,7 +5634,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-select", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-select", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-slider",
@@ -5583,7 +5655,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-slider"]
+      "dependencies": ["@radix-ui/react-slider"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-switch",
@@ -5603,7 +5676,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-switch"]
+      "dependencies": ["@radix-ui/react-switch"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-enemy-health-display",
@@ -5633,7 +5707,8 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-health-bar",
@@ -5658,7 +5733,8 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-mana-bar",
@@ -5683,7 +5759,8 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-xp-bar",
@@ -5708,7 +5785,8 @@
           "target": "components/ui/8bit/progress.tsx"
         }
       ],
-      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-avatar",
@@ -5728,7 +5806,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-avatar", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-avatar", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-item",
@@ -5757,7 +5836,8 @@
         "@radix-ui/react-slot",
         "@radix-ui/react-separator",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-progress",
@@ -5777,7 +5857,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-separator",
@@ -5812,7 +5893,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-accordion"]
+      "dependencies": ["@radix-ui/react-accordion"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-breadcrumb",
@@ -5836,7 +5918,8 @@
         "@radix-ui/react-slot",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-carousel",
@@ -5865,7 +5948,8 @@
         "embla-carousel-react",
         "radix-ui",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-collapsible",
@@ -5885,7 +5969,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-collapsible"]
+      "dependencies": ["@radix-ui/react-collapsible"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-pagination",
@@ -5905,7 +5990,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority", "lucide-react"]
+      "dependencies": ["class-variance-authority", "lucide-react"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-resizable",
@@ -5925,7 +6011,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["react-resizable-panels"]
+      "dependencies": ["react-resizable-panels"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-scroll-area",
@@ -5945,7 +6032,8 @@
           "type": "registry:component",
           "target": "components/ui/8bit/styles/retro.css"
         }
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-tabs",
@@ -5965,7 +6053,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-tabs", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-tabs", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-button-group",
@@ -5999,7 +6088,8 @@
         "@radix-ui/react-separator",
         "class-variance-authority",
         "radix-ui"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-calendar",
@@ -6034,7 +6124,8 @@
         "class-variance-authority",
         "radix-ui",
         "@radix-ui/react-select"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-checkbox",
@@ -6054,7 +6145,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-checkbox", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-checkbox", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-input-otp",
@@ -6074,7 +6166,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-input",
@@ -6094,7 +6187,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-label",
@@ -6114,7 +6208,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-label", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-label", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-radio-group",
@@ -6137,7 +6232,8 @@
       "dependencies": [
         "@radix-ui/react-radio-group",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-textarea",
@@ -6157,7 +6253,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-toggle-group",
@@ -6180,7 +6277,8 @@
       "dependencies": [
         "@radix-ui/react-toggle-group",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-toggle",
@@ -6200,7 +6298,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-toggle", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-toggle", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-alert-dialog",
@@ -6223,7 +6322,8 @@
       "dependencies": [
         "@radix-ui/react-alert-dialog",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-command",
@@ -6248,7 +6348,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-separator", "cmdk"]
+      "dependencies": ["@radix-ui/react-separator", "cmdk"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-context-menu",
@@ -6268,7 +6369,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-context-menu", "lucide-react"]
+      "dependencies": ["@radix-ui/react-context-menu", "lucide-react"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-drawer",
@@ -6288,7 +6390,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority", "vaul"]
+      "dependencies": ["class-variance-authority", "vaul"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-dropdown-menu",
@@ -6311,7 +6414,8 @@
       "dependencies": [
         "@radix-ui/react-dropdown-menu",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-hover-card",
@@ -6331,7 +6435,11 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-hover-card", "class-variance-authority"]
+      "dependencies": [
+        "@radix-ui/react-hover-card",
+        "class-variance-authority"
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-menubar",
@@ -6355,7 +6463,8 @@
         "@radix-ui/react-menubar",
         "class-variance-authority",
         "lucide-react"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-navigation-menu",
@@ -6378,7 +6487,8 @@
       "dependencies": [
         "@radix-ui/react-navigation-menu",
         "class-variance-authority"
-      ]
+      ],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-popover",
@@ -6398,7 +6508,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-popover", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-popover", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-sheet",
@@ -6418,7 +6529,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["@radix-ui/react-dialog", "class-variance-authority"]
+      "dependencies": ["@radix-ui/react-dialog", "class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-tooltip",
@@ -6438,7 +6550,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["class-variance-authority"]
+      "dependencies": ["class-variance-authority"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "legacy-toast",
@@ -6458,7 +6571,8 @@
           "target": "components/ui/8bit/styles/retro.css"
         }
       ],
-      "dependencies": ["sonner"]
+      "dependencies": ["sonner"],
+      "docs": "retro.css no longer loads the \"Press Start 2P\" font: load it in your app (next/font/google with variable \"--font-press-start-2p\", or a Google Fonts <link>)."
     },
     {
       "name": "agent-guide",

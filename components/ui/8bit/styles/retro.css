@@ -1,8 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
-
 .retro {
   font-family:
-    "Press Start 2P",
+    var(--font-press-start-2p, "Press Start 2P"),
     system-ui,
     -apple-system,
     sans-serif;

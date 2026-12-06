@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useEffect } from "react";
-import { DatePicker } from "@/components/examples/date-picker";
 import Dialogue from "@/components/ui/8bit/blocks/dialogue";
 import GameOver from "@/components/ui/8bit/blocks/game-over";
 import NotFound1 from "@/components/ui/8bit/blocks/not-found1";
@@ -24,6 +23,8 @@ import {
 } from "@/components/ui/8bit/select";
 import { Spinner } from "@/components/ui/8bit/spinner";
 import XpBar from "@/components/ui/8bit/xp-bar";
+
+import { ShowcaseDatePicker } from "./showcase-date-picker";
 
 interface FeatureColumnProps {
   onReady?: () => void;
@@ -54,7 +55,8 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
                 alt="Wizard"
                 className="pixelated mx-auto mt-2"
                 height={140}
-                src="/images/8bit-wizard.png"
+                sizes="140px"
+                src="/images/8bit-wizard.webp"
                 width={140}
               />
             </div>
@@ -71,7 +73,8 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
                 alt="Troll"
                 className="pixelated mx-auto mt-2"
                 height={140}
-                src="/images/8bit-troll.png"
+                sizes="140px"
+                src="/images/8bit-troll.webp"
                 width={140}
               />
             </div>
@@ -88,7 +91,8 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
                 alt="Orc Warrior"
                 className="pixelated mx-auto mt-2"
                 height={140}
-                src="/images/8bit-orc-warrior.png"
+                sizes="140px"
+                src="/images/8bit-orc-warrior.webp"
                 width={140}
               />
             </div>
@@ -112,7 +116,7 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
               </SelectContent>
             </Select>
             <div className="flex items-center justify-center">
-              <DatePicker className="w-full max-w-[300px]" />
+              <ShowcaseDatePicker className="w-full max-w-[300px]" />
             </div>
             <EnemyHealthDisplay
               currentHealth={850}
@@ -144,7 +148,7 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
           <div className="flex justify-end">
             <Dialogue
               avatarFallback="Goblin"
-              avatarSrc="/images/goblin.png"
+              avatarSrc="/images/goblin.webp"
               description="`Screeches like a dying flute`"
               player={false}
               title="Goblin"

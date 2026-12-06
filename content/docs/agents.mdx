@@ -177,8 +177,11 @@ Send each step to the page's bridge, one at a time, and compare `expect` with th
 ```js
 const { agent } = window.__8bitcn
 await agent.act({ steps: [{ ref: "Airplane mode", action: "setChecked", args: [true] }] })
-agent.snapshot().find((c) => c.label === "Airplane mode") // { checked: true, ... }
+const snapshot = await agent.snapshot()
+snapshot.find((c) => c.label === "Airplane mode") // { checked: true, ... }
 ```
+
+The docs load the bridge on first use: reading `window.__8bitcn.agent` starts loading it, and until it's there `snapshot()` returns a promise. `await` it, as above, and it works either way.
 
 </Steps>
 

@@ -1,0 +1,124 @@
+name: Perf
+
+# Lighthouse mobile (3 runs) and a DevTools-throttled Playwright pass (1 run) over
+# the 7 baseline routes, against a production build. The report job prints the
+# same table as the perf plan's baseline (scripts/perf/baseline.json), posts it on
+# the PR and checks the budgets in scripts/perf/budgets.json: plan targets are
+# reported, per-route ceilings are enforced.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: perf-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24
+  NEXT_TELEMETRY_DISABLED: 1
+  PERF_PORT: 3600
+  CHROME_PATH: /usr/bin/google-chrome
+
+jobs:
+  measure:
+    name: Measure (${{ matrix.tool }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: lh
+            runs: 3
+          - tool: pw
+            runs: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            scripts/perf/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --dir scripts/perf
+      - run: pnpm build
+      - name: Start the production server
+        run: |
+          nohup pnpm start --port "$PERF_PORT" > server.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS -o /dev/null "http://127.0.0.1:$PERF_PORT/docs" && exit 0
+            sleep 2
+          done
+          cat server.log
+          exit 1
+      - name: Warm every route once
+        run: |
+          for p in / /v2 /docs/components/button /docs/blocks/dashboard/dashboard-01 /docs/blocks/gaming/audio-settings /docs/blocks/layout/not-found-brick-breaker /docs/blocks/gaming; do
+            curl -fsS -o /dev/null "http://127.0.0.1:$PERF_PORT$p"
+          done
+      - name: Measure the 7 baseline routes
+        run: scripts/perf/run.sh ${{ matrix.tool }} "http://127.0.0.1:$PERF_PORT" ${{ matrix.runs }} mobile ci
+        env:
+          PERF_OUT: ${{ github.workspace }}/.perf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-${{ matrix.tool }}
+          path: .perf/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+
+  report:
+    name: Perf report and budgets
+    needs: measure
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: perf-*
+          path: .perf
+          merge-multiple: true
+      - name: Medians, baseline table, budgets
+        id: aggregate
+        run: |
+          set +e
+          python3 -I scripts/perf/aggregate.py .perf --label ci --markdown perf-report.md
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Perf: 7 baseline routes (mobile)"
+            echo
+            echo "Each cell is now (baseline: $(jq -r .source scripts/perf/baseline.json)). Lighthouse mobile is slow 4G, 4× CPU, median of 3 runs on a GitHub runner, so absolute numbers can differ from the locally measured baseline. ✅ meets the plan target, 🟡 misses it but stays within the route ceiling in scripts/perf/budgets.json, ❌ over the limit (fails)."
+            cat perf-report.md
+          } > perf-comment.md
+          cat perf-comment.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Post the table on the PR
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- perf-report -->'
+          printf '%s\n%s\n' "$marker" "$(cat perf-comment.md)" > body.md
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@body.md > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@body.md > /dev/null
+          fi
+      - name: Fail on enforced budgets
+        if: steps.aggregate.outputs.status != '0'
+        run: exit 1

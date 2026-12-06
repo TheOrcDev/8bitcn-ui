@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IntentLink } from "@/components/intent-link";
 import { JsonLd } from "@/components/json-ld";
 import { ThemeGrid } from "@/components/theme-grid";
 import { Badge } from "@/components/ui/8bit/badge";
@@ -87,7 +88,7 @@ export default function BlocksPage() {
 
         <div className="flex w-full max-w-xs flex-col gap-4 sm:w-auto sm:max-w-none sm:flex-row">
           <Button asChild className="w-full sm:w-auto">
-            <Link href="/docs">Open Docs</Link>
+            <IntentLink href="/docs">Open Docs</IntentLink>
           </Button>
           <Button asChild className="w-full sm:w-auto" variant="outline">
             <Link href="#blocks">Browse Blocks</Link>

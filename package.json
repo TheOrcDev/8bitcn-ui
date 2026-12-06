@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "behaviors:index": "node scripts/behaviors-index.mjs",
-    "predev": "node scripts/behaviors-index.mjs",
+    "previews:index": "node scripts/previews-index.mjs",
+    "predev": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/behaviors-index.mjs && node scripts/behaviors-publish.mjs",
+    "prebuild": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs && node scripts/behaviors-publish.mjs",
     "build": "next build",
     "start": "next start",
-    "pretest": "node scripts/behaviors-index.mjs",
+    "pretest": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:behaviors": "playwright test",
@@ -18,10 +19,11 @@
     "behaviors:repeat": "node scripts/behaviors-repeat.mjs",
     "registry:patch": "node scripts/apply-registry-patches.mjs",
     "perf:cold-home": "node scripts/benchmark-cold-home.mjs",
+    "size:components": "node scripts/component-sizes.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix",
     "prepare": "husky",
-    "postinstall": "node scripts/behaviors-index.mjs"
+    "postinstall": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs"
   },
   "dependencies": {
     "@creem_io/nextjs": "^0.6.0",
@@ -86,7 +88,6 @@
     "react-day-picker": "10.0.1",
     "react-dom": "^19.2.7",
     "react-resizable-panels": "^4.12.1",
-    "react-shiki": "^0.10.1",
     "recharts": "^3.9.2",
     "shadcn": "4.13.0",
     "shiki": "^4.3.1",
@@ -120,5 +121,10 @@
   "lint-staged": {
     "*.{js,ts,jsx,tsx,json,css,md}": "pnpm check"
   },
-  "packageManager": "pnpm@9.15.4+sha512.b2dc20e2fc72b3e18848459b37359a32064663e5627a51e4c74b2c29dd8e8e0491483c3abb40789cfd578bf362fb6ba8261b05f0387d76792ed6e23ea3b1b6a0"
+  "packageManager": "pnpm@9.15.4+sha512.b2dc20e2fc72b3e18848459b37359a32064663e5627a51e4c74b2c29dd8e8e0491483c3abb40789cfd578bf362fb6ba8261b05f0387d76792ed6e23ea3b1b6a0",
+  "pnpm": {
+    "patchedDependencies": {
+      "next@16.3.0": "patches/next@16.3.0.patch"
+    }
+  }
 }

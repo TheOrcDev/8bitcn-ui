@@ -1,77 +1,65 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useCallback, useRef, useState } from "react";
-
 import {
   ColumnOneSkeleton,
   FeatureColumnSkeleton,
-  HomeComponentShowcaseSkeleton,
   InteractiveColumnSkeleton,
 } from "@/components/examples/home-component-showcase-skeleton";
-import { useNearViewport } from "@/hooks/use-near-viewport";
-import { useShowcaseScrollGuard } from "@/hooks/use-showcase-scroll-guard";
+import { defineIsland, LazyIsland } from "@/components/lazy-island";
 
-const ColumnOne = dynamic(
+// Each column is its own chunk. The server renders all three into the HTML;
+// the browser loads a column's chunk only when it's used, on screen while the
+// page is idle, or scrolled near. The server requires each column
+// synchronously so the static HTML is complete; `typeof window` is a
+// build-time constant, so browsers never get those requires (see
+// defineIsland). Keep the check inline: bundlers only fold it there.
+
+const columnOne = defineIsland(
   () =>
     import("./component-showcase/column-one").then(
       (module) => module.ColumnOne
     ),
-  { loading: ColumnOneSkeleton, ssr: false }
+  typeof window === "undefined"
+    ? require("./component-showcase/column-one").ColumnOne
+    : undefined
 );
-const FeatureColumn = dynamic(
+const featureColumn = defineIsland(
   () =>
     import("./component-showcase/feature-column").then(
       (module) => module.FeatureColumn
     ),
-  { loading: FeatureColumnSkeleton, ssr: false }
+  typeof window === "undefined"
+    ? require("./component-showcase/feature-column").FeatureColumn
+    : undefined
 );
-const InteractiveColumn = dynamic(
+const interactiveColumn = defineIsland(
   () =>
     import("./component-showcase/interactive-column").then(
       (module) => module.InteractiveColumn
     ),
-  { loading: InteractiveColumnSkeleton, ssr: false }
+  typeof window === "undefined"
+    ? require("./component-showcase/interactive-column").InteractiveColumn
+    : undefined
 );
 
 export default function HomeComponentShowcase() {
-  const { isNearViewport, ref } = useNearViewport("800px 0px");
-  const readyColumns = useRef(new Set<string>());
-  const [readyColumnCount, setReadyColumnCount] = useState(0);
-  useShowcaseScrollGuard(isNearViewport);
-
-  const markColumnReady = useCallback((column: string) => {
-    if (readyColumns.current.has(column)) {
-      return;
-    }
-    readyColumns.current.add(column);
-    setReadyColumnCount(readyColumns.current.size);
-  }, []);
-  const markColumnOneReady = useCallback(
-    () => markColumnReady("column-one"),
-    [markColumnReady]
-  );
-  const markFeatureColumnReady = useCallback(
-    () => markColumnReady("feature-column"),
-    [markColumnReady]
-  );
-  const markInteractiveColumnReady = useCallback(
-    () => markColumnReady("interactive-column"),
-    [markColumnReady]
-  );
-  const isLoadingChunks = isNearViewport && readyColumnCount < 3;
-
   return (
-    <div aria-busy={isLoadingChunks || undefined} ref={ref}>
-      {isNearViewport ? (
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <ColumnOne onReady={markColumnOneReady} />
-          <FeatureColumn onReady={markFeatureColumnReady} />
-          <InteractiveColumn onReady={markInteractiveColumnReady} />
-        </div>
-      ) : (
-        <HomeComponentShowcaseSkeleton />
-      )}
+    <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <LazyIsland
+        fallback={<ColumnOneSkeleton />}
+        island={columnOne}
+        name="column-one"
+      />
+      <LazyIsland
+        fallback={<FeatureColumnSkeleton />}
+        island={featureColumn}
+        name="feature-column"
+      />
+      <LazyIsland
+        fallback={<InteractiveColumnSkeleton />}
+        island={interactiveColumn}
+        name="interactive-column"
+      />
     </div>
   );
 }

@@ -36,7 +36,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 const DEFAULT_URL = process.env.AGENT_URL ?? "http://localhost:3000";
-const DEFAULT_BEHAVIORS_URL = "https://8bitcn.com";
+const DEFAULT_BEHAVIORS_URL = "https://www.8bitcn.com";
 const DEFAULT_TIMEOUT_MS = 10_000;
 const TRAILING_SLASH = /\/+$/;
 const REGISTRY_SUFFIX = /\/r\/\{name\}\.json$/;
@@ -508,7 +508,10 @@ async function waitForBridge(driver, timeoutMs, url) {
   const ready = await driver.evaluate(`(async () => {
     const deadline = Date.now() + ${timeoutMs};
     while (Date.now() < deadline) {
-      if (window.__8bitcn?.agent) return true;
+      // The 8bitcn docs load the bridge on first use: until then the agent is
+      // a stub whose snapshot() is a promise. Reading it starts the load.
+      const agent = window.__8bitcn?.agent;
+      if (agent && typeof agent.snapshot()?.then !== "function") return true;
       await new Promise((r) => setTimeout(r, 50));
     }
     return false;

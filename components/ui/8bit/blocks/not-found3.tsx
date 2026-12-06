@@ -29,7 +29,7 @@ export default function NotFound3({
   ctaSecondary = "Browse Blocks",
   href = "/",
   hrefSecondary = "/docs/blocks",
-  imageSrc = "/images/8bit-undead.png",
+  imageSrc = "/images/8bit-undead.webp",
   className,
   headingAs: Heading = "h1",
 }: NotFound3Props) {
@@ -56,6 +56,7 @@ export default function NotFound3({
             alt="404"
             className="pixelated"
             height={200}
+            sizes="200px"
             src={imageSrc}
             width={200}
           />

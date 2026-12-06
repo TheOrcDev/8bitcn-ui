@@ -153,6 +153,7 @@ function SlotPreview({
                 <img
                     alt="Save preview"
                     className="size-full object-cover pixelated"
+                    decoding="async"
                     loading="lazy"
                     src={preview}
                 />

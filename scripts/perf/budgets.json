@@ -1,0 +1,40 @@
+{
+  "$comment": "Lighthouse mobile budgets per route, checked by scripts/perf/aggregate.py in the Perf workflow. `targets` are the perf plan's goals: reported as ✅ (met) or 🟡 (missed, within the route's ceiling). `ceilings` are per-route limits for routes that don't meet a target yet, from CI on 45a66b3 (JS: median + 10%, rounded up to 5 KB; LCP: slowest of 3 runs + 15%, rounded up to 100 ms), so they can't regress: over the limit that applies fails (❌) when `enforce` is true. Lower a ceiling when a route improves; drop it once the route meets the target.",
+  "enforce": true,
+  "targets": {
+    "scriptKB": 250,
+    "imageKB": 150,
+    "LCP": 2500,
+    "CLS": 0.05
+  },
+  "ceilings": {
+    "/": {
+      "scriptKB": 485,
+      "LCP": 4800
+    },
+    "/v2": {
+      "scriptKB": 285,
+      "LCP": 4200
+    },
+    "/docs/components/button": {
+      "scriptKB": 375,
+      "LCP": 4900
+    },
+    "/docs/blocks/dashboard/dashboard-01": {
+      "scriptKB": 810,
+      "LCP": 5100
+    },
+    "/docs/blocks/gaming/audio-settings": {
+      "scriptKB": 385,
+      "LCP": 4900
+    },
+    "/docs/blocks/layout/not-found-brick-breaker": {
+      "scriptKB": 395,
+      "LCP": 4900
+    },
+    "/docs/blocks/gaming": {
+      "scriptKB": 365,
+      "LCP": 4600
+    }
+  }
+}

@@ -44,7 +44,7 @@ export default function PortalTransition({
   travelingText = "Traveling...",
   href = "/docs",
   hrefSecondary = "/docs/blocks",
-  imageSrc = "/images/8bit-portal.png",
+  imageSrc = "/images/8bit-portal.webp",
   onEnter,
   onPhaseChange,
   portalLabel = "Fast travel",
@@ -87,6 +87,7 @@ export default function PortalTransition({
             traveling && "animate-pulse motion-reduce:animate-none"
           )}
           height={220}
+          sizes="220px"
           src={imageSrc}
           width={220}
         />
