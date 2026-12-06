@@ -88,7 +88,6 @@
     "react-day-picker": "10.0.1",
     "react-dom": "^19.2.7",
     "react-resizable-panels": "^4.12.1",
-    "react-shiki": "^0.10.1",
     "recharts": "^3.9.2",
     "shadcn": "4.13.0",
     "shiki": "^4.3.1",
