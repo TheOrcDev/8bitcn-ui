@@ -21,7 +21,26 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
-import CodeSnippet from "./components/code-snippet";
+import { CopyCodeButton } from "./components/copy-code-button";
+
+function getTextContent(node: ReactNode): string {
+  if (typeof node === "string") {
+    return node;
+  }
+  if (typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(getTextContent).join("");
+  }
+  if (isValidElement(node)) {
+    const nodeProps = node.props as { children?: ReactNode };
+    if (nodeProps.children) {
+      return getTextContent(nodeProps.children);
+    }
+  }
+  return "";
+}
 
 export const mdxComponents = {
   h1: ({ className, ...props }: ComponentProps<"h1">) => (
@@ -154,17 +173,31 @@ export const mdxComponents = {
       {...props}
     />
   ),
-  pre: ({ className, children, ...props }: ComponentProps<"pre">) => (
-    <pre
-      className={cn(
-        "no-scrollbar min-w-0 overflow-x-auto px-4 py-3.5 outline-none has-[[data-slot=tabs]]:p-0 has-[[data-highlighted-line]]:px-0 has-[[data-line-numbers]]:px-0",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </pre>
-  ),
+  pre: ({
+    className,
+    children,
+    "data-raw": rawCode,
+    ...props
+  }: ComponentProps<"pre"> & { "data-raw"?: string }) => {
+    const codeToCopy = (rawCode ?? getTextContent(children)).trim();
+
+    return (
+      <div className="my-3.5 px-4">
+        <div className="relative h-max max-w-full overflow-x-auto border bg-background">
+          <pre
+            className={cn(
+              "no-scrollbar w-full min-w-0 overflow-x-auto whitespace-pre-wrap break-words bg-background p-4 text-[13px] text-foreground outline-none has-[[data-slot=tabs]]:p-0 has-[[data-highlighted-line]]:px-0 has-[[data-line-numbers]]:px-0",
+              className
+            )}
+            {...props}
+          >
+            {children}
+          </pre>
+          {codeToCopy ? <CopyCodeButton code={codeToCopy} /> : null}
+        </div>
+      </div>
+    );
+  },
   figure: ({ className, ...props }: ComponentProps<"figure">) => (
     <figure className={cn(className)} {...props} />
   ),
@@ -193,24 +226,14 @@ export const mdxComponents = {
   },
   code: ({
     className,
-    __raw__,
-    __src__,
-    __npm__,
-    __yarn__,
-    __pnpm__,
-    __bun__,
+    "data-code-block": dataCodeBlock,
     children,
     ...props
   }: ComponentProps<"code"> & {
-    __raw__?: string;
-    __src__?: string;
-    __npm__?: string;
-    __yarn__?: string;
-    __pnpm__?: string;
-    __bun__?: string;
+    "data-code-block"?: string;
   }) => {
     // Inline Code.
-    if (typeof children === "string") {
+    if (dataCodeBlock === undefined && typeof children === "string") {
       return (
         <code
           className={cn(
@@ -224,29 +247,11 @@ export const mdxComponents = {
       );
     }
 
-    // Extract text content from React children if __raw__ is not available
-    const getTextContent = (node: ReactNode): string => {
-      if (typeof node === "string") {
-        return node;
-      }
-      if (typeof node === "number") {
-        return String(node);
-      }
-      if (Array.isArray(node)) {
-        return node.map(getTextContent).join("");
-      }
-      if (isValidElement(node)) {
-        const nodeProps = node.props as { children?: ReactNode };
-        if (nodeProps.children) {
-          return getTextContent(nodeProps.children);
-        }
-      }
-      return "";
-    };
-
-    const codeContent = __raw__ || getTextContent(children);
-
-    return <CodeSnippet>{codeContent}</CodeSnippet>;
+    return (
+      <code className={className} {...props}>
+        {children}
+      </code>
+    );
   },
   Step: ({ className, ...props }: ComponentProps<"h3">) => (
     <h3

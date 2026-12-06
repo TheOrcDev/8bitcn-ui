@@ -1,50 +1,24 @@
-"use client";
+import { highlightCode } from "@/lib/highlight-code";
+import { getThemeCode, Theme } from "@/lib/themes";
 
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/8bit/dialog";
-import { Button } from "@/components/ui/button";
-import { getThemeCode } from "@/lib/themes";
+  type HighlightedThemeCode,
+  ThemeSelectorClient,
+} from "./theme-selector-client";
 
-import { useThemeConfig } from "./active-theme";
-import CodeSnippet from "./code-snippet";
-import { SelectThemeDropdown } from "./select-theme-dropdown";
-import { ScrollArea } from "./ui/8bit/scroll-area";
-
-export function ThemeSelector() {
-  const { activeTheme, setActiveTheme } = useThemeConfig();
-
-  return (
-    <div className="flex items-center justify-between gap-2 border-y border-dashed p-5">
-      <div className="w-64">
-        <SelectThemeDropdown
-          activeTheme={activeTheme}
-          setActiveTheme={setActiveTheme}
-        />
-      </div>
-
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button>Copy</Button>
-        </DialogTrigger>
-        <DialogContent>
-          <ScrollArea className="max-h-[80vh]">
-            <DialogHeader>
-              <DialogTitle>Theme</DialogTitle>
-              <DialogDescription>
-                Copy and paste the following code into your CSS file.
-              </DialogDescription>
-            </DialogHeader>
-
-            <CodeSnippet>{getThemeCode(activeTheme)}</CodeSnippet>
-          </ScrollArea>
-        </DialogContent>
-      </Dialog>
-    </div>
+export async function ThemeSelector() {
+  const entries = await Promise.all(
+    Object.values(Theme).map(async (theme) => {
+      const code = (getThemeCode(theme) ?? "").trim();
+      const html = await highlightCode(code, "css");
+      return [theme, { code, html }] as const;
+    })
   );
+
+  const highlightedThemes = Object.fromEntries(entries) as Record<
+    Theme,
+    HighlightedThemeCode
+  >;
+
+  return <ThemeSelectorClient highlightedThemes={highlightedThemes} />;
 }
