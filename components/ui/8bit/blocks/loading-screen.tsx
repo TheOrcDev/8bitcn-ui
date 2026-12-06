@@ -111,6 +111,7 @@ export default function LoadingScreen({
           </div>
         )}
         <Progress
+          aria-label={title}
           value={displayProgress}
           variant="retro"
           progressBg="bg-primary"

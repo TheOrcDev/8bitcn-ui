@@ -1,0 +1,21 @@
+{
+  "item": "legacy-enemy-health-display",
+  "removeFiles": [
+    "components/ui/8bit/health-bar.tsx",
+    "components/ui/8bit/progress.tsx"
+  ],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/legacy/health-bar.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/health-bar.tsx"
+    },
+    {
+      "path": "components/ui/8bit/legacy/progress.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/progress.tsx"
+    }
+  ],
+  "addDependencies": ["@radix-ui/react-progress"],
+  "removeDependencies": ["@ui-sdk/react", "@ui-sdk/core"]
+}

@@ -1,0 +1,4 @@
+{
+  "item": "game-hero1",
+  "removeRegistryDependencies": ["button", "progress"]
+}

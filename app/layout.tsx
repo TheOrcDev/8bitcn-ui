@@ -13,7 +13,6 @@ import SearchDialog from "@/components/search";
 import SiteFooter from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
 import { sharedMetaData } from "@/lib/metadata";
 
 import "./globals.css";
@@ -53,7 +52,6 @@ export default function RootLayout({
                   {children}
                 </div>
                 <SiteFooter />
-                <Toaster />
                 <Analytics />
                 <SpeedInsights />
                 {process.env.APP_ENV === "development" && <ScreenSize />}

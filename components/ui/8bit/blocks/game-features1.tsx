@@ -119,6 +119,7 @@ export default function GameFeatures1({
                   {skill.description}
                 </CardDescription>
                 <Progress
+                  aria-label={skill.title}
                   className="h-2"
                   value={(skill.level / skill.maxLevel) * 100}
                 />

@@ -1,0 +1,13 @@
+{
+  "item": "legacy-mana-bar",
+  "removeFiles": ["components/ui/8bit/progress.tsx"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/legacy/progress.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/progress.tsx"
+    }
+  ],
+  "addDependencies": ["@radix-ui/react-progress"],
+  "removeDependencies": ["@ui-sdk/react", "@ui-sdk/core"]
+}

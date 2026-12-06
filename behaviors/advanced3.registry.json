@@ -1,0 +1,4 @@
+{
+  "item": "advanced3",
+  "removeRegistryDependencies": ["button", "input"]
+}

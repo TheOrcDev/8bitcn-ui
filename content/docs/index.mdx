@@ -21,6 +21,33 @@ This will add the 8bitcn registry to your `components.json`:
 }
 ```
 
+Every component and block works in any shadcn style: the default Base UI style (`base-nova`, from `shadcn init`) and the Radix styles (`radix-*`, `new-york`). Any import alias works (`@/`, `~/`, …), with or without a `src/` folder. Keep `lib/utils.ts` where `shadcn init` puts it: a few files install exactly as written and import it by a relative path.
+
+### Pick UI SDK or Radix UI
+
+Components install on [UI SDK](https://ui-sdk.dev) by default. Most also come in a Radix UI version: put `radix/` in front of the name.
+
+```bash
+# UI SDK (default)
+pnpm dlx shadcn@latest add @8bitcn/dialog
+
+# Radix UI
+pnpm dlx shadcn@latest add @8bitcn/radix/dialog
+```
+
+Both use the same `@8bitcn` registry entry, so there's nothing to set up. The install command on each component page has a **UI SDK | Radix UI** switch when the component has a Radix UI version. Blocks come in UI SDK only. The Radix UI versions work in any shadcn style, including the default Base UI one: they bring their own Radix shadcn parts in `components/ui/8bit/radix/`. See [Install the Radix UI version](/docs/migration-ui-sdk#install-the-radix-ui-version).
+
+### Add the UI SDK layer
+
+Components built on [UI SDK](https://ui-sdk.dev) need one line at the very top of your global stylesheet, above `@import "tailwindcss"`:
+
+```css
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+```
+
+It puts UI SDK's few base styles in a cascade layer below Tailwind's, so your classes always win. Add it yourself: the shadcn CLI would place it below Tailwind.
+
 ### Initialize MCP (optional)
 
 This adds configuration to your IDE, enabling you to use the components directly in your code with AI assistance. The AI will have full context of the entire 8bitcn library.

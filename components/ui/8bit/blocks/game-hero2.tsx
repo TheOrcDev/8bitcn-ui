@@ -72,11 +72,15 @@ export default function GameHero2({
             <span>XP Progress</span>
             <span>{xpValue}%</span>
           </div>
-          <Progress className="h-3" value={xpValue} />
+          <Progress
+            aria-label="Milestone progress"
+            className="h-3"
+            value={xpValue}
+          />
         </div>
 
         {/* Milestones */}
-        <div className="mx-auto mb-8 flex max-w-md justify-between">
+        <div className="mx-auto mb-8 flex max-w-md flex-wrap justify-center gap-3 sm:justify-between">
           {milestones.map((m) => (
             <Badge key={m.label} variant={m.reached ? "default" : "secondary"}>
               {m.label}

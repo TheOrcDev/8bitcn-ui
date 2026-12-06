@@ -6,8 +6,17 @@ description: Displays an 8-bit context menu component.
 import { Button } from "@/components/ui/8bit/button";
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/8bit/context-menu";
 import CopyCommandButton from "@/components/copy-command-button";
@@ -23,14 +32,45 @@ import ComponentPreview from "@/components/component-preview";
 
 <ComponentPreview title="8-bit Context Menu component" name="context-menu">
   <ContextMenu>
-    <ContextMenuTrigger>
+    <ContextMenuTrigger aria-label="Account menu">
       <Button>Right click me</Button>
     </ContextMenuTrigger>
-    <ContextMenuContent>
+    <ContextMenuContent aria-label="Account menu">
       <ContextMenuItem>Profile</ContextMenuItem>
       <ContextMenuItem>Billing</ContextMenuItem>
       <ContextMenuItem>Team</ContextMenuItem>
       <ContextMenuItem>Subscription</ContextMenuItem>
+    </ContextMenuContent>
+  </ContextMenu>
+</ComponentPreview>
+
+<ComponentPreview title="Gear slot" name="context-menu">
+  <ContextMenu>
+    <ContextMenuTrigger aria-label="Sword of Dawn" tabIndex={0} className="retro flex h-24 w-56 items-center justify-center border-4 border-dashed border-foreground text-xs dark:border-ring">
+      Sword of Dawn
+    </ContextMenuTrigger>
+    <ContextMenuContent aria-label="Sword of Dawn" className="w-56">
+      <ContextMenuLabel>Equipment</ContextMenuLabel>
+      <ContextMenuCheckboxItem value="repair">Auto repair</ContextMenuCheckboxItem>
+      <ContextMenuSeparator />
+      <ContextMenuLabel>Stance</ContextMenuLabel>
+      <ContextMenuRadioGroup defaultValue="balanced">
+        <ContextMenuRadioItem value="aggressive">Aggressive</ContextMenuRadioItem>
+        <ContextMenuRadioItem value="balanced">Balanced</ContextMenuRadioItem>
+        <ContextMenuRadioItem value="defensive">Defensive</ContextMenuRadioItem>
+      </ContextMenuRadioGroup>
+      <ContextMenuSeparator />
+      <ContextMenuSub>
+        <ContextMenuSubTrigger>Enchant</ContextMenuSubTrigger>
+        <ContextMenuSubContent className="retro">
+          <ContextMenuItem>Fire</ContextMenuItem>
+          <ContextMenuItem>Frost</ContextMenuItem>
+        </ContextMenuSubContent>
+      </ContextMenuSub>
+      <ContextMenuItem>
+        Drop
+        <ContextMenuShortcut>Del</ContextMenuShortcut>
+      </ContextMenuItem>
     </ContextMenuContent>
   </ContextMenu>
 </ComponentPreview>

@@ -1,93 +1,243 @@
 "use client";
 
+import {
+  AccordionHeader as UiAccordionHeader,
+  AccordionItem as UiAccordionItem,
+  AccordionPanel as UiAccordionPanel,
+  AccordionTrigger as UiAccordionTrigger,
+  Accordion as UiAccordion,
+} from "@ui-sdk/react/accordion";
+import { ChevronDown } from "lucide-react";
 import type * as React from "react";
 
-import * as AccordionPrimitive from "@radix-ui/react-accordion";
-
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
-
-import {
-  Accordion as ShadcnAccordion,
-  AccordionContent as ShadcnAccordionContent,
-  AccordionItem as ShadcnAccordionItem,
-  AccordionTrigger as ShadcnAccordionTrigger,
-} from "@/components/ui/accordion";
 
 import "@/components/ui/8bit/styles/retro.css";
 
-export interface BitAccordionItemProps
-  extends React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item> {
-  asChild?: boolean;
+type UiAccordionProps = React.ComponentProps<typeof UiAccordion<string>>;
+
+type AccordionBaseProps = Omit<
+  UiAccordionProps,
+  "className" | "defaultValue" | "multiple" | "onValueChange" | "value"
+> & {
+  className?: string;
+  /** Radix-era: arrow keys moved between triggers. UI SDK follows the APG, which dropped them. */
+  orientation?: "horizontal" | "vertical";
+};
+
+/** Radix-era `type="single"`: one item at a time, value is a string. */
+interface AccordionSingleProps extends AccordionBaseProps {
+  type: "single";
+  /** Radix-era: whether the open item can close. UI SDK's default is `true`; Radix's was `false`. */
+  collapsible?: boolean;
+  defaultValue?: string;
+  onValueChange?: (value: string, details?: unknown) => void;
+  value?: string;
 }
 
-function AccordionItem({
-  className,
-  children,
-  ...props
-}: BitAccordionItemProps) {
+/** Radix-era `type="multiple"`: several items at a time, value is a list. */
+interface AccordionMultipleProps extends AccordionBaseProps {
+  type: "multiple";
+  defaultValue?: string[];
+  onValueChange?: (value: string[], details?: unknown) => void;
+  value?: string[];
+}
+
+/** UI SDK style: no `type`; set `multiple`, values are always lists. */
+interface AccordionListProps extends AccordionBaseProps {
+  type?: undefined;
+  defaultValue?: string[];
+  multiple?: boolean;
+  onValueChange?: (value: string[], details?: unknown) => void;
+  value?: string[];
+}
+
+export type BitAccordionProps =
+  | AccordionSingleProps
+  | AccordionMultipleProps
+  | AccordionListProps;
+
+const toList = (value: string | string[] | undefined) => {
+  if (value === undefined) {
+    return;
+  }
+  if (Array.isArray(value)) {
+    return value;
+  }
+  return value === "" ? [] : [value];
+};
+
+/**
+ * `type="single" | "multiple"`, `collapsible`, `value`, `defaultValue`,
+ * `onValueChange` and `disabled` work as with Radix: a single accordion still
+ * reports a string (`""` when every item is closed).
+ */
+function Accordion(props: BitAccordionProps) {
+  const {
+    collapsible,
+    defaultValue,
+    onValueChange,
+    orientation: _orientation,
+    type,
+    value,
+    ...rest
+  } = props as Omit<AccordionSingleProps, "type"> & {
+    type?: BitAccordionProps["type"];
+  };
+  const single = type === "single";
+  const multiple =
+    type === "multiple" || (props as AccordionListProps).multiple === true;
+  const { multiple: _multiple, ...uiRest } = rest as AccordionBaseProps & {
+    multiple?: boolean;
+  };
+
+  const handleValueChange = onValueChange
+    ? (next: string[], details: unknown) => {
+        if (single) {
+          onValueChange(next[0] ?? "", details);
+          return;
+        }
+        (onValueChange as unknown as AccordionListProps["onValueChange"])?.(
+          next,
+          details
+        );
+      }
+    : undefined;
+
   return (
-    <ShadcnAccordionItem
-      className={cn(
-        "border-dashed border-b-4 border-foreground dark:border-ring relative",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </ShadcnAccordionItem>
+    <UiAccordion<string>
+      {...(uiRest as UiAccordionProps)}
+      collapsible={single ? (collapsible ?? false) : collapsible}
+      defaultValue={toList(defaultValue)}
+      multiple={multiple}
+      onValueChange={handleValueChange as UiAccordionProps["onValueChange"]}
+      value={toList(value)}
+    />
   );
 }
 
+type UiItemProps = React.ComponentProps<typeof UiAccordionItem>;
+
+export interface BitAccordionItemProps
+  extends Omit<UiItemProps, "className" | "value"> {
+  /** Radix-era: render the only child as the item. */
+  asChild?: boolean;
+  className?: string;
+  value: string;
+}
+
+function AccordionItem({
+  asChild,
+  render: renderProp,
+  children,
+  className,
+  ...props
+}: BitAccordionItemProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode,
+    renderProp
+  );
+  return (
+    <UiAccordionItem
+      className={cn(
+        "border-b",
+        "border-dashed border-b-4 border-foreground dark:border-ring relative",
+        className
+      )}
+      data-slot="accordion-item"
+      render={render}
+      {...props}
+    >
+      {content}
+    </UiAccordionItem>
+  );
+}
+
+type UiTriggerProps = React.ComponentProps<typeof UiAccordionTrigger>;
+
 export interface BitAccordionTriggerProps
-  extends React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> {
+  extends Omit<UiTriggerProps, "className"> {
+  /** Radix-era: render the only child as the trigger. */
+  asChild?: boolean;
+  className?: string;
   font?: "normal" | "retro";
 }
 
 function AccordionTrigger({
+  asChild,
+  render: renderProp,
   className,
   children,
   font,
   ...props
 }: BitAccordionTriggerProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode,
+    renderProp
+  );
   return (
-    <ShadcnAccordionTrigger
-      className={cn(font !== "normal" && "retro", className)}
-      {...props}
-    >
-      {children}
-    </ShadcnAccordionTrigger>
+    <UiAccordionHeader className="m-0 flex">
+      <UiAccordionTrigger
+        className={cn(
+          "flex flex-1 items-center justify-between py-4 text-sm font-medium transition-all hover:underline text-left data-open:[&>svg]:rotate-180",
+          font !== "normal" && "retro",
+          className
+        )}
+        render={render}
+        {...props}
+      >
+        {content}
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-200"
+        />
+      </UiAccordionTrigger>
+    </UiAccordionHeader>
   );
 }
 
+type UiPanelProps = React.ComponentProps<typeof UiAccordionPanel>;
+
 export interface BitAccordionContentProps
-  extends React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content> {
+  extends Omit<UiPanelProps, "children" | "className"> {
+  children?: React.ReactNode;
+  className?: string;
   font?: "normal" | "retro";
+  /** Radix-era: keep the closed content in the page. UI SDK calls it `keepMounted`. */
+  forceMount?: boolean;
 }
 
 function AccordionContent({
   className,
   children,
   font,
+  forceMount,
+  keepMounted,
   ...props
 }: BitAccordionContentProps) {
   return (
     <div className="relative">
-      <ShadcnAccordionContent
-        className={cn(
-          "overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
-          font !== "normal" && "retro",
-          className
-        )}
+      <UiAccordionPanel
+        className="h-(--accordion-panel-height) overflow-hidden text-sm transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0"
+        keepMounted={keepMounted ?? forceMount}
         {...props}
       >
-        <div className="pb-4 pt-0 relative z-10 p-1">{children}</div>
-      </ShadcnAccordionContent>
-
-      <AccordionPrimitive.Content asChild forceMount />
+        <div
+          className={cn(
+            "pb-4 pt-0",
+            "overflow-hidden text-sm",
+            font !== "normal" && "retro",
+            className
+          )}
+        >
+          <div className="pb-4 pt-0 relative z-10 p-1">{children}</div>
+        </div>
+      </UiAccordionPanel>
     </div>
   );
 }
-
-const Accordion = ShadcnAccordion;
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

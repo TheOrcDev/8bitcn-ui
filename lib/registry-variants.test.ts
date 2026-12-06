@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  commandForChoices,
+  commandItemName,
+  installCommand,
+} from "@/lib/install-command";
+import {
+  presentRegistryItem,
+  radixItemNames,
+  registryItemName,
+  sourceItemName,
+} from "@/lib/registry-variants";
+import registry from "@/registry.json";
+
+const LEGACY_WORDING = /legacy/i;
+
+function item(name: string) {
+  const found = registry.items.find((entry) => entry.name === name);
+  if (!found) {
+    throw new Error(`registry.json has no ${name}`);
+  }
+  return found as typeof found & { docs?: string };
+}
+
+describe("registry variants", () => {
+  it("maps the Radix UI path to the legacy item and back", () => {
+    expect(registryItemName("dialog", "radix")).toBe("radix/dialog");
+    expect(registryItemName("dialog", "ui-sdk")).toBe("dialog");
+    expect(sourceItemName("radix/dialog")).toBe("legacy-dialog");
+    expect(sourceItemName("dialog")).toBe("dialog");
+    expect(sourceItemName("legacy-dialog")).toBe("legacy-dialog");
+  });
+
+  it("lists every legacy item as a Radix UI version", () => {
+    const names = radixItemNames(registry.items);
+    const legacyCount = registry.items.filter((entry) =>
+      entry.name.startsWith("legacy-")
+    ).length;
+
+    expect(names).toHaveLength(legacyCount);
+    expect(names).toEqual(
+      expect.arrayContaining(["button", "dialog", "toast", "calendar"])
+    );
+    expect(names).not.toContain("card");
+  });
+
+  it("serves radix/<name> under that name with Radix UI wording", () => {
+    const presented = presentRegistryItem(
+      item("legacy-dialog"),
+      "radix/dialog"
+    );
+
+    expect(presented.name).toBe("radix/dialog");
+    expect(presented.title).toBe("8-bit Dialog (Radix UI)");
+    expect(presented.description).toBe(
+      "A simple 8-bit dialog component. Radix UI version; @8bitcn/dialog installs the UI SDK version."
+    );
+    expect(presented.files).toEqual(item("legacy-dialog").files);
+  });
+
+  it("keeps the legacy-<name> alias name", () => {
+    const presented = presentRegistryItem(item("legacy-dialog"));
+
+    expect(presented.name).toBe("legacy-dialog");
+    expect(presented.title).toBe("8-bit Dialog (Radix UI)");
+  });
+
+  it("points the UI SDK install hint at @8bitcn/radix/<name>", () => {
+    expect(presentRegistryItem(item("dialog")).docs).toContain(
+      "The Radix UI version stays available as @8bitcn/radix/dialog"
+    );
+    expect(presentRegistryItem(item("calendar")).docs).toContain(
+      "The react-day-picker version stays available as @8bitcn/radix/calendar"
+    );
+  });
+
+  it("leaves no legacy wording in any served item", () => {
+    for (const entry of registry.items) {
+      const presented = presentRegistryItem(entry);
+      const text = JSON.stringify({
+        title: presented.title,
+        description: presented.description,
+        docs: "docs" in presented ? presented.docs : undefined,
+      });
+      expect(text).not.toMatch(LEGACY_WORDING);
+    }
+  });
+
+  it("builds the install command for each choice", () => {
+    expect(installCommand("pnpm", "dialog", "ui-sdk")).toBe(
+      "pnpm dlx shadcn@latest add @8bitcn/dialog"
+    );
+    expect(installCommand("bun", "dialog", "radix")).toBe(
+      "bunx --bun shadcn@latest add @8bitcn/radix/dialog"
+    );
+  });
+
+  it("rewrites a whole shadcn add command for the chosen library", () => {
+    const command = "pnpm dlx shadcn@latest add @8bitcn/dialog";
+
+    expect(commandItemName(command)).toBe("dialog");
+    expect(commandItemName("pnpm dlx shadcn@latest mcp init")).toBeNull();
+    expect(commandForChoices(command, "pnpm", "radix")).toBe(
+      "pnpm dlx shadcn@latest add @8bitcn/radix/dialog"
+    );
+    expect(commandForChoices(command, "pnpm", "ui-sdk")).toBe(command);
+    expect(commandForChoices(command, "npm", "radix")).toBe(
+      "npx shadcn@latest add @8bitcn/radix/dialog"
+    );
+    expect(commandForChoices(command, "bun", "ui-sdk")).toBe(
+      "bunx --bun shadcn@latest add @8bitcn/dialog"
+    );
+    expect(
+      commandForChoices("pnpm dlx shadcn@latest mcp init", "npm", "radix")
+    ).toBe("pnpm dlx shadcn@latest mcp init");
+  });
+});

@@ -16,7 +16,7 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Input component" name="input">
-  <Input placeholder="Enter text" className="max-w-md" />
+  <Input aria-label="Player name" placeholder="Enter text" className="max-w-md" />
 </ComponentPreview>
 
 ## Installation
@@ -37,3 +37,19 @@ import { Input } from "@/components/ui/8bit/input"
 <Input placeholder="Enter text" />
 ```
 
+
+### States
+
+A disabled input can't be edited. `maxLength` caps how much text fits, and an agent's longer value is refused.
+
+<ComponentPreview title="Input states" name="input">
+  <div className="flex w-full max-w-md flex-col gap-6">
+    <Input aria-label="Cheat code" maxLength={8} placeholder="8 letters max" />
+    <Input aria-label="Locked slot" disabled placeholder="Locked" />
+  </div>
+</ComponentPreview>
+
+```tsx
+<Input aria-label="Cheat code" maxLength={8} placeholder="8 letters max" />
+<Input aria-label="Locked slot" disabled placeholder="Locked" />
+```

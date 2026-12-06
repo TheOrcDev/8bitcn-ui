@@ -115,7 +115,8 @@ export function Leaderboard({
 }: LeaderboardProps) {
   // Sort players by score (descending) and assign ranks
   const sortedPlayers = React.useMemo(() => {
-    return players
+    // Sort a copy: sorting `players` itself would reorder the caller's array.
+    return [...players]
       .sort((a, b) => b.score - a.score)
       .slice(0, maxPlayers)
       .map((player, index) => ({
@@ -141,11 +142,11 @@ export function Leaderboard({
       )}
 
       <CardContent className="space-y-5">
-        <div className="space-y-2">
+        <ol aria-label={title} className="space-y-2">
           {sortedPlayers.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <li className="text-center py-8 text-muted-foreground">
               <p className="retro text-sm">No players yet</p>
-            </div>
+            </li>
           ) : (
             sortedPlayers.map((player) => {
               const rankVariant = getRankVariant(
@@ -154,16 +155,21 @@ export function Leaderboard({
               );
 
               return (
-                <div
+                <li
                   key={player.id}
                   className={cn(
                     playerItemVariants({ rank: rankVariant }),
                     "retro"
                   )}
+                  data-rank={player.rank}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     {showAvatar && (
-                      <Avatar variant="pixel" font="retro" className="size-10">
+                      <Avatar
+                        variant="pixel"
+                        font="retro"
+                        className="size-10 shrink-0"
+                      >
                         {player.avatar && (
                           <AvatarImage src={player.avatar} alt={player.name} />
                         )}
@@ -176,7 +182,10 @@ export function Leaderboard({
 
                     {showRank && !showAvatar && (
                       <div
-                        className={cn(rankBadgeVariants({ rank: rankVariant }))}
+                        className={cn(
+                          rankBadgeVariants({ rank: rankVariant }),
+                          "shrink-0"
+                        )}
                       >
                         <span className="text-xs">
                           {getRankIcon(player.rank!)}
@@ -185,7 +194,7 @@ export function Leaderboard({
                     )}
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-4">
+                      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
                         <span
                           className={cn(
                             "font-medium truncate retro text-xs md:text-sm",
@@ -195,13 +204,13 @@ export function Leaderboard({
                           {player.name}
                         </span>
                         {player.isCurrentPlayer && (
-                          <Badge className="text-[9px]">YOU</Badge>
+                          <Badge className="shrink-0 text-[9px]">YOU</Badge>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2 pl-2">
                     <span
                       className={cn(
                         "font-bold retro text-xs md:text-sm",
@@ -214,11 +223,11 @@ export function Leaderboard({
                       {formatScore(player.score)}
                     </span>
                   </div>
-                </div>
+                </li>
               );
             })
           )}
-        </div>
+        </ol>
 
         <Separator />
 

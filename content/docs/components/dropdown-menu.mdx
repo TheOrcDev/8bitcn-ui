@@ -6,12 +6,18 @@ description: Displays an 8-bit dropdown menu component.
 import { Button } from "@/components/ui/8bit/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/8bit/dropdown-menu";
 import CopyCommandButton from "@/components/copy-command-button";
@@ -52,6 +58,34 @@ import ComponentPreview from "@/components/component-preview";
         Log out
         <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
       </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</ComponentPreview>
+
+<ComponentPreview title="Dropdown menu options" name="dropdown-menu">
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline">Game options</Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent className="text-xs w-56 rounded-none">
+      <DropdownMenuLabel>Display</DropdownMenuLabel>
+      <DropdownMenuCheckboxItem value="minimap" defaultChecked>Show minimap</DropdownMenuCheckboxItem>
+      <DropdownMenuCheckboxItem value="damage">Damage numbers</DropdownMenuCheckboxItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel>Difficulty</DropdownMenuLabel>
+      <DropdownMenuRadioGroup defaultValue="normal">
+        <DropdownMenuRadioItem value="easy">Easy</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="normal">Normal</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="hard">Hard</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>Invite to party</DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="text-xs">
+          <DropdownMenuItem>Knight</DropdownMenuItem>
+          <DropdownMenuItem>Mage</DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
     </DropdownMenuContent>
   </DropdownMenu>
 </ComponentPreview>

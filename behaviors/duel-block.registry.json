@@ -1,0 +1,5 @@
+{
+  "item": "duel-block",
+  "addRegistryDependencies": ["alert"],
+  "removeRegistryDependencies": ["button", "health-bar"]
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   type SaveSlot,
   SaveSlots,
@@ -34,33 +36,61 @@ const exampleSlots: SaveSlot[] = [
     preview: "/images/save-preview-1.png",
     description: "Level 1 - Village Square",
   },
-  {
-    id: "save-5",
-    isEmpty: true,
-  },
-  {
-    id: "save-6",
-    isEmpty: true,
-  },
 ];
 
+const NEW_SAVE_NAME = "Haunted Forest";
+
+/** Save Slots with every action wired up: select, load, delete and save. */
 export function SaveSlotsExample() {
-  const handleSlotClick = (slot: SaveSlot) => {
-    if (slot.isEmpty) {
-      console.log("Create new save in slot:", slot.id);
-    } else {
-      console.log("Load save from slot:", slot.id);
-    }
-  };
+  const [slots, setSlots] = useState(exampleSlots);
+  const [status, setStatus] = useState("Pick a save file.");
+
+  const nameOf = (slot: SaveSlot) => slot.name ?? slot.id;
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <SaveSlots
         className="w-full"
         layout="vertical"
-        onSlotClick={handleSlotClick}
-        slots={exampleSlots}
+        onSlotClick={(slot) =>
+          setStatus(
+            slot.isEmpty ? "Empty slot selected." : `Selected ${nameOf(slot)}.`
+          )
+        }
+        onSlotDelete={(slot) => {
+          setSlots((current) =>
+            current.map((entry) =>
+              entry.id === slot.id ? { id: entry.id, isEmpty: true } : entry
+            )
+          );
+          setStatus(`Deleted ${nameOf(slot)}.`);
+        }}
+        onSlotLoad={(slot) => setStatus(`Loaded ${nameOf(slot)}.`)}
+        onSlotSave={(slot) => {
+          setSlots((current) =>
+            current.map((entry) =>
+              entry.id === slot.id
+                ? {
+                    id: entry.id,
+                    isEmpty: false,
+                    name: NEW_SAVE_NAME,
+                    timestamp: new Date(),
+                    preview: "/images/save-preview-1.png",
+                    description: "Level 7 - Haunted Forest",
+                  }
+                : entry
+            )
+          );
+          setStatus(`Saved ${NEW_SAVE_NAME}.`);
+        }}
+        slots={slots}
       />
+      <p
+        className="retro text-center text-muted-foreground text-xs"
+        role="status"
+      >
+        {status}
+      </p>
     </div>
   );
 }

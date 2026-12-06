@@ -1,7 +1,11 @@
-import { track } from "@vercel/analytics/server";
-import { notFound } from "next/navigation";
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { getAllPackageNames, getPackage } from "@/lib/package";
+import {
+  packageNameOf,
+  registryError,
+  registryJson,
+  trackDownload,
+} from "@/lib/registry-response";
 
 interface RegistryParams {
   params: Promise<{ component: string }>;
@@ -9,34 +13,21 @@ interface RegistryParams {
 
 export const GET = async (_: NextRequest, { params }: RegistryParams) => {
   const { component } = await params;
+  const packageName = packageNameOf(component);
 
-  if (!component.endsWith(".json")) {
-    return NextResponse.json(
-      { error: "Component must end with .json" },
-      { status: 400 }
-    );
+  if (packageName === null) {
+    return registryError("Component must end with .json", 400);
   }
 
-  const packageName = component.replace(".json", "");
+  const pkg = await getPackage(packageName);
 
-  if (process.env.NODE_ENV === "production") {
-    try {
-      await track("Registry download", {
-        component: packageName,
-      });
-    } catch (error) {
-      console.error(error);
-    }
+  if (!pkg) {
+    return registryError(`Component ${packageName} not found`, 404);
   }
 
-  try {
-    const pkg = await getPackage(packageName);
+  await trackDownload(packageName);
 
-    return NextResponse.json(pkg);
-  } catch (error) {
-    console.error(error);
-    notFound();
-  }
+  return registryJson(pkg);
 };
 
 export const generateStaticParams = async () => {

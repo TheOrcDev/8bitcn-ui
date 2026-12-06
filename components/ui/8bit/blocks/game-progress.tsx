@@ -39,7 +39,7 @@ export default function GameProgress({
             <span>Experience</span>
             <span>90%</span>
           </div>
-          <Progress value={90} />
+          <Progress aria-label="Experience" value={90} />
         </div>
       </CardContent>
     </Card>

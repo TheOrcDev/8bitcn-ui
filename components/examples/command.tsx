@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   Command,
   CommandEmpty,
@@ -45,28 +47,35 @@ const settingCommands = [
 ];
 
 export function CommandExample() {
+  const [lastRun, setLastRun] = useState<string | null>(null);
+
   return (
-    <Command defaultValue="">
-      <CommandInput placeholder="Type a command..." />
-      <CommandList>
+    <div className="flex flex-col items-center gap-4">
+      <Command defaultValue="" onAction={setLastRun}>
+        <CommandInput placeholder="Type a command..." />
         <CommandEmpty>No results found.</CommandEmpty>
-        <CommandGroup heading="Suggestions">
-          {suggestionCommands.map((command) => (
-            <CommandItem key={command.value} value={command.value}>
-              {command.symbol}
-            </CommandItem>
-          ))}
-        </CommandGroup>
-        <CommandSeparator />
-        <CommandGroup heading="Settings">
-          {settingCommands.map((command) => (
-            <CommandItem key={command.value} value={command.value}>
-              {command.symbol}
-              <CommandShortcut>{command.shortcut}</CommandShortcut>
-            </CommandItem>
-          ))}
-        </CommandGroup>
-      </CommandList>
-    </Command>
+        <CommandList>
+          <CommandGroup heading="Suggestions">
+            {suggestionCommands.map((command) => (
+              <CommandItem key={command.value} value={command.value}>
+                {command.symbol}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup heading="Settings">
+            {settingCommands.map((command) => (
+              <CommandItem key={command.value} value={command.value}>
+                {command.symbol}
+                <CommandShortcut>{command.shortcut}</CommandShortcut>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </Command>
+      <p aria-live="polite" className="text-muted-foreground text-xs">
+        {lastRun ? `Ran ${lastRun}` : "Pick a command to run it"}
+      </p>
+    </div>
   );
 }

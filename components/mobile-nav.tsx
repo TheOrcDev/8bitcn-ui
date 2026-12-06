@@ -19,8 +19,8 @@ export default function MobileNav() {
   return (
     <Drawer onOpenChange={setOpen} open={open}>
       <DrawerTrigger asChild>
-        <Button size="icon" variant="ghost">
-          ☰
+        <Button aria-label="Open navigation" size="icon" variant="ghost">
+          <span aria-hidden="true">☰</span>
         </Button>
       </DrawerTrigger>
       <DrawerContent className="retro h-3/4">

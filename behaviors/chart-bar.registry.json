@@ -1,0 +1,10 @@
+{
+  "item": "chart-bar",
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/primitives/chart.ts",
+      "type": "registry:lib",
+      "target": "components/ui/8bit/primitives/chart.ts"
+    }
+  ]
+}

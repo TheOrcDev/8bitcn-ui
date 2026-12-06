@@ -25,23 +25,24 @@ import { ToastExample } from "@/components/examples/toast";
 
 <InstallationCommands packageName="toast" />
 
-8bitcn Toast is using Sonner under the hood. Add the Sonner Toaster component to your layout:
+`toast()` mounts its own region the first time it runs, so there is nothing to add to your layout. To move the stack, render the `Toaster` yourself and set its `side` and `align`:
 
 ```tsx
-import { Toaster } from "@/components/ui/sonner"
+import { Toaster } from "@/components/ui/8bit/toast"
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <head />
       <body>
         <main>{children}</main>
-        <Toaster />
+        <Toaster side="top" align="center" />
       </body>
     </html>
   )
 }
 ```
+
+The Radix UI version uses Sonner: pick **Radix UI** on the install command above, or run `pnpm dlx shadcn@latest add @8bitcn/radix/toast`. It still needs Sonner's `Toaster` in your layout.
 
 ## Usage
 
@@ -53,5 +54,12 @@ import { toast } from "@/components/ui/8bit/toast"
 
 ```tsx
 toast("8bitcn is an awesome project!")
+```
+
+`toast(title, options?)` returns the toast's id. Options include `type` (`"success"`, `"error"`, `"info"` or `"warning"`) and `duration` in ms (4000 by default; `Infinity` keeps it until it's dismissed). `toast.dismiss(id)` closes one toast, and `toast.dismiss()` closes them all:
+
+```tsx
+const id = toast("Upload failed", { type: "error", duration: Infinity })
+toast.dismiss(id)
 ```
 

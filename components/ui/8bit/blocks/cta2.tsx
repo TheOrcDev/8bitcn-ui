@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -97,9 +98,20 @@ export default function CTA2({
                   {item.description}
                 </CardDescription>
                 <div className="-mx-1.5">
-                  <Button className="w-full" size="sm" variant="outline">
-                    {item.cta}
-                  </Button>
+                  {item.href ? (
+                    <Button
+                      asChild
+                      className="w-full"
+                      size="sm"
+                      variant="outline"
+                    >
+                      <Link href={item.href}>{item.cta}</Link>
+                    </Button>
+                  ) : (
+                    <Button className="w-full" size="sm" variant="outline">
+                      {item.cta}
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

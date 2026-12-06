@@ -3,15 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "behaviors:index": "node scripts/behaviors-index.mjs",
+    "predev": "node scripts/behaviors-index.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/behaviors-index.mjs && node scripts/behaviors-publish.mjs",
     "build": "next build",
     "start": "next start",
+    "pretest": "node scripts/behaviors-index.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:behaviors": "playwright test",
+    "behaviors:coverage": "node scripts/behaviors-coverage.mjs",
+    "behaviors:publish": "node scripts/behaviors-publish.mjs",
+    "behaviors:repeat": "node scripts/behaviors-repeat.mjs",
+    "registry:patch": "node scripts/apply-registry-patches.mjs",
     "perf:cold-home": "node scripts/benchmark-cold-home.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix",
-    "prepare": "husky"
+    "prepare": "husky",
+    "postinstall": "node scripts/behaviors-index.mjs"
   },
   "dependencies": {
     "@creem_io/nextjs": "^0.6.0",
@@ -51,6 +61,8 @@
     "@tanstack/react-form": "^1.33.0",
     "@tanstack/react-table": "^8.21.3",
     "@types/mdx": "^2.0.14",
+    "@ui-sdk/core": "0.1.0-beta.24",
+    "@ui-sdk/react": "0.1.0-beta.24",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
     "class-variance-authority": "^0.7.1",
@@ -86,6 +98,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.2",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "^4.3.2",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",

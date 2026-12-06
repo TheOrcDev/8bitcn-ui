@@ -96,6 +96,7 @@ export default function Feature3({
         )}
 
         <Carousel
+          aria-label={title || "Features"}
           className="mx-auto w-full max-w-4xl"
           opts={{ align: "start", loop: true }}
         >

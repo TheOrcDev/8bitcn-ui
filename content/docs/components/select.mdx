@@ -13,6 +13,7 @@ import {
 import CopyCommandButton from "@/components/copy-command-button";
 import InstallationCommands from "@/components/installation-commands";
 import ComponentPreview from "@/components/component-preview";
+import { Label } from "@/components/ui/8bit/label";
 
 <div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
   <CopyCommandButton
@@ -22,16 +23,19 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Select component" name="select">
-  <Select>
-    <SelectTrigger className="w-[180px]">
-      <SelectValue placeholder="Theme" />
-    </SelectTrigger>
-    <SelectContent>
-      <SelectItem value="light">Light</SelectItem>
-      <SelectItem value="dark">Dark</SelectItem>
-      <SelectItem value="system">System</SelectItem>
-    </SelectContent>
-  </Select>
+  <div className="flex flex-col gap-3">
+    <Label htmlFor="select-theme">Theme</Label>
+    <Select>
+      <SelectTrigger className="w-[180px]" id="select-theme">
+        <SelectValue placeholder="Theme" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="light">Light</SelectItem>
+        <SelectItem value="dark">Dark</SelectItem>
+        <SelectItem value="system">System</SelectItem>
+      </SelectContent>
+    </Select>
+  </div>
 </ComponentPreview>
 
 ## Installation

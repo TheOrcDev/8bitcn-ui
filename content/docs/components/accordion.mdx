@@ -9,6 +9,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/8bit/accordion";
+import { Label } from "@/components/ui/8bit/label";
+import { Switch } from "@/components/ui/8bit/switch";
 import CopyCommandButton from "@/components/copy-command-button";
 import InstallationCommands from "@/components/installation-commands";
 import ComponentPreview from "@/components/component-preview";
@@ -21,7 +23,7 @@ import ComponentPreview from "@/components/component-preview";
 </div>
 
 <ComponentPreview title="8-bit Accordion component" name="accordion">
-  <Accordion type="single" collapsible className="lg:w-xl">
+  <Accordion type="single" collapsible className="lg:w-xl" aria-label="FAQ">
     <AccordionItem value="item-1">
       <AccordionTrigger>Is it accessible?</AccordionTrigger>
       <AccordionContent className="text-xs">
@@ -40,6 +42,29 @@ import ComponentPreview from "@/components/component-preview";
       <AccordionContent className="text-xs">
         Yes. It&apos;s animated by default, but you can disable it if
         you prefer.
+      </AccordionContent>
+    </AccordionItem>
+  </Accordion>
+</ComponentPreview>
+
+<ComponentPreview title="8-bit Accordion with settings" name="accordion">
+  <Accordion type="multiple" className="w-full max-w-sm" aria-label="Game settings">
+    <AccordionItem value="sound">
+      <AccordionTrigger>Sound</AccordionTrigger>
+      <AccordionContent className="text-xs">
+        <div className="flex items-center gap-3">
+          <Switch id="accordion-music" />
+          <Label htmlFor="accordion-music">Music</Label>
+        </div>
+      </AccordionContent>
+    </AccordionItem>
+    <AccordionItem value="graphics">
+      <AccordionTrigger>Graphics</AccordionTrigger>
+      <AccordionContent className="text-xs">
+        <div className="flex items-center gap-3">
+          <Switch id="accordion-scanlines" />
+          <Label htmlFor="accordion-scanlines">Scanlines</Label>
+        </div>
       </AccordionContent>
     </AccordionItem>
   </Accordion>

@@ -1,8 +1,27 @@
+"use client";
+
+import type { ChangeDetails } from "@ui-sdk/core";
+import {
+  type PartProps,
+  usePart,
+  usePrimitive,
+} from "@ui-sdk/react/primitive";
 import { type VariantProps, cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-import HealthBar from "@/components/ui/8bit/health-bar";
+import {
+  type EnemyHealthPartState,
+  enemyHealthDisplay,
+} from "@/components/ui/8bit/primitives/enemy-health-display";
+import type { HudBarReason } from "@/components/ui/8bit/primitives/hud-bar";
+import {
+  HudBarBorder,
+  HudRetroSegments,
+  hudIndicatorClassName,
+  hudIndicatorStyle,
+  hudTrackClassName,
+} from "@/components/ui/8bit/primitives/hud-bar-parts";
 
 import "@/components/ui/8bit/styles/retro.css";
 
@@ -40,12 +59,23 @@ export interface EnemyHealthDisplayProps
   level?: number;
   currentHealth: number;
   maxHealth: number;
+  /** Makes `currentHealth` controlled: damage and heals (also an agent's) ask here. */
+  onHealthChange?: (
+    health: number,
+    details: ChangeDetails<HudBarReason>
+  ) => void;
+  /** Percent at or under which the display reads low (`data-low`). Defaults to 30. */
+  lowThreshold?: number;
   showLevel?: boolean;
   showHealthText?: boolean;
   healthBarVariant?: "retro" | "default";
+  /** Not applied: the bar has always rendered red. Kept so call sites compile. */
   healthBarColor?: string;
   enemyNameColor?: string;
 }
+
+// The bar has always been red: `healthBarColor` never reached it.
+const HEALTH_FILL = "bg-red-500";
 
 export default function EnemyHealthDisplay({
   className,
@@ -56,59 +86,127 @@ export default function EnemyHealthDisplay({
   level,
   currentHealth,
   maxHealth,
+  onHealthChange,
+  lowThreshold,
   showLevel = true,
   showHealthText = true,
   healthBarVariant = "retro",
-  healthBarColor = "bg-red-500",
+  healthBarColor: _healthBarColor = HEALTH_FILL,
   enemyNameColor = "text-foreground",
+  // Children were never rendered (the markup below replaced them); still not.
+  children: _children,
   ...props
 }: EnemyHealthDisplayProps) {
-  const healthPercentage = Math.max(
-    0,
-    Math.min(100, (currentHealth / maxHealth) * 100)
-  );
-  const healthText = `${currentHealth}/${maxHealth}`;
+  const controlled = onHealthChange !== undefined;
+  const enemy = usePrimitive(enemyHealthDisplay, {
+    name: enemyName,
+    level,
+    max: maxHealth,
+    value: controlled ? currentHealth : undefined,
+    reading: controlled ? undefined : currentHealth,
+    lowThreshold,
+    onValueChange: onHealthChange,
+  });
 
-  return (
-    <div
-      className={cn(
-        "relative w-full space-y-2",
+  const name = usePart(
+    enemy,
+    "label",
+    {},
+    {
+      className: cn("font-bold data-defeated:line-through", enemyNameColor),
+      children: enemyName,
+    },
+    "span"
+  );
+  const levelText = usePart(
+    enemy,
+    "level",
+    {},
+    {
+      className: "text-muted-foreground",
+      children: (state: EnemyHealthPartState) => `Lv.${state.level}`,
+    },
+    "span"
+  );
+  const healthText = usePart(
+    enemy,
+    "health",
+    {},
+    {
+      className: "text-muted-foreground text-[9px]",
+      children: (state: EnemyHealthPartState) => `${state.value}/${state.max}`,
+    },
+    "span"
+  );
+  const indicator = usePart(
+    enemy,
+    "indicator",
+    {},
+    {
+      className: hudIndicatorClassName(healthBarVariant, HEALTH_FILL),
+      style: (state: EnemyHealthPartState) =>
+        hudIndicatorStyle(healthBarVariant, state.percent),
+      children: (state: EnemyHealthPartState) =>
+        healthBarVariant === "retro" ? (
+          <HudRetroSegments fillClassName={HEALTH_FILL} percent={state.percent} />
+        ) : null,
+    },
+    "div"
+  );
+  const bar = usePart(
+    enemy,
+    "bar",
+    {},
+    {
+      className: cn(hudTrackClassName, "h-2", "retro"),
+      children: indicator,
+    },
+    "div"
+  );
+
+  const showsLevel = showLevel && Boolean(level);
+
+  return usePart(
+    enemy,
+    "root",
+    {},
+    {
+      ...(props as PartProps<"div", EnemyHealthPartState>),
+      className: cn(
+        "relative w-full space-y-2 data-defeated:opacity-60",
         enemyHealthDisplayVariants({ variant, size, textColor }),
         className
-      )}
-      {...props}
-    >
-      {/* Enemy Name and Level */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className={cn("font-bold", enemyNameColor)}>{enemyName}</span>
-          {showLevel && level && (
-            <span className="text-muted-foreground">Lv.{level}</span>
-          )}
-        </div>
-        {showHealthText && (
-          <span className="text-muted-foreground text-[9px]">{healthText}</span>
-        )}
-      </div>
-
-      {/* Health Bar Container */}
-      <div className="relative">
-        <HealthBar
-          value={healthPercentage}
-          variant={healthBarVariant}
-          className="w-full"
-          props={{ progressBg: healthBarColor }}
-        />
-
-        {/* Health percentage overlay for retro variant */}
-        {healthBarVariant === "retro" && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xs font-bold text-white drop-shadow-lg bg-black/50 px-1">
-              {Math.round(healthPercentage)}%
-            </span>
+      ),
+      children: (state: EnemyHealthPartState) => (
+        <>
+          {/* Enemy Name and Level */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {name}
+              {showsLevel ? levelText : null}
+            </div>
+            {showHealthText ? healthText : null}
           </div>
-        )}
-      </div>
-    </div>
+
+          {/* Health Bar Container */}
+          <div className="relative">
+            <div className="relative w-full w-full">
+              {bar}
+              <HudBarBorder />
+            </div>
+
+            {/* Health percentage overlay for retro variant */}
+            {healthBarVariant === "retro" ? (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-xs font-bold text-white drop-shadow-lg bg-black/50 px-1">
+                  {Math.round(state.percent)}%
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </>
+      ),
+    },
+    "div"
   );
 }

@@ -1,23 +1,10 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { track } from "@vercel/analytics/server";
-import { type NextRequest, NextResponse } from "next/server";
-import type { Registry } from "shadcn/schema";
+import { getRegistry } from "@/lib/package";
+import { registryJson, trackDownload } from "@/lib/registry-response";
 
-export const GET = async (_: NextRequest) => {
-  if (process.env.NODE_ENV === "production") {
-    try {
-      await track("Registry download", {
-        component: "registry",
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  }
+export const GET = async () => {
+  const registry = await getRegistry();
 
-  const registryPath = join(process.cwd(), "registry.json");
-  const registryContent = await readFile(registryPath, "utf-8");
-  const registry: Registry = JSON.parse(registryContent);
+  await trackDownload("registry");
 
-  return NextResponse.json(registry);
+  return registryJson(registry);
 };

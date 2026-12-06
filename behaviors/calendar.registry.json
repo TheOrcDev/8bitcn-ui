@@ -1,0 +1,22 @@
+{
+  "item": "calendar",
+  "set": {
+    "docs": "Built on UI SDK. Put @import \"@ui-sdk/core/layer.css\"; on the first line of your global CSS, above @import \"tailwindcss\" (the shadcn CLI can't place it there for you). The react-day-picker version stays available as @8bitcn/legacy-calendar for one release cycle."
+  },
+  "addDependencies": [
+    "@ui-sdk/react@0.1.0-beta.24",
+    "@ui-sdk/core@0.1.0-beta.24",
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "removeDependencies": ["react-day-picker"],
+  "removeRegistryDependencies": ["calendar"],
+  "addFiles": [
+    {
+      "path": "components/ui/8bit/select.tsx",
+      "type": "registry:component",
+      "target": "components/ui/8bit/select.tsx"
+    }
+  ],
+  "legacy": true
+}

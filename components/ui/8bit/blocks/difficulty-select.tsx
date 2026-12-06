@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -12,13 +12,25 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/8bit/card";
+import { difficultySelect } from "@/components/ui/8bit/primitives/difficulty-select";
+import {
+  ChoiceGroup,
+  useChoice,
+} from "@/components/ui/8bit/primitives/game-menu-parts";
 
 export type Difficulty = "easy" | "normal" | "hard";
+
+const difficulties = [
+  { value: "easy", label: "EASY" },
+  { value: "normal", label: "NORMAL" },
+  { value: "hard", label: "HARD" },
+] as const satisfies readonly { value: Difficulty; label: string }[];
 
 export interface DifficultySelectProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
   value?: Difficulty;
   defaultValue?: Difficulty;
+  /** Called on every press, also of the selected difficulty, and on an agent's `setValue`. */
   onChange?: (value: Difficulty) => void;
   title?: string;
   description?: string;
@@ -35,19 +47,12 @@ export default function DifficultySelect({
   vertical = true,
   ...props
 }: DifficultySelectProps) {
-  const isControlled = value !== undefined;
-  const [internalValue, setInternalValue] =
-    React.useState<Difficulty>(defaultValue);
-
-  const selected = isControlled ? (value as Difficulty) : internalValue;
-
-  const setSelected = React.useCallback(
-    (next: Difficulty) => {
-      if (!isControlled) setInternalValue(next);
-      onChange?.(next);
-    },
-    [isControlled, onChange]
-  );
+  const { handle, press } = useChoice<Difficulty>(difficultySelect, {
+    items: difficulties,
+    value,
+    defaultValue: value === undefined ? defaultValue : undefined,
+    onSelect: onChange,
+  });
 
   return (
     <Card className={cn(className)} {...props}>
@@ -56,31 +61,25 @@ export default function DifficultySelect({
         {description ? <CardDescription>{description}</CardDescription> : null}
       </CardHeader>
       <CardContent>
-        <div
+        <ChoiceGroup
+          aria-label={title}
           className={cn("gap-4", vertical ? "flex flex-col" : "flex flex-row")}
+          handle={handle}
         >
-          <Button
-            className="flex items-center justify-center"
-            variant={selected === "easy" ? "default" : "secondary"}
-            onClick={() => setSelected("easy")}
-          >
-            EASY
-          </Button>
-          <Button
-            className="flex items-center justify-center"
-            variant={selected === "normal" ? "default" : "secondary"}
-            onClick={() => setSelected("normal")}
-          >
-            NORMAL
-          </Button>
-          <Button
-            className="flex items-center justify-center"
-            variant={selected === "hard" ? "default" : "secondary"}
-            onClick={() => setSelected("hard")}
-          >
-            HARD
-          </Button>
-        </div>
+          {({ value: selected }) =>
+            difficulties.map((difficulty) => (
+              <Button
+                aria-pressed={selected === difficulty.value}
+                className="flex items-center justify-center"
+                key={difficulty.value}
+                onClick={press(difficulty.value)}
+                variant={selected === difficulty.value ? "default" : "secondary"}
+              >
+                {difficulty.label}
+              </Button>
+            ))
+          }
+        </ChoiceGroup>
       </CardContent>
     </Card>
   );

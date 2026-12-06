@@ -273,6 +273,14 @@ export const TOP_LEVEL_SECTIONS = [
     name: "Blocks",
     href: "/docs/blocks",
   },
+  {
+    name: "Agents",
+    href: "/docs/agents",
+  },
+  {
+    name: "Migrate to UI SDK",
+    href: "/docs/migration-ui-sdk",
+  },
   // {
   //   name: "Changelog",
   //   href: "/docs/changelog",

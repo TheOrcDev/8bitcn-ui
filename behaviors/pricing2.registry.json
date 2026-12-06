@@ -1,0 +1,4 @@
+{
+  "item": "pricing2",
+  "removeRegistryDependencies": ["button", "separator"]
+}

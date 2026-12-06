@@ -3,6 +3,7 @@ title: Progress
 description: Displays an 8-bit progress component.
 ---
 
+import { ProgressControlExample } from "@/components/examples/progress";
 import { Progress } from "@/components/ui/8bit/progress";
 import CopyCommandButton from "@/components/copy-command-button";
 import InstallationCommands from "@/components/installation-commands";
@@ -17,8 +18,8 @@ import ComponentPreview from "@/components/component-preview";
 
 <ComponentPreview title="8-bit Progress component" name="progress">
   <div className="flex flex-col gap-5 w-96">
-    <Progress value={70} />
-    <Progress value={70} variant="retro" />
+    <Progress aria-label="Download" value={70} />
+    <Progress aria-label="Retro loading" value={70} variant="retro" />
   </div>
 </ComponentPreview>
 
@@ -47,4 +48,14 @@ import { Progress } from "@/components/ui/8bit/progress"
 ```tsx
 <Progress value={70} variant="retro" />
 ```
+
+## Progress control
+
+---
+
+Progress only displays a value. Drive it from your own state, like this Boost slider.
+
+<ComponentPreview title="Progress control" name="progress">
+  <ProgressControlExample />
+</ComponentPreview>
 

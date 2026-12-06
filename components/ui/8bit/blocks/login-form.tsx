@@ -1,3 +1,8 @@
+"use client";
+
+import { Field, FieldError } from "@ui-sdk/react/field";
+import { useId, useState } from "react";
+
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/8bit/button";
@@ -11,13 +16,29 @@ import {
 import { Input } from "@/components/ui/8bit/input";
 import { Label } from "@/components/ui/8bit/label";
 
-export function LoginForm({
-  className,
-  ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+export interface LoginFormProps
+  extends Omit<React.ComponentPropsWithoutRef<"div">, "onSubmit"> {
+  /** Called with the email once the browser's checks pass. The password never leaves the form. */
+  onLogin?: (email: string) => void;
+}
+
+const fieldErrorClasses = "retro text-destructive text-xs";
+
+export function LoginForm({ className, onLogin, ...props }: LoginFormProps) {
+  const id = useId();
+  const [loggedInAs, setLoggedInAs] = useState<string | null>(null);
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = new FormData(event.currentTarget).get("email");
+    const value = typeof email === "string" ? email : "";
+    setLoggedInAs(value);
+    onLogin?.(value);
+  }
+
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
+    <div className={cn("flex min-w-0 flex-col gap-6", className)} {...props}>
+      <Card className="min-w-0">
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>
           <CardDescription className="text-xs">
@@ -25,20 +46,27 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form onSubmit={handleSubmit}>
             <div className="flex flex-col gap-6">
-              <div className="grid gap-2">
-                <Label htmlFor="email">Email</Label>
+              <Field className="grid min-w-0 gap-2" name="email">
+                <Label htmlFor={`${id}-email`}>Email</Label>
                 <Input
-                  id="email"
-                  type="email"
+                  autoComplete="email"
+                  id={`${id}-email`}
                   placeholder="m@example.com"
                   required
+                  type="email"
                 />
-              </div>
-              <div className="grid gap-2">
+                <FieldError className={fieldErrorClasses} match="valueMissing">
+                  Enter your email to start.
+                </FieldError>
+                <FieldError className={fieldErrorClasses} match="typeMismatch">
+                  Enter an email like m@example.com.
+                </FieldError>
+              </Field>
+              <Field className="grid min-w-0 gap-2" name="password">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor={`${id}-password`}>Password</Label>
                   <a
                     href="#"
                     className="inline-block text-xs underline-offset-4 hover:underline"
@@ -46,14 +74,34 @@ export function LoginForm({
                     Forgot password?
                   </a>
                 </div>
-                <Input id="password" type="password" required />
-              </div>
-              <Button type="submit" className="w-full">
-                Login
+                <Input
+                  autoComplete="current-password"
+                  id={`${id}-password`}
+                  required
+                  type="password"
+                />
+                <FieldError className={fieldErrorClasses} match="valueMissing">
+                  Enter your password.
+                </FieldError>
+              </Field>
+              <Button
+                type="submit"
+                className="h-auto min-h-9 w-full whitespace-normal py-1.5 text-center"
+              >
+                Sign in
               </Button>
-              <Button variant="outline" className="w-full">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-auto min-h-9 w-full whitespace-normal py-1.5 text-center"
+              >
                 Login with Google
               </Button>
+              {loggedInAs === null ? null : (
+                <output className="retro text-center text-xs">
+                  Logged in as {loggedInAs}
+                </output>
+              )}
             </div>
             <div className="mt-4 text-center text-xs">
               Don&apos;t have an account?{" "}

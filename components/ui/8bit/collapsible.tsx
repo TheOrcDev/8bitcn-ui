@@ -1,62 +1,117 @@
 "use client";
 
-import type * as CollapsiblePrimitive from "@radix-ui/react-collapsible";
 import {
-  Collapsible as ShadcnCollapsible,
-  CollapsibleContent as ShadcnCollapsibleContent,
-  CollapsibleTrigger as ShadcnCollapsibleTrigger,
-} from "@radix-ui/react-collapsible";
+  CollapsiblePanel as UiCollapsiblePanel,
+  CollapsibleTrigger as UiCollapsibleTrigger,
+  Collapsible as UiCollapsible,
+} from "@ui-sdk/react/collapsible";
+import type * as React from "react";
 
+import { asChildProps } from "@/components/ui/8bit/lib/compat";
 import { cn } from "@/lib/utils";
 
 import "@/components/ui/8bit/styles/retro.css";
 
-export interface BitCollapsibleProps
-  extends React.ComponentProps<typeof CollapsiblePrimitive.Root> {
+type UiRootProps = React.ComponentProps<typeof UiCollapsible>;
+
+export interface BitCollapsibleProps extends Omit<UiRootProps, "className"> {
+  /** Radix-era: render the only child as the root. */
   asChild?: boolean;
+  className?: string;
 }
 
-function Collapsible({ children, ...props }: BitCollapsibleProps) {
-  const { className } = props;
-
+/** `open`, `defaultOpen`, `onOpenChange(open)` and `disabled` work as with Radix. */
+function Collapsible({
+  asChild,
+  render: renderProp,
+  children,
+  className,
+  ...props
+}: BitCollapsibleProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode,
+    renderProp
+  );
   return (
     <div className={cn("relative", className)}>
-      <ShadcnCollapsible {...props} className={cn(className, "retro")}>
-        {children}
-      </ShadcnCollapsible>
+      <UiCollapsible
+        className={cn(className, "retro")}
+        render={render}
+        {...props}
+      >
+        {content}
+      </UiCollapsible>
     </div>
   );
 }
 
+type UiTriggerProps = React.ComponentProps<typeof UiCollapsibleTrigger>;
+
+export interface BitCollapsibleTriggerProps
+  extends Omit<UiTriggerProps, "className"> {
+  /** Radix-era: render the only child as the trigger. */
+  asChild?: boolean;
+  className?: string;
+}
+
 function CollapsibleTrigger({
+  asChild,
+  render: renderProp,
   children,
+  className,
   ...props
-}: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>) {
-  const { className } = props;
+}: BitCollapsibleTriggerProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode,
+    renderProp
+  );
   return (
-    <ShadcnCollapsibleTrigger
-      data-slot="collapsible-trigger"
+    <UiCollapsibleTrigger
       className={cn(className, "retro")}
+      render={render}
       {...props}
     >
-      {children}
-    </ShadcnCollapsibleTrigger>
+      {content}
+    </UiCollapsibleTrigger>
   );
 }
 
+type UiPanelProps = React.ComponentProps<typeof UiCollapsiblePanel>;
+
+export interface BitCollapsibleContentProps
+  extends Omit<UiPanelProps, "className"> {
+  /** Radix-era: render the only child as the content. */
+  asChild?: boolean;
+  className?: string;
+  /** Radix-era: keep the closed content in the page. UI SDK calls it `keepMounted`. */
+  forceMount?: boolean;
+}
+
 function CollapsibleContent({
+  asChild,
+  render: renderProp,
   children,
+  className,
+  forceMount,
+  keepMounted,
   ...props
-}: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>) {
-  const { className } = props;
+}: BitCollapsibleContentProps) {
+  const { render, children: content } = asChildProps(
+    asChild,
+    children as React.ReactNode,
+    renderProp
+  );
   return (
-    <ShadcnCollapsibleContent
-      data-slot="collapsible-content"
+    <UiCollapsiblePanel
       className={cn(className, "retro")}
+      keepMounted={keepMounted ?? forceMount}
+      render={render}
       {...props}
     >
-      {children}
-    </ShadcnCollapsibleContent>
+      {content}
+    </UiCollapsiblePanel>
   );
 }
 

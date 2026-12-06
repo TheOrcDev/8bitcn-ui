@@ -1,25 +1,68 @@
-import { type BitProgressProps, Progress } from "@/components/ui/8bit/progress";
+"use client";
 
-interface ManaBarProps extends React.ComponentProps<"div"> {
+import type { HudBarReason } from "@/components/ui/8bit/primitives/hud-bar";
+import {
+  HudBarBorder,
+  HudBarFrame,
+  HudBarTrack,
+  hudHeightClass,
+  hudTrackClassName,
+  useHudBar,
+} from "@/components/ui/8bit/primitives/hud-bar-parts";
+import type { ChangeDetails } from "@ui-sdk/core";
+
+import { cn } from "@/lib/utils";
+
+import "@/components/ui/8bit/styles/retro.css";
+
+interface ManaBarProps
+  extends Omit<React.ComponentProps<"div">, "defaultValue"> {
   className?: string;
-  props?: BitProgressProps;
-  variant?: "retro" | "default";
+  /** Uncontrolled start, when `value` is left out. */
+  defaultValue?: number;
+  /** Percent at or under which the bar reads low and pulses. Defaults to 30. */
+  lowThreshold?: number;
+  /** Defaults to 100. */
+  max?: number;
+  /** Makes `value` controlled: damage and heals (also an agent's) ask here. */
+  onValueChange?: (value: number, details: ChangeDetails<HudBarReason>) => void;
+  /** @deprecated Ignored, as it always was. Kept so existing call sites compile. */
+  props?: object;
   value?: number;
+  variant?: "retro" | "default";
 }
 
 export default function ManaBar({
   className,
   variant,
   value,
+  defaultValue,
+  max,
+  lowThreshold,
+  onValueChange,
+  props: _ignored,
   ...props
 }: ManaBarProps) {
+  const bar = useHudBar({
+    value,
+    defaultValue,
+    max,
+    lowThreshold,
+    onValueChange,
+  });
+
   return (
-    <Progress
-      {...props}
-      value={value}
-      variant={variant}
-      className={className}
-      progressBg="bg-blue-500"
-    />
+    <HudBarFrame className={cn("relative w-full", className)} handle={bar}>
+      <HudBarTrack
+        aria-label="Mana"
+        {...props}
+        className={cn(hudTrackClassName, hudHeightClass(className), "retro")}
+        fillClassName="bg-blue-500"
+        handle={bar}
+        lowClassName="motion-safe:animate-pulse"
+        variant={variant}
+      />
+      <HudBarBorder />
+    </HudBarFrame>
   );
 }

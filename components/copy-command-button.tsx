@@ -1,37 +1,27 @@
-"use client";
-
-import { Terminal } from "lucide-react";
-
-import { toast } from "@/components/ui/8bit/toast";
-import { Button } from "@/components/ui/button";
+import { CopyCommandButtonClient } from "@/components/copy-command-button-client";
+import { commandItemName } from "@/lib/install-command";
+import { hasRadixVersion } from "@/lib/radix-items";
 
 interface CopyCommandButtonProps {
   command: string;
   copyCommand: string;
 }
 
+/**
+ * The install shortcut at the top of a docs page. On items with a Radix UI
+ * version it follows the reader's "UI SDK | Radix UI" pick.
+ */
 export default function CopyCommandButton({
   command,
   copyCommand,
 }: CopyCommandButtonProps) {
-  const copy = () => {
-    navigator.clipboard.writeText(copyCommand);
-    toast("Command copied to clipboard");
-  };
-
-  const shortCommand = command.split(" ").at(-1);
+  const name = commandItemName(copyCommand);
 
   return (
-    <Button
-      className="font-mono text-xs md:text-sm"
-      onClick={copy}
-      variant="outline"
-    >
-      <Terminal className="size-3 md:size-4" />
-      <span className="hidden sm:block">{command}</span>
-      <span className="block sm:hidden">
-        <span className="font-mono">{shortCommand}</span>
-      </span>
-    </Button>
+    <CopyCommandButtonClient
+      command={command}
+      copyCommand={copyCommand}
+      hasRadix={name !== null && hasRadixVersion(name)}
+    />
   );
 }

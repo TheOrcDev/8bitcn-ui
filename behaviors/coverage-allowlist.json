@@ -1,0 +1,9 @@
+{
+  "$comment": "Registry items without behaviors/<name>.behaviors.ts. This list may only shrink. Each entry says why it has none; remove it in the same change that adds its behaviors file.",
+  "items": [
+    {
+      "name": "profile-card",
+      "reason": "A bundle with no component file or docs preview of its own: it installs the 8bit card, button, avatar and badge, which each have behaviors. The profile creator's ProfileCard (components/profile-card.tsx) is site code and isn't shipped by this item."
+    }
+  ]
+}

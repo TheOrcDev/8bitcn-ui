@@ -111,12 +111,12 @@ export default function GameRoadmap1({
 
                   <Card
                     className={cn(
-                      "flex-1",
+                      "min-w-0 flex-1",
                       isLocked && "opacity-50",
                     )}
                   >
                     <CardHeader className="pb-2">
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <CardTitle className="retro text-xs">
                           {quest.title}
                         </CardTitle>

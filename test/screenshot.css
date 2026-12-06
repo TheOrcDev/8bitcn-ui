@@ -1,0 +1,4 @@
+/* Injected while toHaveScreenshot captures (test/behaviors.e2e.ts). */
+[data-slot="toast-region"] {
+  visibility: hidden !important;
+}
