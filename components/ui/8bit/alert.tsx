@@ -29,9 +29,16 @@ export interface BitAlertProps
   extends React.ComponentProps<"div">,
     VariantProps<typeof alertVariants> {}
 
+// The pixel border is drawn with CSS on the wrapper, which keeps the alert's
+// layout in flex and grid parents: ::before draws the top bar and corners,
+// ::after the bottom ones, and two box-shadows draw the side bars. ::before
+// sits on z-1 so its corners paint over the alert, as the old divs did.
+const pixelBorder =
+  "[--pixel-border:var(--foreground)] dark:[--pixel-border:var(--ring)] ring-0 [--tw-ring-offset-shadow:-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)] before:pointer-events-none before:absolute before:z-1 before:inset-x-[6px] before:-top-[6px] before:h-[18px] before:border-t-[6px] before:border-(--pixel-border) before:shadow-[-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)] after:pointer-events-none after:absolute after:inset-x-[6px] after:-bottom-[6px] after:h-[18px] after:border-b-[6px] after:border-(--pixel-border) after:shadow-[-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)]";
+
 function Alert({ children, className, font, variant, ...props }: BitAlertProps) {
   return (
-    <div className="relative">
+    <div className={cn("relative", pixelBorder)} data-pixel-border="outline">
       <ShadcnAlert
         {...props}
         variant={variant}
@@ -43,19 +50,6 @@ function Alert({ children, className, font, variant, ...props }: BitAlertProps) 
       >
         {children}
       </ShadcnAlert>
-
-      <div className="absolute -top-1.5 w-1/2 left-1.5 h-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute -top-1.5 w-1/2 right-1.5 h-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute -bottom-1.5 w-1/2 left-1.5 h-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute -bottom-1.5 w-1/2 right-1.5 h-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute top-0 left-0 size-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute top-0 right-0 size-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute bottom-0 left-0 size-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute bottom-0 right-0 size-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute top-1.5 -left-1.5 h-1/2 w-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute bottom-1.5 -left-1.5 h-1/2 w-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute top-1.5 -right-1.5 h-1/2 w-1.5 bg-foreground dark:bg-ring" />
-      <div className="absolute bottom-1.5 -right-1.5 h-1/2 w-1.5 bg-foreground dark:bg-ring" />
     </div>
   );
 }

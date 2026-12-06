@@ -80,57 +80,38 @@ export interface BitButtonProps
   render?: ComponentProps<typeof UiButton>["render"];
 }
 
-interface ButtonDecorationsProps {
-  size: BitButtonProps["size"];
-  variant: BitButtonProps["variant"];
-}
+// The pixel border is drawn with CSS on the button itself, not with extra
+// elements: ::before draws the top edge (bar, corners and top shading),
+// ::after the bottom edge, and two box-shadows in Tailwind's ring-offset slot
+// draw the side bars, so focus rings and shadow-* utilities still compose.
+// `data-pixel-border` names the style, for selectors that need to hide it.
+const pixelBorderBase =
+  "[--pixel-border:var(--foreground)] dark:[--pixel-border:var(--ring)] before:pointer-events-none before:absolute before:border-(--pixel-border) after:pointer-events-none after:absolute after:border-(--pixel-border)";
 
-function ButtonDecorations({ size, variant }: ButtonDecorationsProps) {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none contents"
-      data-slot="button-decorations"
-    >
-      {variant !== "ghost" && variant !== "link" && size !== "icon" && (
-        <>
-          {/* Pixelated border */}
-          <span className="absolute -top-1.5 left-1.5 h-1.5 w-1/2 bg-foreground dark:bg-ring" />
-          <span className="absolute -top-1.5 right-1.5 h-1.5 w-1/2 bg-foreground dark:bg-ring" />
-          <span className="absolute -bottom-1.5 left-1.5 h-1.5 w-1/2 bg-foreground dark:bg-ring" />
-          <span className="absolute -bottom-1.5 right-1.5 h-1.5 w-1/2 bg-foreground dark:bg-ring" />
-          <span className="absolute top-0 left-0 size-1.5 bg-foreground dark:bg-ring" />
-          <span className="absolute top-0 right-0 size-1.5 bg-foreground dark:bg-ring" />
-          <span className="absolute bottom-0 left-0 size-1.5 bg-foreground dark:bg-ring" />
-          <span className="absolute right-0 bottom-0 size-1.5 bg-foreground dark:bg-ring" />
-          <span className="absolute top-1.5 -left-1.5 h-[calc(100%-12px)] w-1.5 bg-foreground dark:bg-ring" />
-          <span className="absolute top-1.5 -right-1.5 h-[calc(100%-12px)] w-1.5 bg-foreground dark:bg-ring" />
-          {variant !== "outline" && (
-            <>
-              {/* Top shadow */}
-              <span className="absolute top-0 left-0 h-1.5 w-full bg-foreground/20" />
-              <span className="absolute top-1.5 left-0 h-1.5 w-3 bg-foreground/20" />
+const pixelBorderStyles = {
+  // Edge bars, corners and the inner top-left and bottom-right shading.
+  shaded:
+    "[--pixel-shade:color-mix(in_oklab,var(--foreground)_20%,transparent)] ring-0 [--tw-ring-offset-shadow:-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)] before:inset-x-[6px] before:-top-[6px] before:h-[18px] before:border-t-[6px] before:shadow-[-12px_0_0_-6px_var(--pixel-shade),-12px_6px_0_-6px_var(--pixel-shade),12px_0_0_-6px_var(--pixel-shade),-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border),inset_6px_6px_0_0_var(--pixel-shade)] after:inset-x-[6px] after:-bottom-[6px] after:h-[18px] after:border-b-[6px] after:shadow-[12px_0_0_-6px_var(--pixel-shade),12px_-6px_0_-6px_var(--pixel-shade),-12px_0_0_-6px_var(--pixel-shade),-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border),inset_-6px_-6px_0_0_var(--pixel-shade)]",
+  // Edge bars and corners only.
+  outline:
+    "ring-0 [--tw-ring-offset-shadow:-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)] before:inset-x-[6px] before:-top-[6px] before:h-[18px] before:border-t-[6px] before:shadow-[-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)] after:inset-x-[6px] after:-bottom-[6px] after:h-[18px] after:border-b-[6px] after:shadow-[-12px_0_0_-6px_var(--pixel-border),12px_0_0_-6px_var(--pixel-border)]",
+  // Square icon button: a 5px frame (6px from md) with notched sides.
+  icon: "before:inset-0 before:border-y-[5px] md:before:border-y-[6px] after:inset-x-[-4px] after:inset-y-[4px] after:border-x-[5px] md:after:border-x-[6px]",
+} as const;
 
-              {/* Bottom shadow */}
-              <span className="absolute bottom-0 left-0 h-1.5 w-full bg-foreground/20" />
-              <span className="absolute right-0 bottom-1.5 h-1.5 w-3 bg-foreground/20" />
-            </>
-          )}
-        </>
-      )}
+type PixelBorderStyle = keyof typeof pixelBorderStyles;
 
-      {size === "icon" && (
-        <>
-          <span className="absolute top-0 left-0 h-[5px] w-full bg-foreground md:h-1.5 dark:bg-ring" />
-          <span className="absolute bottom-0 h-[5px] w-full bg-foreground md:h-1.5 dark:bg-ring" />
-          <span className="absolute top-1 -left-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-          <span className="absolute bottom-1 -left-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-          <span className="absolute top-1 -right-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-          <span className="absolute -right-1 bottom-1 h-1/2 w-[5px] bg-foreground md:w-1.5 dark:bg-ring" />
-        </>
-      )}
-    </span>
-  );
+function getPixelBorderStyle(
+  size: BitButtonProps["size"],
+  variant: BitButtonProps["variant"]
+): PixelBorderStyle | undefined {
+  if (size === "icon") {
+    return "icon";
+  }
+  if (variant === "ghost" || variant === "link") {
+    return undefined;
+  }
+  return variant === "outline" ? "outline" : "shaded";
 }
 
 function Button({
@@ -145,7 +126,7 @@ function Button({
   variant,
   ...props
 }: BitButtonProps) {
-  const decorations = <ButtonDecorations size={size} variant={variant} />;
+  const pixelBorder = getPixelBorderStyle(size, variant);
   const { render, children: content } = asChildProps(
     asChild,
     children,
@@ -160,8 +141,11 @@ function Button({
         "rounded-none active:translate-y-1 transition-transform relative inline-flex items-center justify-center gap-1.5 border-none",
         size === "icon" && "mx-1 my-0",
         font !== "normal" && "retro",
+        pixelBorder && pixelBorderBase,
+        pixelBorder && pixelBorderStyles[pixelBorder],
         className
       )}
+      data-pixel-border={pixelBorder}
       data-size={size ?? "default"}
       data-variant={variant ?? "default"}
       onClick={onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined}
@@ -171,7 +155,6 @@ function Button({
       type={type}
     >
       {content}
-      {decorations}
     </UiButton>
   );
 }

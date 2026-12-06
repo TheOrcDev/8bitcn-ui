@@ -133,7 +133,7 @@ function ButtonGroup({
           // The group draws one shared border, so the per-button pixel borders
           // would double it up on the outer edges and paint across every
           // junction.
-          "[&_[data-slot=button-decorations]]:hidden",
+          "[&_[data-pixel-border]]:before:hidden [&_[data-pixel-border]]:after:hidden [&_[data-pixel-border]]:[--tw-ring-offset-shadow:0_0_#0000]",
           className
         )}
         data-slot="button-group"
