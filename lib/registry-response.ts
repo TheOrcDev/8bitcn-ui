@@ -1,16 +1,16 @@
-import { track } from "@vercel/analytics/server";
-import { connection, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 // Shared by the /r/* route handlers.
 //
 // Caching: every variant has its own URL (`/r/dialog.json` is UI SDK,
 // `/r/radix/dialog.json` and `/r/legacy-dialog.json` are Radix UI) and the
 // body depends on nothing else in the request, so no cache can hand one
-// variant's JSON to another's URL and no `Vary` is needed. Browsers may keep
-// a response for a few minutes. There is deliberately no `s-maxage`: a CDN
-// hit would skip the handler, and with it the "Registry download" event.
-// The handler itself is cheap, because lib/package.ts caches the JSON.
-export const REGISTRY_CACHE_CONTROL = "public, max-age=300";
+// variant's JSON to another's URL and no `Vary` is needed. Responses are
+// cached at the CDN (Vercel purges edge cache on every deploy) while browsers
+// revalidate after 5 minutes. Download counting runs in `proxy.ts` before the
+// edge cache, so cached hits are still counted without delaying responses.
+export const REGISTRY_CACHE_CONTROL =
+  "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800";
 
 const JSON_SUFFIX = ".json";
 
@@ -32,20 +32,4 @@ export function registryError(error: string, status: 400 | 404) {
     { error },
     { status, headers: { "Cache-Control": "no-store" } }
   );
-}
-
-/**
- * Counts a download of an item that exists. Waits for a real request first,
- * so building the site (which prerenders every route) never counts one.
- */
-export async function trackDownload(component: string) {
-  await connection();
-  if (process.env.NODE_ENV !== "production") {
-    return;
-  }
-  try {
-    await track("Registry download", { component });
-  } catch (error) {
-    console.error(error);
-  }
 }
