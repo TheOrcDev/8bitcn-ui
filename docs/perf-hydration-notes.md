@@ -90,6 +90,20 @@ Local `pnpm build && next start`, Playwright with DevTools throttling (562 ms RT
 
 The busy-time medians come from the last interleaved run (load average 22 falling to 5). In two earlier interleaved runs under heavier load (load average 25–60), the results were 5,124 → 1,557 ms and 5,111 → 2,783 ms. Real hydration time doesn't change: it's bound by when the last chunk arrives. The fix removes about 4 s of wasted sub-millisecond tasks that competed with downloading and evaluating those chunks. The page's appearance doesn't change either: 10 viewport screenshots (desktop 1650×962 and mobile 412×823, of `/`, `/about`, `/docs/components/button`, `/docs/blocks/gaming`, `/docs/blocks/gaming/audio-settings`) were byte-identical between base and fix. Server HTML differs only in Turbopack module IDs.
 
+### On the integration branch
+
+On `feat/perf` at `0d24553`, which already includes lanes B, E, F and H, the spin is shorter because there's less JS to download, but it's still there. Merging this branch fixes it. Medians of 3, run back to back at load average 8–16:
+
+| Metric | `feat/perf` | `feat/perf` + `feat/perf-d` |
+| --- | --- | --- |
+| Commits, `/docs/blocks/gaming` | 5,743 | **14** |
+| Commits, `/docs/components/button` | 5,201 | **18** |
+| Main-thread busy, `/docs/blocks/gaming` | 1,341 ms | **592 ms** |
+| Main-thread tasks, `/docs/blocks/gaming` | about 10,000 | about 1,100 |
+| Real hydration, `/docs/blocks/gaming` | 4.42 s | 4.46 s |
+
+### What's left
+
 What's left on the main thread is real work: evaluating about 1.2 MB of JS, plus one hydration task of about 480 ms once the last chunk arrives (about 8.4 s into a slow-4G load). Getting to about 0.6 s needs the JS cuts in the other lanes (server-side Shiki, a lazy search dialog, UI SDK core, `registry.json` out of the client bundle).
 
 ## Draft upstream issue (not filed)
