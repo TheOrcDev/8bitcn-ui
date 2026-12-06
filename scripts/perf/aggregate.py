@@ -90,6 +90,7 @@ for form in ("mobile", "desktop"):
         m["lcpEl"] = runs[0].get("lcpEl")
         out["pw"].setdefault(form, {})[path] = m
 
+os.makedirs(args.root, exist_ok=True)
 with open(os.path.join(args.root, "summary.json"), "w") as fh:
     json.dump(out, fh, indent=1)
 with open(os.path.join(HERE, "baseline.json")) as fh:
@@ -188,5 +189,8 @@ if args.markdown:
             fh.writelines(f"- {f}\n" for f in failures)
 if not lh_mobile:
     print("No Lighthouse mobile runs found", file=sys.stderr)
+    if args.markdown:
+        with open(args.markdown, "a") as fh:
+            fh.write("\nNo Lighthouse mobile runs found: see the Measure (lh) job.\n")
     sys.exit(1)
 sys.exit(1 if failures and enforce else 0)
