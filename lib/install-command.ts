@@ -28,15 +28,23 @@ export function installCommand(
   return `${RUNNERS[packageManager]} shadcn@latest add @8bitcn/${registryItemName(packageName, ui)}`;
 }
 
+const ADD_COMMAND =
+  /^(?:pnpm dlx|npx|yarn dlx|bunx --bun) shadcn@latest add @8bitcn\/([a-z0-9-]+)$/;
+
+/**
+ * A docs `shadcn add @8bitcn/<name>` command for the reader's package manager
+ * and UI library. Commands of any other shape stay as written.
+ */
+export function commandForChoices(
+  command: string,
+  packageManager: PackageManager,
+  ui: UiLibrary
+): string {
+  const name = command.trim().match(ADD_COMMAND)?.[1];
+  return name ? installCommand(packageManager, name, ui) : command;
+}
+
 /** The registry item a `shadcn add @8bitcn/<name>` command installs, if any. */
 export function commandItemName(command: string): string | null {
   return command.match(ITEM_IN_COMMAND)?.[1] ?? null;
-}
-
-/** The same command for the chosen UI library: `@8bitcn/dialog` → `@8bitcn/radix/dialog`. */
-export function commandForUiLibrary(command: string, ui: UiLibrary): string {
-  return command.replace(
-    ITEM_IN_COMMAND,
-    (_match, name: string) => `@8bitcn/${registryItemName(name, ui)}`
-  );
 }

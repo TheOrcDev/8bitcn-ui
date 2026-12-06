@@ -6,12 +6,10 @@ import { useState } from "react";
 import { toast } from "@/components/ui/8bit/toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useStoredChoice } from "@/hooks/use-stored-choice";
+import { usePackageManager } from "@/hooks/use-package-manager";
 import { useUiLibrary } from "@/hooks/use-ui-library";
 import {
-  DEFAULT_PACKAGE_MANAGER,
   installCommand,
-  PACKAGE_MANAGER_KEY,
   PACKAGE_MANAGERS,
   type PackageManager,
 } from "@/lib/install-command";
@@ -40,11 +38,7 @@ export function InstallationCommandsBlock({
   hasRadix,
   packageName,
 }: InstallationCommandsBlockProps) {
-  const [packageManager, setPackageManager] = useStoredChoice(
-    PACKAGE_MANAGER_KEY,
-    PACKAGE_MANAGERS,
-    DEFAULT_PACKAGE_MANAGER
-  );
+  const [packageManager, setPackageManager] = usePackageManager();
   const [storedUi, setUi] = useUiLibrary();
   const [copied, setCopied] = useState(false);
 

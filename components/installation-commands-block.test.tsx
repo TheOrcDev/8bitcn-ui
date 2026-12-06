@@ -193,6 +193,28 @@ describe("CopyCommandButtonClient", () => {
     expect(writeText).toHaveBeenCalledWith(radix);
   });
 
+  it("follows the package manager pick, on every item", async () => {
+    const user = userEvent.setup();
+    const card = "pnpm dlx shadcn@latest add @8bitcn/card";
+    render(
+      <>
+        <CopyCommandButtonClient
+          command={card}
+          copyCommand={card}
+          hasRadix={false}
+        />
+        <InstallationCommandsBlock hasRadix={false} packageName="card" />
+      </>
+    );
+
+    await user.click(screen.getByRole("tab", { name: "yarn" }));
+
+    const top = document.querySelector("button[data-ui-library]");
+    expect(top?.textContent).toContain(
+      "yarn dlx shadcn@latest add @8bitcn/card"
+    );
+  });
+
   it("keeps the UI SDK command on items without a Radix UI version", () => {
     window.localStorage.setItem(UI_LIBRARY_KEY, "radix");
     const card = "pnpm dlx shadcn@latest add @8bitcn/card";

@@ -4,8 +4,9 @@ import { Terminal } from "lucide-react";
 
 import { toast } from "@/components/ui/8bit/toast";
 import { Button } from "@/components/ui/button";
+import { usePackageManager } from "@/hooks/use-package-manager";
 import { useUiLibrary } from "@/hooks/use-ui-library";
-import { commandForUiLibrary } from "@/lib/install-command";
+import { commandForChoices } from "@/lib/install-command";
 import { DEFAULT_UI_LIBRARY } from "@/lib/registry-variants";
 
 interface CopyCommandButtonClientProps {
@@ -19,11 +20,12 @@ export function CopyCommandButtonClient({
   copyCommand,
   hasRadix,
 }: CopyCommandButtonClientProps) {
+  const [packageManager] = usePackageManager();
   const [storedUi] = useUiLibrary();
   // Items without a Radix UI version keep the UI SDK command.
   const ui = hasRadix ? storedUi : DEFAULT_UI_LIBRARY;
-  const shown = commandForUiLibrary(command, ui);
-  const copied = commandForUiLibrary(copyCommand, ui);
+  const shown = commandForChoices(command, packageManager, ui);
+  const copied = commandForChoices(copyCommand, packageManager, ui);
 
   const copy = () => {
     navigator.clipboard.writeText(copied);

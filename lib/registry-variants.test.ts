@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  commandForUiLibrary,
+  commandForChoices,
   commandItemName,
   installCommand,
 } from "@/lib/install-command";
@@ -101,9 +101,18 @@ describe("registry variants", () => {
 
     expect(commandItemName(command)).toBe("dialog");
     expect(commandItemName("pnpm dlx shadcn@latest mcp init")).toBeNull();
-    expect(commandForUiLibrary(command, "radix")).toBe(
+    expect(commandForChoices(command, "pnpm", "radix")).toBe(
       "pnpm dlx shadcn@latest add @8bitcn/radix/dialog"
     );
-    expect(commandForUiLibrary(command, "ui-sdk")).toBe(command);
+    expect(commandForChoices(command, "pnpm", "ui-sdk")).toBe(command);
+    expect(commandForChoices(command, "npm", "radix")).toBe(
+      "npx shadcn@latest add @8bitcn/radix/dialog"
+    );
+    expect(commandForChoices(command, "bun", "ui-sdk")).toBe(
+      "bunx --bun shadcn@latest add @8bitcn/dialog"
+    );
+    expect(
+      commandForChoices("pnpm dlx shadcn@latest mcp init", "npm", "radix")
+    ).toBe("pnpm dlx shadcn@latest mcp init");
   });
 });
