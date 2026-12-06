@@ -1,0 +1,96 @@
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.development.js b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+index c59b28f1cb1d6f80c2b8c6087e8f95f9e57c959a..9a0518c65973db6353dcd0bb84a36d59976b565b 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.development.js
+@@ -9159,6 +9159,7 @@
+     function mountDeferredValueImpl(hook, value, initialValue) {
+       if (
+         void 0 === initialValue ||
++        objectIs(value, initialValue) ||
+         (0 !== (renderLanes & 1073741824) &&
+           0 === (workInProgressRootRenderLanes & 261930))
+       )
+diff --git a/dist/compiled/react-dom/cjs/react-dom-client.production.js b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+index 4b0dfb0bf2f9855ad1152f0abbe88907ee51f17a..464099cca7f42dc84ad514e9338099ff68eb0f8b 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom/cjs/react-dom-client.production.js
+@@ -5438,6 +5438,7 @@ function updateMemo(nextCreate, deps) {
+ function mountDeferredValueImpl(hook, value, initialValue) {
+   if (
+     void 0 === initialValue ||
++    objectIs(value, initialValue) ||
+     (0 !== (renderLanes & 1073741824) &&
+       0 === (workInProgressRootRenderLanes & 261930))
+   )
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+index ca70d27680d7add846390aefc9286531095a0b47..b7efe1d61aebef2adad16d43424ea677e9ab2d73 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.development.js
+@@ -9167,6 +9167,7 @@
+     function mountDeferredValueImpl(hook, value, initialValue) {
+       if (
+         void 0 === initialValue ||
++        objectIs(value, initialValue) ||
+         (0 !== (renderLanes & 1073741824) &&
+           0 === (workInProgressRootRenderLanes & 261930))
+       )
+diff --git a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+index e11a5a3c3593bd1e59bfcea0e31e2b4e663f54e3..47fe1ac948745044daa63c536ffebaeac3dad006 100644
+--- a/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom/cjs/react-dom-profiling.profiling.js
+@@ -5938,6 +5938,7 @@ function updateMemo(nextCreate, deps) {
+ function mountDeferredValueImpl(hook, value, initialValue) {
+   if (
+     void 0 === initialValue ||
++    objectIs(value, initialValue) ||
+     (0 !== (renderLanes & 1073741824) &&
+       0 === (workInProgressRootRenderLanes & 261930))
+   )
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+index 7f10926d2b34351b744dbb0cc73b15cd7e22b08c..a892b8cc004d09d9e84c20dc21eaa2abfc2eb115 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.development.js
+@@ -9396,6 +9396,7 @@
+     function mountDeferredValueImpl(hook, value, initialValue) {
+       if (
+         void 0 === initialValue ||
++        objectIs(value, initialValue) ||
+         (0 !== (renderLanes & 1073741824) &&
+           0 === (workInProgressRootRenderLanes & 261930))
+       )
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+index 18dfb228813d49d4466e21893873b308f89f7e77..8a04b1802f8a29e3de848562ef714ef72a85607e 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-client.production.js
+@@ -5637,6 +5637,7 @@ function updateMemo(nextCreate, deps) {
+ function mountDeferredValueImpl(hook, value, initialValue) {
+   if (
+     void 0 === initialValue ||
++    objectIs(value, initialValue) ||
+     (0 !== (renderLanes & 1073741824) &&
+       0 === (workInProgressRootRenderLanes & 261930))
+   )
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+index b4c1d0e254f1b1958e67117bcc3733b05bbd8304..156b7169d341614c601835869a7c4cbeb9cbe7d3 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.development.js
+@@ -9404,6 +9404,7 @@
+     function mountDeferredValueImpl(hook, value, initialValue) {
+       if (
+         void 0 === initialValue ||
++        objectIs(value, initialValue) ||
+         (0 !== (renderLanes & 1073741824) &&
+           0 === (workInProgressRootRenderLanes & 261930))
+       )
+diff --git a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+index 0eeadb21ed97e0c32bc31d156b74deb45eedf3e9..b941ace61424c671905160044fc8ca6337dd40e1 100644
+--- a/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
++++ b/dist/compiled/react-dom-experimental/cjs/react-dom-profiling.profiling.js
+@@ -6168,6 +6168,7 @@ function updateMemo(nextCreate, deps) {
+ function mountDeferredValueImpl(hook, value, initialValue) {
+   if (
+     void 0 === initialValue ||
++    objectIs(value, initialValue) ||
+     (0 !== (renderLanes & 1073741824) &&
+       0 === (workInProgressRootRenderLanes & 261930))
+   )
