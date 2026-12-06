@@ -21,6 +21,20 @@ This will add the 8bitcn registry to your `components.json`:
 }
 ```
 
+### Pick UI SDK or Radix UI
+
+Components install on [UI SDK](https://ui-sdk.dev) by default. Most also come in a Radix UI version: put `radix/` in front of the name.
+
+```bash
+# UI SDK (default)
+pnpm dlx shadcn@latest add @8bitcn/dialog
+
+# Radix UI
+pnpm dlx shadcn@latest add @8bitcn/radix/dialog
+```
+
+Both use the same `@8bitcn` registry entry, so there's nothing to set up. The install command on each component page has a **UI SDK | Radix UI** switch when the component has a Radix UI version. Blocks come in UI SDK only. The Radix UI versions need a Radix-based shadcn style; see [Install the Radix UI version](/docs/migration-ui-sdk#install-the-radix-ui-version).
+
 ### Add the UI SDK layer
 
 Components built on [UI SDK](https://ui-sdk.dev) need one line at the very top of your global stylesheet, above `@import "tailwindcss"`:

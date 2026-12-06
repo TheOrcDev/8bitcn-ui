@@ -5,6 +5,8 @@ description: Let an AI agent read and drive your 8bitcn components through the U
 
 8bitcn components are being rebased on [UI SDK](https://ui-sdk.dev). Every rebased component joins UI SDK's **agent bridge**: an agent reads the page's components, their state and the actions they take, then changes them through the component's own API instead of clicking pixels. A party member that knows every button by name.
 
+Install the default UI SDK version (`@8bitcn/dialog`) for the bridge. The Radix UI versions (`@8bitcn/radix/dialog`) don't join it.
+
 ## Turn on the bridge in your app
 
 Three lines. Add a client component that creates the bridge once:

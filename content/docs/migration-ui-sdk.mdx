@@ -1,6 +1,6 @@
 ---
 title: Migrate to UI SDK
-description: 8bitcn components are moving from Radix UI to UI SDK. What changes, the one CSS line and React 19 requirement, a per-component prop table, and the legacy fallback.
+description: 8bitcn components are moving from Radix UI to UI SDK. What changes, the one CSS line and React 19 requirement, a per-component prop table, and how to install the Radix UI version instead.
 ---
 
 8bitcn components are being rebased from Radix UI onto [UI SDK](https://ui-sdk.dev) (`@ui-sdk/react` and `@ui-sdk/core`). Same file paths, same exported names, same pixel borders. What you gain: components an [agent can read and drive](/docs/agents), popups that render in place, and change callbacks that tell you who made the change.
@@ -9,7 +9,7 @@ This is a minor release. Your call sites keep working: 8bitcn keeps today's prop
 
 ## Requirements
 
-- **React 19** and React DOM 19 or newer. UI SDK's peer dependencies are `react >= 19`, `react-dom >= 19` and, for TypeScript, `@types/react >= 19.2.10`. On React 18, stay on the [legacy components](#legacy-fallback) until you upgrade.
+- **React 19** and React DOM 19 or newer. UI SDK's peer dependencies are `react >= 19`, `react-dom >= 19` and, for TypeScript, `@types/react >= 19.2.10`. On React 18, install the [Radix UI versions](#install-the-radix-ui-version) until you upgrade.
 - **The `ui-sdk` CSS layer.** Add one line at the top of your global stylesheet, above Tailwind:
 
 ```css title="app/globals.css"
@@ -30,7 +30,7 @@ It declares the `ui-sdk` cascade layer first, so your own styles and the 8bit cl
 7. Give every control a name with a `<Label>` or `aria-label`. Screen readers and agents both find components by it.
 8. Optional: turn on the [agent bridge](/docs/agents) with `createAgent()`.
 
-Stuck on one component? Install its [legacy version](#legacy-fallback) and migrate it later.
+Stuck on one component? Install its [Radix UI version](#install-the-radix-ui-version) and migrate it later.
 
 ## What stays the same
 
@@ -50,7 +50,7 @@ Only real differences are listed, as old (Radix) → new (UI SDK). Props that 8b
 - **Breadcrumb**: `BreadcrumbLink` renders a UI SDK `Button` with an `<a>` · `asChild` → `render` (kept)
 - **Button**: `asChild` → `render` (kept) · `type` still defaults to `"submit"` like a native button (UI SDK's own Button defaults to `"button"`) · New: `focusableWhenDisabled`, and an async `onClick` sets `data-pending`
 - **Button Group**: Becomes a UI SDK `toolbar`: one tab stop, arrow keys move between its buttons · `orientation` and `ButtonGroupSeparator orientation` (kept) · A Button with `asChild` stays as it is, outside the arrow keys
-- **Calendar**: react-day-picker's props (kept): `mode`, `selected` / `onSelect` with `Date`s, `disabled` matchers, `captionLayout` dropdowns, `numberOfMonths`, `month` / `onMonthChange`, `startMonth` / `endMonth`, `weekStartsOn`, `showOutsideDays`, `fixedWeeks` · `classNames`, `components`, `formatters`, `locale`, range `min` / `max` → removed · With two months, a date shows in one grid only (the other leaves it blank) · In range mode, a press after a full range starts a new one, and `onSelect` runs once both ends are picked · The react-day-picker version is `@8bitcn/legacy-calendar`
+- **Calendar**: react-day-picker's props (kept): `mode`, `selected` / `onSelect` with `Date`s, `disabled` matchers, `captionLayout` dropdowns, `numberOfMonths`, `month` / `onMonthChange`, `startMonth` / `endMonth`, `weekStartsOn`, `showOutsideDays`, `fixedWeeks` · `classNames`, `components`, `formatters`, `locale`, range `min` / `max` → removed · With two months, a date shows in one grid only (the other leaves it blank) · In range mode, a press after a full range starts a new one, and `onSelect` runs once both ends are picked · The react-day-picker version is `@8bitcn/radix/calendar`
 - **Carousel**: `opts={{ loop, align, dragFree, skipSnaps, startIndex, slidesToScroll, axis, watchDrag }}` (kept, mapped to UI SDK; or pass them top-level) · `setApi` (kept: an embla-like API on UI SDK's controller, snaps count from 0) → prefer `controller`, or `page` + `onPageChange` (pages count from 1) · `plugins` → removed; for autoplay use `defaultPlaying` + `interval` · New: `CarouselPlayToggle` · Name the carousel with `aria-label`
 - **Chart**: Recharts stays · `ChartContainer` gains optional `data` (the rows an agent reads; defaults to the chart's own `data`) and `labelKey` (the field that names each point) · `ChartTooltip` stays open on the point an agent picks with `highlight`, and follows the pointer as before otherwise
 - **Checkbox**: `checked` (including `"indeterminate"`), `onCheckedChange(checked)` (kept; `details` is extra) · Indicator `forceMount` → `keepMounted` · `asChild` (kept; it never changed the element)
@@ -126,12 +126,22 @@ UI SDK sets plain data attributes instead of Radix's `data-state`. Update the se
 | `--radix-*-transform-origin` | `--transform-origin` |
 | `--radix-*-available-height` | `--available-height` |
 
-## Legacy fallback
+## Install the Radix UI version
 
-Every rebased component keeps its Radix version as `@8bitcn/legacy-<name>` for one release cycle. It installs the old file at the same path, so imports don't change:
+Every rebased component also installs its Radix UI version: put `radix/` in front of its name. It installs the Radix-era file at the same path, so imports don't change:
 
 ```bash
-pnpm dlx shadcn@latest add @8bitcn/legacy-dialog --overwrite
+pnpm dlx shadcn@latest add @8bitcn/radix/dialog --overwrite
 ```
 
-Swap back to the UI SDK version when you're ready with `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`. The legacy items are removed in the release after next, so plan the move.
+- **No setup.** It uses the same `@8bitcn` registry as every other item. The shadcn CLI fetches `https://8bitcn.com/r/radix/dialog.json`.
+- **UI SDK stays the default.** `@8bitcn/dialog`, without `radix/`, installs the UI SDK version. Switch back when you're ready with `pnpm dlx shadcn@latest add @8bitcn/dialog --overwrite`.
+- **Same dependencies as before.** The Radix UI version brings Radix UI and the shadcn part it wraps (`dialog`). A few use the libraries they used before UI SDK: Drawer uses vaul, Command uses cmdk, Toast uses Sonner, Calendar uses react-day-picker.
+- **Radix-based shadcn setup.** Those shadcn parts install in your `components.json` style. Use a Radix style (`new-york`, or `radix-*` from `shadcn init --base radix`); a Base UI style (`base-*`) installs Base UI parts the Radix UI files can't use.
+- **No agent bridge.** Only the UI SDK version joins the [agent bridge](/docs/agents).
+- **Old name.** `@8bitcn/legacy-<name>` still installs the same item, so commands you already shared keep working.
+- **Blocks** only come in the UI SDK version.
+
+Each component's docs page has a **UI SDK | Radix UI** switch on its install command. It remembers your pick across pages.
+
+The Radix UI versions stay for one release cycle and are removed in the release after next, so plan the move.

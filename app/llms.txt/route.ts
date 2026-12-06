@@ -16,6 +16,14 @@ pnpm dlx shadcn@latest add @8bitcn/button
 
 Replace \`button\` with any registry name, such as \`@8bitcn/card\` or \`@8bitcn/dialog\`.
 
+Components install on UI SDK by default. Most components also come in a Radix UI version: put \`radix/\` in front of the name. It uses the same \`@8bitcn\` registry, with no setup, and a Radix-based shadcn style (\`new-york\` or \`radix-*\`):
+
+\`\`\`bash
+pnpm dlx shadcn@latest add @8bitcn/radix/dialog
+\`\`\`
+
+Blocks come in UI SDK only. \`@8bitcn/legacy-<name>\` is an older alias for \`@8bitcn/radix/<name>\`. Only the UI SDK version joins the agent bridge below.
+
 ## Behaviors for agents
 
 Components are being rebased on UI SDK (https://ui-sdk.dev), so an agent can read and drive them through the UI SDK agent bridge instead of clicking. Every item with behaviors publishes them as JSON: what a person can do with the component, as UI SDK \`act()\` steps plus the expected results.
