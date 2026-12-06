@@ -5,35 +5,52 @@ import { useCallback, useSyncExternalStore } from "react";
 // A choice the reader makes once and keeps across docs pages (package
 // manager, UI library). Kept in localStorage; every block on the page that
 // reads the same key updates together. Without storage (private windows,
-// blocked site data) it falls back to the default and still works per page.
+// blocked site data, a full quota) it keeps the choice in memory and still
+// works per page.
 
 const CHANGE_EVENT = "8bitcn:stored-choice";
 
+/** Choices storage refused to save. They win over what storage still holds. */
 const memory = new Map<string, string>();
 
 function read(key: string): string | null {
+  const unsaved = memory.get(key);
+  if (unsaved !== undefined) {
+    return unsaved;
+  }
   try {
     return window.localStorage.getItem(key);
   } catch {
-    return memory.get(key) ?? null;
+    return null;
   }
 }
 
 function write(key: string, value: string) {
   try {
     window.localStorage.setItem(key, value);
+    memory.delete(key);
   } catch {
-    // Storage is unavailable: the in-memory value still syncs this page.
+    // Storage refused it (unavailable, or reads work but the quota is full):
+    // the in-memory value still syncs this page.
     memory.set(key, value);
   }
   window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: key }));
 }
 
 function subscribe(onChange: () => void) {
-  window.addEventListener("storage", onChange);
+  // Another tab saved a newer choice: let it replace the unsaved one.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null) {
+      memory.clear();
+    } else {
+      memory.delete(event.key);
+    }
+    onChange();
+  };
+  window.addEventListener("storage", onStorage);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
-    window.removeEventListener("storage", onChange);
+    window.removeEventListener("storage", onStorage);
     window.removeEventListener(CHANGE_EVENT, onChange);
   };
 }

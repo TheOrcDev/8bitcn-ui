@@ -1,7 +1,11 @@
-import { track } from "@vercel/analytics/server";
-import { notFound } from "next/navigation";
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { getPackage, getRadixPackageNames } from "@/lib/package";
+import {
+  packageNameOf,
+  registryError,
+  registryJson,
+  trackDownload,
+} from "@/lib/registry-response";
 import { registryItemName } from "@/lib/registry-variants";
 
 interface RegistryParams {
@@ -12,34 +16,22 @@ interface RegistryParams {
 // default `@8bitcn` URL template: the component's Radix UI version.
 export const GET = async (_: NextRequest, { params }: RegistryParams) => {
   const { component } = await params;
+  const name = packageNameOf(component);
 
-  if (!component.endsWith(".json")) {
-    return NextResponse.json(
-      { error: "Component must end with .json" },
-      { status: 400 }
-    );
+  if (name === null) {
+    return registryError("Component must end with .json", 400);
   }
 
-  const packageName = registryItemName(component.replace(".json", ""), "radix");
+  const packageName = registryItemName(name, "radix");
+  const pkg = await getPackage(packageName);
 
-  if (process.env.NODE_ENV === "production") {
-    try {
-      await track("Registry download", {
-        component: packageName,
-      });
-    } catch (error) {
-      console.error(error);
-    }
+  if (!pkg) {
+    return registryError(`Component ${packageName} not found`, 404);
   }
 
-  try {
-    const pkg = await getPackage(packageName);
+  await trackDownload(packageName);
 
-    return NextResponse.json(pkg);
-  } catch (error) {
-    console.error(error);
-    notFound();
-  }
+  return registryJson(pkg);
 };
 
 export const generateStaticParams = async () => {

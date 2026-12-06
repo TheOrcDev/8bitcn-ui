@@ -21,7 +21,7 @@ This will add the 8bitcn registry to your `components.json`:
 }
 ```
 
-Every component and block works in any shadcn style: the default Base UI style (`base-nova`, from `shadcn init`) and the Radix styles (`radix-*`, `new-york`). Keep the default `@/` import aliases in `components.json`: a few files install exactly as written, importing `@/lib/utils`.
+Every component and block works in any shadcn style: the default Base UI style (`base-nova`, from `shadcn init`) and the Radix styles (`radix-*`, `new-york`). Any import alias works (`@/`, `~/`, …), with or without a `src/` folder. Keep `lib/utils.ts` where `shadcn init` puts it: a few files install exactly as written and import it by a relative path.
 
 ### Pick UI SDK or Radix UI
 

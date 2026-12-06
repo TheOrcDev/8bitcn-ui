@@ -4,12 +4,11 @@
     "@ui-sdk/react@0.1.0-beta.24",
     "@ui-sdk/core@0.1.0-beta.24",
     "class-variance-authority",
-    "@radix-ui/react-slot",
     "lucide-react",
     "recharts",
     "@tanstack/react-table@^8.21.3"
   ],
-  "removeDependencies": ["sonner"],
+  "removeDependencies": ["sonner", "@radix-ui/react-slot"],
   "removeRegistryDependencies": [
     "button",
     "chart",
@@ -28,5 +27,6 @@
       "type": "registry:lib",
       "target": "components/ui/8bit/primitives/sortable-rows.ts"
     }
-  ]
+  ],
+  "removeFiles": ["components/ui/sidebar.tsx"]
 }
