@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Calendar, type DateRange } from "../ui/8bit/calendar";
 
 export function CalendarExample() {
-  const [date, setDate] = useState<Date | undefined>(() => new Date());
+  // Today is picked after mount: the docs page is prerendered, and hydration
+  // keeps the server's attributes, so a render-time date shows the build day.
+  const [date, setDate] = useState<Date | undefined>();
+  useEffect(() => {
+    setDate(new Date());
+  }, []);
   return (
     <Calendar
       aria-label="Quest date"
