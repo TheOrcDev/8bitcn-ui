@@ -25,6 +25,8 @@ import { observeNearViewport } from "@/hooks/use-near-viewport";
 export interface Island {
   Lazy: LazyExoticComponent<ComponentType>;
   preload: () => Promise<ComponentType>;
+  /** The synchronously required component; set on the server only. */
+  server?: ComponentType;
 }
 
 /**
@@ -74,6 +76,7 @@ export function defineIsland(
       return preload().then((next) => ({ default: next }));
     }),
     preload,
+    server: serverComponent,
   };
 }
 
@@ -293,9 +296,13 @@ export function LazyIsland({
   );
 
   if (typeof window === "undefined") {
+    // Rendered directly, outside any Suspense boundary: under Next's static
+    // prerender a lazy element inside Suspense was left as a pending boundary
+    // (fallback baked into the HTML) even when it resolved synchronously.
+    const ServerComponent = island.server;
     return (
       <div className="contents" data-island={name}>
-        {content}
+        {ServerComponent ? <ServerComponent /> : content}
       </div>
     );
   }
