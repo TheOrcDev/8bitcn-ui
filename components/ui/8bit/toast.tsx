@@ -6,7 +6,7 @@ import {
   ToastTitle as UiToastTitle,
   toast as uiToast,
 } from "@ui-sdk/react/toast";
-import { type ComponentProps, useEffect } from "react";
+import { type ComponentProps, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import { cn } from "@/lib/utils";
@@ -60,7 +60,10 @@ export function Toaster({
   side = "bottom",
   ...props
 }: ToasterProps) {
-  useEffect(() => {
+  // Counted in the commit, not after it: a press right after a Toaster
+  // mounts (a remount, a route change) must find it, or toast() would add a
+  // second region of its own.
+  useLayoutEffect(() => {
     mountedToasters += 1;
     return () => {
       mountedToasters -= 1;
