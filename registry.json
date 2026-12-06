@@ -2469,7 +2469,6 @@
         "@ui-sdk/react@0.1.0-beta.24",
         "@ui-sdk/core@0.1.0-beta.24",
         "class-variance-authority",
-        "@radix-ui/react-slot",
         "lucide-react",
         "recharts"
       ],
@@ -2573,11 +2572,6 @@
           "path": "components/ui/8bit/tabs.tsx",
           "type": "registry:component",
           "target": "components/ui/8bit/tabs.tsx"
-        },
-        {
-          "path": "components/ui/sidebar.tsx",
-          "type": "registry:component",
-          "target": "components/ui/sidebar.tsx"
         },
         {
           "path": "components/ui/8bit/styles/retro.css",

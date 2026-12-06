@@ -8,7 +8,10 @@
 // file. So the item ships its own Radix parts, snapshotted from shadcn's
 // new-york-v4 style (lib/radix-shadcn-parts.json, made by
 // scripts/snapshot-radix-shadcn-parts.mjs), at components/ui/8bit/radix/, and
-// every file as `registry:file`, which the CLI writes as is.
+// every file as `registry:file`, which the CLI writes as is. The parts import
+// each other as `@/components/ui/8bit/radix/<part>` here; styleSafeItem (in
+// lib/package.ts) then serves every `@/` import of a `registry:file` file as a
+// relative path, because the CLI doesn't map aliases in those files.
 import snapshot from "@/lib/radix-shadcn-parts.json";
 
 export const RADIX_PARTS_DIR = "components/ui/8bit/radix";

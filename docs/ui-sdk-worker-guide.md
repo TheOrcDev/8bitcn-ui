@@ -332,7 +332,9 @@ write: the registry serves it two ways, built at request time by
 - It ships its own Radix shadcn parts at `components/ui/8bit/radix/<part>.tsx`
   and rewrites the Radix copy's `@/components/ui/<part>` (or `../<part>`)
   imports to them, with every file as `registry:file`
-  (`lib/radix-item.ts`). That keeps it working in shadcn's default Base UI
+  (`lib/radix-item.ts`). Then every `@/` import becomes a relative path
+  (`lib/style-safe-item.ts`, below), because the CLI doesn't map aliases in
+  `registry:file` files. That keeps it working in shadcn's default Base UI
   style, where a plain `"dialog"` dependency installs Base UI's dialog and
   the CLI rewrites `asChild` into `render`. The parts are a snapshot of
   shadcn's `new-york-v4` style in `lib/radix-shadcn-parts.json`. If your
@@ -342,14 +344,28 @@ write: the registry serves it two ways, built at request time by
 - The docs page's install block shows a "UI SDK | Radix UI" switch for the
   item on its own.
 
-Every other item is served through `lib/style-safe-item.ts`, so it installs
-in shadcn's default Base UI style too: imports between the item's own files
-become relative (the CLI otherwise resolves `@/…/primitives/sidebar` to a
-same-named `blocks/sidebar.tsx`), and a file that passes `asChild` only to
-8bit or UI SDK components is served as `registry:file`, so the CLI doesn't
-rewrite it into Base UI's `render`. Passing `asChild` to a shadcn part
-(`@/components/ui/sidebar`) is fine: the CLI adapts it to the project's
-style. Don't mix both kinds of `asChild` in one file.
+Every item is served through `lib/style-safe-item.ts` (Radix UI versions
+after the step above), so it installs in shadcn's default Base UI style and
+with any import alias:
+
+- Imports between the item's own files become relative, matched by `path` or
+  `target` (the CLI otherwise resolves `@/…/primitives/sidebar` to a
+  same-named `blocks/sidebar.tsx`).
+- A file that passes `asChild` only to 8bit, UI SDK or shipped components is
+  served as `registry:file`, so the CLI doesn't rewrite it into Base UI's
+  `render`. Passing `asChild` to a shadcn part the item installs through
+  `registryDependencies` (`@/components/ui/sidebar`) is fine: the CLI adapts
+  it to the project's style. Don't mix both kinds of `asChild` in one file
+  (`lib/style-safe-item.test.ts` fails if you do).
+- The CLI maps `@/` to the project's aliases only in the files it transforms,
+  never in `registry:file` files. So every other `@/` import in a
+  `registry:file` file becomes relative too, assuming the default layout:
+  `@/lib/utils` from `components/ui/8bit/dialog.tsx` becomes
+  `../../../lib/utils`. Transformed files keep `@/lib/utils`, which the CLI
+  maps to the project's `utils` alias.
+- Never ship a shadcn part (`components/ui/<name>.tsx`) that the item also
+  lists in `registryDependencies`: it overwrites the project's own part, in
+  the wrong style.
 
 Check your patch locally without committing the result:
 
