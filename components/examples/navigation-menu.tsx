@@ -56,8 +56,8 @@ const components: { title: string; href: string; description: string }[] = [
 
 export default function NavigationMenuDemo() {
   return (
-    <NavigationMenu>
-      <NavigationMenuList>
+    <NavigationMenu className="max-w-full">
+      <NavigationMenuList className="flex-wrap">
         <NavigationMenuItem value="getting-started">
           <NavigationMenuTrigger>Getting started</NavigationMenuTrigger>
           <NavigationMenuContent>
@@ -79,7 +79,10 @@ export default function NavigationMenuDemo() {
               <ListItem href="/docs/components/accordion" title="Components">
                 Re-usable components built using Radix UI and Tailwind CSS.
               </ListItem>
-              <ListItem href="/blocks/authentication" title="Building Blocks">
+              <ListItem
+                href="/docs/blocks/authentication"
+                title="Building Blocks"
+              >
                 Building Retro Blocks for the Web
               </ListItem>
             </ul>

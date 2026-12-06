@@ -83,8 +83,8 @@ export default function Feature2({
                 </div>
 
                 {/* Text */}
-                <div className="flex-1">
-                  <div className="flex items-center gap-4">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <h3 className="retro font-bold text-sm">{item.title}</h3>
                     {item.badge && (
                       <Badge className="text-[9px]">{item.badge}</Badge>
