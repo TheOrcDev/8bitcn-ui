@@ -130,7 +130,9 @@ export function BehaviorPreview({
               data-agent-hidden
               onClick={() => {
                 if (playerRef.current) {
-                  playerRef.current.play();
+                  // The player shows how the run ended; Stop and Replay end
+                  // it with RunAborted, which is no error here.
+                  playerRef.current.play().catch(() => undefined);
                 } else {
                   setAutoplay(true);
                   setOpen(true);
