@@ -20,6 +20,7 @@ import {
   isFirstPreview,
   type PlayOptions,
 } from "@/components/behaviors/behavior-hook";
+import { useStepVisuals } from "@/components/behaviors/step-visuals";
 import { Button } from "@/components/ui/button";
 import { getBridge } from "@/lib/behaviors/agent";
 import {
@@ -35,6 +36,7 @@ import type {
   BehaviorResult,
   SpecResult,
 } from "@/lib/behaviors/types";
+import { planStep } from "@/lib/behaviors/visuals";
 import { cn } from "@/lib/utils";
 
 export interface PlayerApi {
@@ -62,24 +64,28 @@ interface Row {
   status: RowStatus;
 }
 
-interface Outline {
-  height: number;
-  label: string;
-  left: number;
-  top: number;
-  width: number;
+/** The step the player is acting out, shown under its row. */
+interface CurrentStep {
+  behaviorIndex: number;
+  stepIndex: number;
+  stepTotal: number;
+  summary: string;
 }
 
 /** Pause between steps at each speed (plan: 1.6 s, 0.9 s, 0.45 s). */
 const STEP_DELAY_MS: Record<Speed, number> = { 0.5: 1600, 1: 900, 2: 450 };
 const SPEEDS: Speed[] = [0.5, 1, 2];
 const TYPE_DELAY_MS = 60;
-const OUTLINE_PAD = 6;
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
+  // Read up front (the player only renders in the browser): the autoplayed
+  // first run starts in the same commit and must already see the setting.
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches
+  );
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const query = window.matchMedia(REDUCED_MOTION_QUERY);
     setReduced(query.matches);
     const onChange = () => setReduced(query.matches);
     query.addEventListener("change", onChange);
@@ -173,7 +179,7 @@ export function BehaviorPlayer({
   const [state, setState] = useState<RunState>("idle");
   const [speed, setSpeed] = useState<Speed>(1);
   const [bubble, setBubble] = useState("");
-  const [outline, setOutline] = useState<Outline | null>(null);
+  const [current, setCurrent] = useState<CurrentStep | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
@@ -183,26 +189,8 @@ export function BehaviorPlayer({
   const speedRef = useRef<Speed>(speed);
   const instantRef = useRef(false);
   speedRef.current = speed;
-
-  const moveOutline = useCallback(
-    (element: Element | null, label: string) => {
-      const card = cardRef.current;
-      if (!(card && element)) {
-        setOutline(null);
-        return;
-      }
-      const box = element.getBoundingClientRect();
-      const frame = card.getBoundingClientRect();
-      setOutline({
-        label,
-        left: box.left - frame.left - OUTLINE_PAD,
-        top: box.top - frame.top - OUTLINE_PAD,
-        width: box.width + OUTLINE_PAD * 2,
-        height: box.height + OUTLINE_PAD * 2,
-      });
-    },
-    [cardRef]
-  );
+  const visuals = useStepVisuals(reducedMotion);
+  const { begin: beginVisuals, end: endVisuals, perform, point } = visuals;
 
   const setPaused = useCallback((paused: boolean) => {
     pausedRef.current = paused;
@@ -237,32 +225,41 @@ export function BehaviorPlayer({
     );
   }, []);
 
-  /** The runner hooks that drive the outline, the bubble and the rows. */
+  /**
+   * The runner hooks that drive the bubble, the rows and, when `visual`, the
+   * pointer, the ring and each control's pressed look.
+   */
   const makeHooks = useCallback(
     ({
       delay,
       list,
       root,
       signal,
+      visual,
     }: {
       delay: () => Promise<void>;
       list: Behavior[];
       root: Element;
       signal: AbortSignal;
+      visual: boolean;
     }): RunHooks => ({
       beforeBehavior: async (behavior, index) => {
         await gate(signal);
         updateRow(index, { status: "running" });
+        setCurrent(null);
         setBubble(`${index + 1}/${list.length} · ${behavior.title}`);
         // A render check has no steps: point at what it checks, then wait,
         // so it plays like the others.
         const [first] = behavior.expect;
         if (behavior.steps.length === 0 && first) {
-          const { agent, elementOf } = await getBridge();
-          moveOutline(
-            expectationElement(first, agent.snapshot(), elementOf, root),
-            behavior.title
-          );
+          if (visual) {
+            const { agent, elementOf } = await getBridge();
+            await point(
+              expectationElement(first, agent.snapshot(), elementOf, root),
+              behavior.title,
+              signal
+            );
+          }
           await delay();
         }
       },
@@ -270,22 +267,42 @@ export function BehaviorPlayer({
         setBubble(
           `${info.behaviorIndex + 1}/${info.behaviorTotal} · ${info.behavior.title}`
         );
-        moveOutline(info.element, stepSummary(info));
+        setCurrent({
+          behaviorIndex: info.behaviorIndex,
+          stepIndex: info.stepIndex,
+          stepTotal: info.behavior.steps.length,
+          summary: stepSummary(info),
+        });
+        if (!visual) {
+          await delay();
+          await gate(signal);
+          return;
+        }
+        // Point at where the step acts, pause so a person can follow, then
+        // act it out: press the control, or focus the field it types into.
+        const gestures = planStep(info.step, info.element, root);
+        await point(
+          gestures[0]?.element ?? info.element,
+          stepSummary(info),
+          signal
+        );
         await delay();
         await gate(signal);
+        await perform(gestures, signal);
       },
       afterBehavior: (behaviorResult, index) => {
         updateRow(index, {
           status: behaviorResult.status,
           result: behaviorResult,
         });
+        setCurrent(null);
         if (stepModeRef.current) {
           pausedRef.current = true;
           setState("paused");
         }
       },
     }),
-    [gate, moveOutline, updateRow]
+    [gate, perform, point, updateRow]
   );
 
   /** Shows why a run ended early, unless a newer run already replaced it. */
@@ -296,7 +313,7 @@ export function BehaviorPlayer({
       if (abortRef.current !== null && abortRef.current !== controller) {
         return;
       }
-      setOutline(null);
+      setCurrent(null);
       const stopped = caught instanceof RunAborted || controller.signal.aborted;
       setState(stopped ? "stopped" : "error");
       setBubble(stopped ? "Stopped" : "");
@@ -312,13 +329,15 @@ export function BehaviorPlayer({
       abortRef.current = controller;
       const { signal } = controller;
       const instant = Boolean(options.instant);
+      const visual = options.visual ?? !instant;
       instantRef.current = instant;
       pausedRef.current = false;
       stepModeRef.current = Boolean(options.step);
       setError(null);
-      setOutline(null);
+      setCurrent(null);
       setBubble("");
       setState("running");
+      let visualsId: number | undefined;
 
       try {
         const { agent, elementOf, spec, root, card } = await prepare({
@@ -330,6 +349,9 @@ export function BehaviorPlayer({
         const preview = { first: isFirstPreview(name, card), root, title };
         const list = behaviorsFor(spec, preview, options);
         setRows(list.map((behavior) => ({ behavior, status: "pending" })));
+        if (visual) {
+          visualsId = beginVisuals(root);
+        }
 
         const delay = () =>
           instantRef.current
@@ -346,26 +368,33 @@ export function BehaviorPlayer({
           includeCiOnly: options.includeCiOnly,
           only: options.only,
           typeDelayMs: typing ? TYPE_DELAY_MS : undefined,
-          hooks: makeHooks({ delay, list, root, signal }),
+          hooks: makeHooks({ delay, list, root, signal, visual }),
         });
         if (!instant) {
           await delay().catch(() => undefined);
         }
         setState("done");
-        setOutline(null);
+        setCurrent(null);
         setBubble(summaryLine(result));
         return result;
       } catch (caught) {
         showFailure(caught, controller);
         throw caught;
       } finally {
+        // Nothing stays on screen after a run: only this run's visuals go,
+        // never a newer run's (Replay).
+        if (visualsId !== undefined) {
+          endVisuals(visualsId);
+        }
         if (abortRef.current === controller) {
           abortRef.current = null;
         }
       }
     },
     [
+      beginVisuals,
       cardRef,
+      endVisuals,
       makeHooks,
       name,
       reducedMotion,
@@ -420,27 +449,7 @@ export function BehaviorPlayer({
 
   return (
     <>
-      {outline ? (
-        <div
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute z-50 border-2 border-primary border-dashed",
-            reducedMotion ? "" : "transition-all duration-300 ease-out"
-          )}
-          data-agent-hidden
-          data-behavior-outline
-          style={{
-            left: outline.left,
-            top: outline.top,
-            width: outline.width,
-            height: outline.height,
-          }}
-        >
-          <span className="retro absolute -top-6 left-0 whitespace-nowrap bg-primary px-1.5 py-0.5 text-[10px] text-primary-foreground">
-            {outline.label}
-          </span>
-        </div>
-      ) : null}
+      {visuals.overlay}
 
       <section
         aria-label={`Behaviors for ${title}`}
@@ -509,7 +518,7 @@ export function BehaviorPlayer({
               aria-label="Close the behavior player"
               onClick={() => {
                 stop();
-                setOutline(null);
+                endVisuals();
                 onClose();
               }}
               size="xs"
@@ -523,8 +532,13 @@ export function BehaviorPlayer({
         {error ? <p className="text-destructive">{error}</p> : null}
 
         <ol className="flex flex-col gap-1">
-          {rows.map(({ behavior, result, status }) => (
+          {rows.map(({ behavior, result, status }, index) => (
             <li
+              aria-current={status === "running" ? "step" : undefined}
+              className={cn(
+                "-mx-1 border-transparent border-l-2 px-1 py-0.5",
+                status === "running" && "border-primary bg-primary/10"
+              )}
               data-behavior-row={behavior.id}
               data-status={status}
               key={behavior.id}
@@ -560,6 +574,15 @@ export function BehaviorPlayer({
                   />
                 </div>
               )}
+              {status === "running" && current?.behaviorIndex === index ? (
+                <p
+                  className="mt-0.5 ml-6 truncate font-mono text-[11px] text-primary"
+                  data-behavior-step={current.stepIndex}
+                >
+                  step {current.stepIndex + 1}/{current.stepTotal} ·{" "}
+                  {current.summary}
+                </p>
+              ) : null}
             </li>
           ))}
         </ol>
