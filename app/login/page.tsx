@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <div className="@container w-full">
       <div className="grid min-h-svh @5xl:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-4 @3xl:p-10 @sm:p-6 p-0">
+        <div className="flex min-w-0 flex-col gap-4 @3xl:p-10 @sm:p-6 p-2">
           <div className="flex @3xl:justify-start justify-center gap-2">
             {/** biome-ignore lint/a11y/useValidAnchor: We're linking to the top of the page */}
             <a className="flex items-center gap-2 font-medium" href="#">

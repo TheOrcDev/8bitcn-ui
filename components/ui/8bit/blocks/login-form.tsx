@@ -86,14 +86,14 @@ export function LoginForm({ className, onLogin, ...props }: LoginFormProps) {
               </Field>
               <Button
                 type="submit"
-                className="h-auto w-full whitespace-normal text-center"
+                className="h-auto min-h-9 w-full whitespace-normal py-1.5 text-center"
               >
                 Sign in
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="h-auto w-full whitespace-normal text-center"
+                className="h-auto min-h-9 w-full whitespace-normal py-1.5 text-center"
               >
                 Login with Google
               </Button>
