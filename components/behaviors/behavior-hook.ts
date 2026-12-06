@@ -1,3 +1,4 @@
+import type { LazyAgent } from "@/lib/behaviors/agent-stub";
 import type { Agent, SpecResult } from "@/lib/behaviors/types";
 
 export interface PlayOptions {
@@ -41,7 +42,8 @@ export interface BehaviorsHook {
 declare global {
   interface Window {
     __8bitcn?: {
-      agent?: Agent;
+      /** The UI SDK agent, or a stub that loads it on first use (agent-stub.ts). */
+      agent?: Agent | LazyAgent;
       behaviors?: BehaviorsHook;
     };
   }

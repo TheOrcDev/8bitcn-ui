@@ -2,12 +2,12 @@
 
 import { useEffect } from "react";
 
-import { useAgentBridge } from "@/components/behaviors/agent-bridge-provider";
 import {
   type BehaviorTool,
   behaviorTools,
   type ModelContext,
 } from "@/lib/webmcp-behavior-tools";
+import { bridgeTools } from "@/lib/webmcp-bridge-tools";
 
 function modelContext(): ModelContext | undefined {
   return (document as Document & { modelContext?: ModelContext }).modelContext;
@@ -24,50 +24,26 @@ function register(
 }
 
 /**
- * WebMCP for docs pages: hands the page's UI SDK bridge (`snapshot`, `query`,
+ * WebMCP for docs pages: hands UI SDK's bridge tools (`snapshot`, `query`,
  * `act`) and the 8bitcn behaviors (`list_behaviors`, `get_behaviors`,
  * `run_behavior`) to the browser's own agent through
- * `document.modelContext.registerTool`. Does nothing in a browser without
- * WebMCP. Mount it inside `AgentBridgeProvider`; it renders nothing.
+ * `document.modelContext.registerTool`. The bridge itself loads on the first
+ * call of a bridge tool (lib/webmcp-bridge-tools.ts). Does nothing in a
+ * browser without WebMCP. Renders nothing.
  */
 export function WebMcpTools() {
-  const bridge = useAgentBridge();
-
   useEffect(() => {
     const context = modelContext();
-    if (!(bridge && context?.registerTool)) {
+    if (!context?.registerTool) {
       return;
     }
 
     const controller = new AbortController();
-    let unregisterBridge: (() => void) | undefined;
-    let cancelled = false;
-
-    import("@ui-sdk/react/agent")
-      .then(({ registerTools }) => {
-        if (cancelled) {
-          return;
-        }
-        // The browser's agent isn't ours: let it do anything a docs preview
-        // allows, but never answer for a person on a data-agent-confirm control.
-        unregisterBridge = registerTools(bridge.agent, {
-          allow: (step) => !step.confirm,
-        });
-      })
-      .catch(() => {
-        // Behaviors tools below still work without the bridge tools.
-      });
-
-    for (const tool of behaviorTools) {
+    for (const tool of [...bridgeTools, ...behaviorTools]) {
       register(context, tool, controller.signal);
     }
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-      unregisterBridge?.();
-    };
-  }, [bridge]);
+    return () => controller.abort();
+  }, []);
 
   return null;
 }

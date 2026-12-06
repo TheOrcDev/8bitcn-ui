@@ -38,7 +38,7 @@ Components are being rebased on UI SDK (https://ui-sdk.dev), so an agent can rea
 1. Open the item's \`docs\` URL from the index. Behaviors run against the live preview on that page.
 2. In the page, run \`await window.__8bitcn.behaviors.run("<preview>")\`. It plays every runnable behavior in order and returns \`{ passed, failed, skipped, results }\` with a message per behavior. Pass \`{ only: ["<id>"] }\` for one behavior, or \`{ title: "<preview title>" }\` when the page has several previews with that name.
 3. In a browser with WebMCP, the docs pages register \`list_behaviors\`, \`get_behaviors\` and \`run_behavior\`, next to UI SDK's \`snapshot\`, \`query\` and \`act\`.
-4. To drive a behavior yourself, send each of its \`steps\` to \`window.__8bitcn.agent.act({ steps: [step] })\` one at a time, then compare \`expect\` with \`window.__8bitcn.agent.snapshot()\`. Replace \`{{input}}\` placeholders with a value of the declared input type (or its \`default\`).
+4. To drive a behavior yourself, send each of its \`steps\` to \`window.__8bitcn.agent.act({ steps: [step] })\` one at a time, then compare \`expect\` with \`await window.__8bitcn.agent.snapshot()\` (the bridge loads on first use, so await \`snapshot()\` too). Replace \`{{input}}\` placeholders with a value of the declared input type (or its \`default\`).
 5. Skip behaviors with \`needsPerson: true\` (the control carries \`data-agent-confirm\`; ask a person) and \`ciOnly: true\` (keyboard and ARIA checks for CI).
 
 In your own app, \`createAgent()\` from \`@ui-sdk/react/agent\` gives your agent the same bridge for 8bitcn components.

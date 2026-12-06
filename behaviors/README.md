@@ -142,7 +142,7 @@ await window.__8bitcn.behaviors.list()
 await window.__8bitcn.behaviors.run("switch")             // first preview
 await window.__8bitcn.behaviors.run("button", { title: "Button variants" })
 await window.__8bitcn.behaviors.run("dialog", { instant: false, visual: true }) // watch it, like ▶ Test
-window.__8bitcn.agent.snapshot()                           // what the bridge sees
+await window.__8bitcn.agent.snapshot()                     // what the bridge sees (it loads on first use)
 ```
 
 `run()` options: `index` or `title` pick the preview; `only` limits it to some
