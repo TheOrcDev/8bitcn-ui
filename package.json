@@ -15,6 +15,7 @@
     "test:behaviors": "playwright test",
     "behaviors:coverage": "node scripts/behaviors-coverage.mjs",
     "behaviors:publish": "node scripts/behaviors-publish.mjs",
+    "behaviors:repeat": "node scripts/behaviors-repeat.mjs",
     "registry:patch": "node scripts/apply-registry-patches.mjs",
     "perf:cold-home": "node scripts/benchmark-cold-home.mjs",
     "check": "ultracite check",

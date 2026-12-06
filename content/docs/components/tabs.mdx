@@ -95,9 +95,15 @@ import ComponentPreview from "@/components/component-preview";
     </TabsContent>
     <TabsContent value="display">
       <Card>
-        <CardContent className="flex items-center gap-3 pt-6">
-          <Switch id="tabs-scanlines" />
-          <Label htmlFor="tabs-scanlines">Scanlines</Label>
+        <CardContent className="flex flex-col gap-4 pt-6">
+          <div className="flex items-center gap-3">
+            <Switch id="tabs-scanlines" />
+            <Label htmlFor="tabs-scanlines">Scanlines</Label>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="tabs-player-tag">Player tag</Label>
+            <Input id="tabs-player-tag" placeholder="PLAYER1" />
+          </div>
         </CardContent>
       </Card>
     </TabsContent>

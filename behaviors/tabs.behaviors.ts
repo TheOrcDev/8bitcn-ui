@@ -44,13 +44,13 @@ export default defineBehaviors({
     },
     {
       id: "reveal-field",
-      title: "Turn on Scanlines on Display",
+      title: "Type a player tag on Display",
       intent:
-        "Reach a switch on a tab that isn't selected: the bridge selects Display first",
+        "Reach a text field on a tab that isn't selected: the bridge selects Display first",
       previewTitle: SETTINGS,
-      steps: [{ ref: "Scanlines", action: "setChecked", args: [true] }],
+      steps: [{ ref: "Player tag", action: "setValue", args: ["ORC"] }],
       expect: [
-        { ref: "Scanlines", state: { checked: true } },
+        { ref: "Player tag", state: { value: "ORC" } },
         { ref: "Game options", state: { value: "display" } },
       ],
     },

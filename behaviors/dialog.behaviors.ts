@@ -1,6 +1,5 @@
 import { defineBehaviors } from "@/lib/behaviors/define";
 
-// Typing a name in the dialog ("type-name") waits for Input on UI SDK (B1).
 export default defineBehaviors({
   item: "dialog",
   behaviors: [
@@ -13,6 +12,13 @@ export default defineBehaviors({
         { ref: "dialog", state: { open: true, label: "Edit profile" } },
         { change: { key: "open", value: true } },
       ],
+    },
+    {
+      id: "type-name",
+      title: "Type a name",
+      intent: "Fill in the Name field inside the open dialog",
+      steps: [{ ref: "Name", action: "setValue", args: ["Player One"] }],
+      expect: [{ ref: "Name", state: { value: "Player One" } }],
     },
     {
       id: "save",
@@ -29,7 +35,9 @@ export default defineBehaviors({
       title: "Close with the X button",
       intent: "Open the dialog, then dismiss it with Close",
       steps: [
-        { ref: "Open Dialog", action: "setOpen", args: [true] },
+        // The dialog by kind: its label follows the trigger or the title,
+        // depending on when it last registered, and typing re-registers it.
+        { ref: "dialog", action: "setOpen", args: [true] },
         { ref: "Close", action: "press" },
       ],
       expect: [{ ref: "dialog", state: { open: false } }],
@@ -40,7 +48,7 @@ export default defineBehaviors({
       intent:
         "Check focus, name and Escape against the ARIA modal dialog pattern",
       ciOnly: true,
-      steps: [{ ref: "Open Dialog", action: "setOpen", args: [true] }],
+      steps: [{ ref: "dialog", action: "setOpen", args: [true] }],
       expect: [],
       pattern: { name: "dialog", ref: "dialog" },
     },
