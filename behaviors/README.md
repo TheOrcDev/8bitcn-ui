@@ -141,8 +141,31 @@ In the browser console on a docs page:
 await window.__8bitcn.behaviors.list()
 await window.__8bitcn.behaviors.run("switch")             // first preview
 await window.__8bitcn.behaviors.run("button", { title: "Button variants" })
+await window.__8bitcn.behaviors.run("dialog", { instant: false, visual: true }) // watch it, like ▶ Test
 window.__8bitcn.agent.snapshot()                           // what the bridge sees
 ```
+
+`run()` options: `index` or `title` pick the preview; `only` limits it to some
+behavior ids; `includeCiOnly` adds the `ciOnly` checks; `step` pauses after
+each behavior; `instant` (default `true` for `run()`) drops the delays and the
+typing.
+
+`visual` acts each step out the way a person would: the preview scrolls to the
+control, a pixel pointer moves onto it, the dashed ring marks it, and the
+control shows its own pressed, hover and focus looks. Typing appears a few
+characters at a time, and the running row is highlighted. It defaults to on for
+the ▶ Test button and Replay and off for `instant` runs, so `run()` and CI stay
+fast and their screenshots never include a pointer or a pressed look. With
+reduced motion, the ring and the control's looks stay, the scroll jumps instead
+of gliding, and there is no pointer.
+
+How the looks work: while a step runs, the player copies the page's `:active`,
+`:hover` and `:focus-visible` rules into a temporary stylesheet keyed to data
+attributes on the control, and removes them when the run ends. The control's
+real styles show without any synthetic pointer events, so nothing the
+behaviors check is affected. The code is in `lib/behaviors/visuals.ts` (planning
+and rule copying) and `components/behaviors/step-visuals.tsx` (pointer and
+overlay).
 
 ## Files in this folder
 
