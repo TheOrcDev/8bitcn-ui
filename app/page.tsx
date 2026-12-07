@@ -4,6 +4,7 @@ import HomeComponentShowcase from "@/components/examples/home-component-showcase
 import { HomeSponsors } from "@/components/home-sponsors";
 import { IntentLink } from "@/components/intent-link";
 import { JsonLd } from "@/components/json-ld";
+import { PixelRects } from "@/components/pixel-rects";
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
 import { Separator } from "@/components/ui/8bit/separator";
@@ -40,20 +41,7 @@ export default function Home() {
               xmlns="http://www.w3.org/2000/svg"
             >
               <title>Arrow Right</title>
-              <rect height="14" rx="1" width="14" x="64" y="120" />
-              <rect height="14" rx="1" width="14" x="96" y="120" />
-              <rect height="14" rx="1" width="14" x="80" y="120" />
-              <rect height="14" rx="1" width="14" x="112" y="120" />
-              <rect height="14" rx="1" width="14" x="144" y="120" />
-              <rect height="14" rx="1" width="14" x="160" y="120" />
-              <rect height="14" rx="1" width="14" x="160" y="136" />
-              <rect height="14" rx="1" width="14" x="144" y="152" />
-              <rect height="14" rx="1" width="14" x="128" y="72" />
-              <rect height="14" rx="1" width="14" x="128" y="168" />
-              <rect height="14" rx="1" width="14" x="176" y="120" />
-              <rect height="14" rx="1" width="14" x="160" y="104" />
-              <rect height="14" rx="1" width="14" x="144" y="88" />
-              <rect height="14" rx="1" width="14" x="128" y="120" />
+              <PixelRects pixels="64,120 96,120 80,120 112,120 144,120 160,120 160,136 144,152 128,72 128,168 176,120 160,104 144,88 128,120" />
             </svg>
           </Badge>
         </IntentLink>

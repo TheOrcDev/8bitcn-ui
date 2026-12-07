@@ -10,10 +10,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 
 import { observeNearViewport } from "@/hooks/use-near-viewport";
+import { KEEP_SERVER_HTML, useIsHydrating } from "@/hooks/use-server-html";
 
 /**
  * A static-first island: the server renders the component's HTML, the browser
@@ -87,16 +87,6 @@ const INTERACTION_EVENTS = [
   "focusin",
   "keydown",
 ] as const;
-
-// Keeps the server HTML during hydration: React doesn't hydrate (or touch)
-// the children of an element rendered with dangerouslySetInnerHTML.
-const KEEP_SERVER_HTML = { __html: "" };
-
-const subscribeNever = () => () => {
-  // Nothing changes after hydration.
-};
-const onClient = () => true;
-const onServer = () => false;
 
 // Showcase widgets scroll themselves into view as they mount (e.g. a
 // command list); swallow that while islands activate. Counted, because
@@ -210,10 +200,9 @@ export function LazyIsland({
   rootMargin = "600px 0px",
 }: LazyIslandProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isClient = useSyncExternalStore(subscribeNever, onClient, onServer);
   // Hydrating means the server HTML is already on screen; a client-side
   // navigation has none, so it renders the component straight away.
-  const [hasServerHtml] = useState(!isClient);
+  const [hasServerHtml] = useState(useIsHydrating());
   const [active, setActive] = useState(false);
   const replay = useRef<Replay>({});
   const scrollMark = useRef<{ x: number; y: number } | null>(null);
