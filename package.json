@@ -20,6 +20,8 @@
     "registry:patch": "node scripts/apply-registry-patches.mjs",
     "perf:cold-home": "node scripts/benchmark-cold-home.mjs",
     "size:components": "node scripts/component-sizes.mjs",
+    "golden:snapshot": "node scripts/golden/snapshot.mjs",
+    "golden:diff": "node scripts/golden/diff.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix",
     "prepare": "husky",
