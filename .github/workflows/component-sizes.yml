@@ -8,6 +8,7 @@ on:
       - "pnpm-lock.yaml"
       - "scripts/component-size*"
       - ".github/workflows/component-sizes.yml"
+      - ".github/actions/setup/**"
   workflow_dispatch:
 
 concurrency:
