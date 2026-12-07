@@ -70,6 +70,8 @@ interface SponsorsProps {
 }
 
 export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
+  const TierHeading = Heading === "h1" ? "h2" : "h3";
+
   return (
     <div className="retro flex flex-col items-center justify-center gap-10 px-5 py-10">
       <div className="flex flex-col items-center gap-5 md:flex-row">
@@ -93,7 +95,7 @@ export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
 
       <Separator />
 
-      <h2 className="font-bold text-xl">MYTHIC Sponsors</h2>
+      <TierHeading className="font-bold text-xl">MYTHIC Sponsors</TierHeading>
 
       <div className="flex flex-wrap items-center justify-center gap-10">
         {mythicSponsors.map((sponsor) => (
@@ -136,7 +138,9 @@ export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
         </div>
       </div>
 
-      <h2 className="font-bold text-xl">LEGENDARY Sponsors</h2>
+      <TierHeading className="font-bold text-xl">
+        LEGENDARY Sponsors
+      </TierHeading>
 
       <div className="flex flex-wrap items-center justify-center gap-10">
         {legendarySponsors.map((sponsor) => (
@@ -171,7 +175,7 @@ export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
         ))}
       </div>
 
-      <h2 className="font-bold text-xl">Sponsors</h2>
+      <TierHeading className="font-bold text-xl">Sponsors</TierHeading>
 
       <div className="flex flex-wrap items-center justify-center gap-6">
         {sponsors.map((sponsor) => (
