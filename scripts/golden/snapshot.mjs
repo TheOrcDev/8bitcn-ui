@@ -175,7 +175,7 @@ for (const [signal, code] of [
  * headers for headers.txt. Returns the response with its body as a Buffer,
  * or null when the status isn't in `expect`. That's an error, except for a
  * 404 when `optional` (not recorded) and any outcome when `tolerant` (only
- * recorded, for routes that are already broken on main). `record: false`
+ * recorded, for routes that don't render reliably). `record: false`
  * keeps hashed URLs (CSS chunks) out of headers.txt.
  */
 async function get(
@@ -351,11 +351,35 @@ async function snapshotPages() {
   return { paths, cssHashes };
 }
 
+/**
+ * Search results come in groups (a page, then its matching headings and
+ * text). Pages that score the same come out in `source.getPages()` order,
+ * which changes from build to build, so the groups are sorted by page id;
+ * the order inside each group is kept.
+ */
+function sortSearchGroups(results) {
+  if (!Array.isArray(results)) {
+    return results;
+  }
+  const groups = [];
+  for (const result of results) {
+    if (result.type === "page" || groups.length === 0) {
+      groups.push([result]);
+    } else {
+      groups.at(-1).push(result);
+    }
+  }
+  return groups
+    .toSorted((a, b) => String(a[0].id).localeCompare(String(b[0].id)))
+    .flat();
+}
+
 async function snapshotRoutes() {
   for (const path of REDIRECTS) {
     await get(path, { expect: [307, 308] });
   }
-  // /og fails on main ("unsupported image format"): record what it does.
+  // /og failed in one local build ("unsupported image format") and rendered in
+  // another: save the image when it renders, and always record the outcome.
   for (const [name, path] of Object.entries(OG_IMAGES)) {
     const res = await get(path, { tolerant: true });
     if (res) {
@@ -366,7 +390,7 @@ async function snapshotRoutes() {
     const path = `/api/search?query=${encodeURIComponent(query)}`;
     const res = await get(path);
     if (res) {
-      const body = JSON.parse(res.body.toString());
+      const body = sortSearchGroups(JSON.parse(res.body.toString()));
       save(
         `api/search/${query.replace(NON_WORD, "-")}.json`,
         `${JSON.stringify(body, null, 2)}\n`

@@ -22,7 +22,7 @@ export const INSTALL_LOG = "install.log";
  * Bumped when a guard change alters the files for unchanged code (a new
  * normalization), so the diff can say both sides need the same guard.
  */
-export const GUARD_VERSION = 2;
+export const GUARD_VERSION = 3;
 
 /** The parts a snapshot can hold. `core` is always captured. */
 export const PARTS = ["core", "checks", "dom", "screens", "install"];

@@ -46,7 +46,7 @@ errors.
 | `html/**.html` | server HTML of every sitemap page plus `/dashboard`, `/login`, `/login-with-image`, the two not-found block pages and the 404 page (`_not-found`) |
 | `copy-page/docs/**.md`, `copy-page/urls.txt` | each docs page's Copy Page text and `url` prop, from the RSC payload |
 | `css/site.css` | every stylesheet, labelled with the content hash the HTML links to |
-| `api/search/*.json` | `/api/search` for four queries |
+| `api/search/*.json` | `/api/search` for four queries; result groups sorted by page, since equal scores come out in a per-build order |
 | `headers.txt` | status and client-facing headers (content-type, cache-control, location, …) of every URL, including the `/blocks` redirect and `/og` |
 | `cli/*` | `8bit-agent.mjs --help`, `list` and `snapshot` of `/docs/components/switch`, text and `--json` |
 
@@ -90,7 +90,7 @@ then `tsc --noEmit`.
 - `/contributors` is built from an anonymous GitHub API call at build time. Rate limits give 0 contributors and the counts grow anyway, so its grid and counts are replaced. The page reads no token.
 - The header's GitHub star count.
 
-The CLI's server origin becomes `<server>`. `/og` fails on main ("unsupported image format"), so only its outcome is recorded in `headers.txt`.
+The CLI's server origin becomes `<server>`. `/og` failed in one local build ("unsupported image format") and rendered in another, so it never fails the snapshot: `og/*.png` is saved when it renders, and its outcome is always in `headers.txt`.
 
 ## Reading the diff
 
