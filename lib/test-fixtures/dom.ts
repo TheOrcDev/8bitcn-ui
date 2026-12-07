@@ -30,6 +30,10 @@ export function mockRect(
   });
 }
 
+/**
+ * jsdom lays nothing out. Elements get a 40×40 box at (10, 10) (or `defaultBox`),
+ * unless they say otherwise: `data-box="left,top,width,height"`.
+ */
 export function installDataBoxRects(defaultBox = "10,10,40,40"): void {
   const realRect = Element.prototype.getBoundingClientRect;
   beforeEach(() => {

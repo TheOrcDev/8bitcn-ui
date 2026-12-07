@@ -10,6 +10,10 @@ import {
 } from "@/lib/test-fixtures/registry";
 import pkg from "@/package.json";
 
+// registry.json is edited by hand. These are the rules its items follow, so
+// an edit that forgets one fails here (lib/registry-imports.test.ts covers
+// the files and packages an item's imports need).
+
 const UI_SDK_IMPORT = /from\s+["']@ui-sdk\/(?:react|core)[/"']/;
 const UI_SDK_PACKAGES = ["@ui-sdk/react", "@ui-sdk/core"] as const;
 const LAYER_CSS = {

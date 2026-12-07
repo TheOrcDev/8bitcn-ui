@@ -76,6 +76,8 @@ describe("enemy-health-display", () => {
 
   test("has sound references and takes no keyboard input", async () => {
     const view = mountEnemy();
+    // No APG pattern covers a labelled group with a progressbar; the slider
+    // check lists only that it isn't one, so every id reference resolves.
     await expect(checkPattern(view.root, "slider")).rejects.toThrow(
       /found 1 problem[\s\S]*isn't a slider/
     );
