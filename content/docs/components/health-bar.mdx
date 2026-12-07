@@ -1,19 +1,10 @@
 ---
 title: Health Bar
 description: Displays an 8-bit health bar component.
+card: Player health indicators
 ---
 
 import HealthBar from "@/components/ui/8bit/health-bar";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/health-bar"
-    command="pnpm dlx shadcn@latest add @8bitcn/health-bar"
-  />
-</div>
 
 <ComponentPreview title="8-bit Health Bar component" name="health-bar">
   <div className="md:min-w-[300px] min-w-[200px] flex flex-col gap-8">
@@ -35,12 +26,6 @@ import ComponentPreview from "@/components/component-preview";
     </div>
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="health-bar" />
 
 ## Usage
 

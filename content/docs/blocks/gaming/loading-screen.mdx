@@ -4,16 +4,6 @@ description: Displays a retro-styled loading screen with animated progress bar a
 ---
 
 import LoadingScreen from "@/components/ui/8bit/blocks/loading-screen";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/loading-screen"
-    command="pnpm dlx shadcn@latest add @8bitcn/loading-screen"
-  />
-</div>
 
 <ComponentPreview title="8-bit Loading Screen block" name="loading-screen">
   <LoadingScreen
@@ -32,12 +22,6 @@ import ComponentPreview from "@/components/component-preview";
     autoProgressDuration={1000}
   />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="loading-screen" />
 
 ## Usage
 

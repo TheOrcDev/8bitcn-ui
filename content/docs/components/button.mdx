@@ -1,20 +1,11 @@
 ---
 title: Button
 description: Displays a clickable 8-bit button with retro borders, variants, sizes, and font styles.
+card: Clickable buttons with pixel borders
 ---
 
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/button"
-    command="pnpm dlx shadcn@latest add @8bitcn/button"
-  />
-</div>
 
 <ComponentPreview title="8-bit button component" name="button">
   <Button>Button</Button>
@@ -101,12 +92,6 @@ A disabled button can't be pressed. With `asChild`, the button styles the elemen
 <Button>Retro font</Button>
 <Button font="normal">Normal font</Button>
 ```
-
-## Installation
-
----
-
-<InstallationCommands packageName="button" />
 
 ## Usage
 

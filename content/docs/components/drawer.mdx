@@ -1,29 +1,15 @@
 ---
 title: Drawer
 description: Displays an 8-bit drawer component.
+imports: top
+card: Slide-out panel containers
 ---
 
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
 import { DrawerExample } from "@/components/examples/drawer";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/drawer"
-    command="pnpm dlx shadcn@latest add @8bitcn/drawer"
-  />
-</div>
 
 <ComponentPreview title="8-bit Drawer component" name="drawer">
   <DrawerExample />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="drawer" />
 
 ## Usage
 
