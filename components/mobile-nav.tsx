@@ -38,21 +38,19 @@ export default function MobileNav() {
             ))}
           </div>
 
-          {navItems.navMain.map((navItem) => (
-            <div className="flex flex-col gap-2 py-10" key={navItem.title}>
-              <DrawerTitle className="text-xl">{navItem.title}</DrawerTitle>
-              {navItem.items.map((item) => (
-                <Link
-                  className="flex items-center gap-5 font-extralight text-muted-foreground text-sm"
-                  href={item.url}
-                  key={item.title}
-                  onClick={() => setOpen(false)}
-                >
-                  {item.title}
-                </Link>
-              ))}
-            </div>
-          ))}
+          <div className="flex flex-col gap-2 py-10">
+            <DrawerTitle className="text-xl">Components</DrawerTitle>
+            {navItems.components.map((item) => (
+              <Link
+                className="flex items-center gap-5 font-extralight text-muted-foreground text-sm"
+                href={item.url}
+                key={item.url}
+                onClick={() => setOpen(false)}
+              >
+                {item.title}
+              </Link>
+            ))}
+          </div>
         </DrawerHeader>
       </DrawerContent>
     </Drawer>
