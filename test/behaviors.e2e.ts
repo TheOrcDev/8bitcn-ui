@@ -1,10 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
 import type { SpecResult } from "@/lib/behaviors/types";
-import { expandDocSource } from "@/lib/expand-doc-source";
 
 // One test per docs page and preview name that has a behaviors file. Each
 // test opens the built docs page and calls window.__8bitcn.behaviors.run(),
@@ -15,70 +14,20 @@ import { expandDocSource } from "@/lib/expand-doc-source";
 //   BEHAVIORS_ITEMS=dialog pnpm test:behaviors  one item (or -g dialog)
 
 const root = process.cwd();
-const docsDir = join(root, "content/docs");
-const behaviorsDir = join(root, "behaviors");
-const SUFFIX = ".behaviors.ts";
-const PREVIEW_TAG = /<ComponentPreview\b([^>]*)>/g;
-const NAME_ATTR = /\bname="([^"]+)"/;
-const PREVIEW_ATTR = /\bpreview:\s*["'`]([^"'`]+)["'`]/;
-const MDX_EXT = /\.mdx$/;
-const INDEX_SEGMENT = /\/index$/;
 
-function walk(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      return walk(path);
-    }
-    return entry.name.endsWith(".mdx") ? [path] : [];
-  });
+interface BehaviorCase {
+  name: string;
+  previews: number;
+  url: string;
 }
 
-function previewNamesWithBehaviors() {
-  return new Set(
-    readdirSync(behaviorsDir)
-      .filter((file) => file.endsWith(SUFFIX))
-      .map((file) => {
-        const source = readFileSync(join(behaviorsDir, file), "utf8");
-        return source.match(PREVIEW_ATTR)?.[1] ?? file.slice(0, -SUFFIX.length);
-      })
-  );
-}
-
-function docsUrl(file: string) {
-  const path = relative(docsDir, file)
-    .split(sep)
-    .join("/")
-    .replace(MDX_EXT, "")
-    .replace(INDEX_SEGMENT, "");
-  return path === "index" ? "/docs" : `/docs/${path}`;
-}
-
-const only = process.env.BEHAVIORS_ITEMS?.split(",")
-  .map((name) => name.trim())
-  .filter(Boolean);
-const withBehaviors = previewNamesWithBehaviors();
-
-const cases = walk(docsDir).flatMap((file) => {
-  const docPath = relative(docsDir, file)
-    .split(sep)
-    .join("/")
-    .replace(MDX_EXT, "");
-  const source = expandDocSource(readFileSync(file, "utf8"), docPath, docsDir);
-  // How many previews of each name the page has, to wait for all of them.
-  const counts = new Map<string, number>();
-  for (const match of source.matchAll(PREVIEW_TAG)) {
-    const name = match[1].match(NAME_ATTR)?.[1];
-    if (name && withBehaviors.has(name) && (!only || only.includes(name))) {
-      counts.set(name, (counts.get(name) ?? 0) + 1);
-    }
-  }
-  return [...counts].map(([name, previews]) => ({
-    name,
-    previews,
-    url: docsUrl(file),
-  }));
-});
+const cases = JSON.parse(
+  execFileSync(
+    process.execPath,
+    [join(root, "scripts/lib/helpers.mjs"), "--cases"],
+    { encoding: "utf8" }
+  )
+) as BehaviorCase[];
 
 function failures(result: SpecResult) {
   return result.results
