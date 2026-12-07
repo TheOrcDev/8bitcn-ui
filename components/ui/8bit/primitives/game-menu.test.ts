@@ -56,6 +56,8 @@ describe("game-menu", () => {
     });
     expect(view.api.pressItem("quit")).toBe(true);
     await view.settle();
+    // Pressing the entry chosen last changes nothing; the React parts still
+    // report it to onSelect.
     expect(view.api.pressItem("quit")).toBe(false);
     view.api.setValue("OPTIONS");
     await view.settle();

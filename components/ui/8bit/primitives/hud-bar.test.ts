@@ -94,6 +94,9 @@ describe("hud-bar", () => {
 
   test("is a read-out, not an input: no slider pattern, no tab stop", async () => {
     const view = mountBar({ reading: 60 });
+    // checkPattern has no progressbar pattern. Checking against slider proves
+    // the id references are sound (no other problem is listed) and that the
+    // bar takes no keyboard input.
     await expect(checkPattern(view.root, "slider")).rejects.toThrow(
       /found 1 problem[\s\S]*isn't a slider/
     );

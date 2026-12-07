@@ -220,6 +220,8 @@ describe("BehaviorPlayer runs", () => {
       remounts[0].resolve();
       await tick();
     });
+    // The first run's late prepare must not start visuals over the second
+    // run's, nor run its behaviors.
     expect(mocks.begin).toHaveBeenCalledTimes(1);
     expect(mocks.end).not.toHaveBeenCalled();
     expect(mocks.runBehaviors).toHaveBeenCalledTimes(1);
