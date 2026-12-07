@@ -11,22 +11,10 @@
 // 2) and CONCURRENCY (default 4) tune the sweep.
 
 import { spawn } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
 
 import { chromium } from "@playwright/test";
 
-import { expandDocSource } from "../lib/expand-doc-source.ts";
-
-const root = process.cwd();
-const docsDir = join(root, "content/docs");
-const behaviorsDir = join(root, "behaviors");
-const SUFFIX = ".behaviors.ts";
-const PREVIEW_TAG = /<ComponentPreview\b([^>]*)>/g;
-const NAME_ATTR = /\bname="([^"]+)"/;
-const PREVIEW_ATTR = /\bpreview:\s*["'`]([^"'`]+)["'`]/;
-const MDX_EXT = /\.mdx$/;
-const INDEX_SEGMENT = /\/index$/;
+import { collectBehaviorCases } from "./lib/helpers.mjs";
 
 const port = Number(process.env.PORT ?? 3000);
 const external = process.env.BEHAVIORS_BASE_URL;
@@ -36,65 +24,6 @@ const concurrency = Number(process.env.CONCURRENCY ?? 4);
 const only = process.env.BEHAVIORS_ITEMS?.split(",")
   .map((name) => name.trim())
   .filter(Boolean);
-
-/* ------------------------------------------- the cases (as the e2e suite) */
-
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      return walk(path);
-    }
-    return entry.name.endsWith(".mdx") ? [path] : [];
-  });
-}
-
-function previewNamesWithBehaviors() {
-  return new Set(
-    readdirSync(behaviorsDir)
-      .filter((file) => file.endsWith(SUFFIX))
-      .map((file) => {
-        const source = readFileSync(join(behaviorsDir, file), "utf8");
-        return source.match(PREVIEW_ATTR)?.[1] ?? file.slice(0, -SUFFIX.length);
-      })
-  );
-}
-
-function docsUrl(file) {
-  const path = relative(docsDir, file)
-    .split(sep)
-    .join("/")
-    .replace(MDX_EXT, "")
-    .replace(INDEX_SEGMENT, "");
-  return path === "index" ? "/docs" : `/docs/${path}`;
-}
-
-function collectCases() {
-  const withBehaviors = previewNamesWithBehaviors();
-  return walk(docsDir).flatMap((file) => {
-    const docPath = relative(docsDir, file)
-      .split(sep)
-      .join("/")
-      .replace(MDX_EXT, "");
-    const source = expandDocSource(
-      readFileSync(file, "utf8"),
-      docPath,
-      docsDir
-    );
-    const counts = new Map();
-    for (const match of source.matchAll(PREVIEW_TAG)) {
-      const name = match[1].match(NAME_ATTR)?.[1];
-      if (name && withBehaviors.has(name) && (!only || only.includes(name))) {
-        counts.set(name, (counts.get(name) ?? 0) + 1);
-      }
-    }
-    return [...counts].map(([name, previews]) => ({
-      name,
-      previews,
-      url: docsUrl(file),
-    }));
-  });
-}
 
 /* ------------------------------------------------------------ the server */
 
@@ -199,7 +128,7 @@ async function playCase(browser, { name, previews, url }) {
 }
 
 async function main() {
-  const cases = collectCases();
+  const cases = await collectBehaviorCases({ only });
   if (!external && (await answers(`${baseURL}/docs`))) {
     // Otherwise `pnpm start` fails to bind and the sweep tests that server.
     throw new Error(

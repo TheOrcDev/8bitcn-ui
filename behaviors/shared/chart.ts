@@ -19,20 +19,25 @@ interface ChartBehaviorOptions {
   unknownPoint: number | string;
 }
 
-export const DESKTOP_MOBILE_CHART = {
-  points: [
-    { label: "January", desktop: 186, mobile: 80 },
-    { label: "February", desktop: 305, mobile: 200 },
-    { label: "March", desktop: 237, mobile: 120 },
-    { label: "April", desktop: 73, mobile: 190 },
-    { label: "May", desktop: 209, mobile: 130 },
-    { label: "June", desktop: 214, mobile: 140 },
-  ] satisfies ChartPoint[],
-  series: [
-    { key: "desktop", label: "Desktop" },
-    { key: "mobile", label: "Mobile" },
-  ] satisfies ChartSeries[],
-};
+export function desktopMobileChart(): {
+  points: ChartPoint[];
+  series: ChartSeries[];
+} {
+  return {
+    points: [
+      { label: "January", desktop: 186, mobile: 80 },
+      { label: "February", desktop: 305, mobile: 200 },
+      { label: "March", desktop: 237, mobile: 120 },
+      { label: "April", desktop: 73, mobile: 190 },
+      { label: "May", desktop: 209, mobile: 130 },
+      { label: "June", desktop: 214, mobile: 140 },
+    ],
+    series: [
+      { key: "desktop", label: "Desktop" },
+      { key: "mobile", label: "Mobile" },
+    ],
+  };
+}
 
 function tooltipFor(point: ChartPoint, series: ChartSeries[]) {
   const values = series.map((s) => `${s.label} ${point[s.key]}`).join(", ");

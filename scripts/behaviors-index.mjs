@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { loadBehaviorSpecs, ROOT, scanDocPreviews } from "./lib/helpers.mjs";
 
 const DOCS_SECTIONS = new Set(["components", "blocks"]);
+// File-name order ("chart-area-step", "chart-bar", "chart") keeps
+// behaviors/index.ts byte-identical; publish sorts by item name instead.
 const entries = await loadBehaviorSpecs(ROOT, { sortBy: "file" });
 
 const seen = new Map();
@@ -20,7 +22,10 @@ for (const { item, preview } of entries) {
   seen.set(preview, item);
 }
 
-// Docs page → the item its Behaviors section documents (index pages get none).
+// Docs page → the item its Behaviors section documents. Page slugs don't
+// always match item names (blocks/charts/chart-bar previews "chart",
+// login-form-with-icons previews "login-form-2"), so read the previews.
+// Index pages show many items and get none.
 const pages = (await scanDocPreviews(ROOT))
   .filter((page) => !page.isIndex && DOCS_SECTIONS.has(page.section))
   .map((page) => {

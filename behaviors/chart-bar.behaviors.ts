@@ -1,8 +1,8 @@
-import { chartBehaviors, DESKTOP_MOBILE_CHART } from "./shared/chart";
+import { chartBehaviors, desktopMobileChart } from "./shared/chart";
 
 // Runs on the Multiple Bar Chart page (preview name chart-bar).
 export default chartBehaviors({
-  ...DESKTOP_MOBILE_CHART,
+  ...desktopMobileChart(),
   item: "chart-bar",
   highlightByIndex: 1,
   highlightByLabel: "April",

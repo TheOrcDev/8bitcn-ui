@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { registerHooks } from "node:module";
+import { createRequire } from "node:module";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -14,19 +14,36 @@ const PREVIEW_TAG_PATTERN = /<ComponentPreview\b([^>]*)>/g;
 const NAME_ATTRIBUTE = /\bname=["']([^"']+)["']/;
 const TITLE_ATTRIBUTE = /\btitle=["']([^"']+)["']/;
 
-let hooksRegistered = false;
+let registeredRoot = null;
 const isFile = (path) => existsSync(path) && statSync(path).isFile();
 
 /** `@/lib/x` or `./x` → the file tsconfig would pick, or undefined. */
 const resolveLocal = (base) =>
   isFile(base) ? base : EXTENSIONS.map((ext) => base + ext).find(isFile);
 
-/** Registers `@/` and extensionless `.ts` resolution for Node type stripping. */
+/**
+ * Registers `@/` and extensionless `.ts` resolution for Node's built-in type
+ * stripping (Node >= 22.18). Loads `registerHooks` lazily so callers that
+ * don't import TypeScript (like `previews-index.mjs`) still run on older Node.
+ */
 export function registerTsHooks(root = ROOT) {
-  if (hooksRegistered) {
+  const normalized = resolve(root);
+  if (registeredRoot !== null) {
+    if (registeredRoot !== normalized) {
+      throw new Error(
+        `registerTsHooks already registered for ${registeredRoot}, cannot re-register for ${normalized}`
+      );
+    }
     return;
   }
-  hooksRegistered = true;
+
+  const { registerHooks } = createRequire(import.meta.url)("node:module");
+  if (typeof registerHooks !== "function") {
+    throw new Error(
+      "Node >= 22.18 is required to load TypeScript modules via module.registerHooks"
+    );
+  }
+  registeredRoot = normalized;
 
   registerHooks({
     resolve(specifier, context, nextResolve) {
@@ -35,7 +52,7 @@ export function registerTsHooks(root = ROOT) {
         !context.parentURL.includes("/node_modules/");
       let base;
       if (specifier.startsWith("@/")) {
-        base = join(root, specifier.slice(2));
+        base = join(normalized, specifier.slice(2));
       } else if (fromLocal && specifier.startsWith(".")) {
         base = resolve(dirname(fileURLToPath(context.parentURL)), specifier);
       }
@@ -64,7 +81,14 @@ export function registerTsHooks(root = ROOT) {
   });
 }
 
-/** Loads every `behaviors/<item>.behaviors.ts` spec via type stripping. */
+/**
+ * Loads every `behaviors/<item>.behaviors.ts` spec via type stripping.
+ *
+ * `sortBy`: publish sorts by item name ("chart" before "chart-bar"), whereas
+ * `behaviors-index` sorts by file name ("chart-area-step", "chart-bar",
+ * "chart", because "-" precedes "."). Changing either breaks byte-identity of
+ * the generated outputs.
+ */
 export async function loadBehaviorSpecs(root = ROOT, { sortBy = "item" } = {}) {
   registerTsHooks(root);
   const dir = join(root, "behaviors");
@@ -139,4 +163,38 @@ export async function scanDocPreviews(root = ROOT) {
     }
     return { ...doc, previews };
   });
+}
+
+/**
+ * Lists `{ name, previews, url }` for every docs page that renders a preview
+ * with a behaviors spec, optionally filtered to preview names in `only`.
+ */
+export async function collectBehaviorCases({ only, root = ROOT } = {}) {
+  const withBehaviors = new Set(
+    (await loadBehaviorSpecs(root)).map(({ preview }) => preview)
+  );
+  return (await scanDocPreviews(root)).flatMap((doc) => {
+    const counts = new Map();
+    for (const { name } of doc.previews) {
+      if (withBehaviors.has(name) && (!only || only.includes(name))) {
+        counts.set(name, (counts.get(name) ?? 0) + 1);
+      }
+    }
+    return [...counts].map(([name, previews]) => ({
+      name,
+      previews,
+      url: doc.url,
+    }));
+  });
+}
+
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url) &&
+  process.argv.includes("--cases")
+) {
+  const only = process.env.BEHAVIORS_ITEMS?.split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  process.stdout.write(JSON.stringify(await collectBehaviorCases({ only })));
 }
