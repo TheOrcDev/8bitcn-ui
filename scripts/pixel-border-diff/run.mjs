@@ -195,9 +195,10 @@ writeFileSync(join(out, "site.css"), css.css);
 const themes = [
   ...new Set(
     [
-      ...readFileSync(join(repo, "app/globals.css"), "utf8").matchAll(
-        /^\.theme-([a-z0-9-]+)\s*\{/gm
-      ),
+      ...readFileSync(
+        join(repo, "app/site-themes.generated.css"),
+        "utf8"
+      ).matchAll(/^\.theme-([a-z0-9-]+)\s*\{/gm),
     ].map((m) => m[1])
   ),
 ];

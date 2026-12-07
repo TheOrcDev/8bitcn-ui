@@ -1,5 +1,6 @@
 "use client";
 
+import { PixelRects } from "@/components/pixel-rects";
 import {
   Avatar,
   AvatarFallback,
@@ -14,6 +15,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/8bit/card";
+
+// The GitHub and X icons, also written into the copied card code.
+export const GITHUB_PIXELS =
+  "200,80 184,64 200,96 168,48 72,48 72,64 88,48 152,48 104,48 136,48 120,48 168,64 104,64 136,64 120,64 56,64 40,80 40,96 40,112 40,128 56,80 56,96 56,112 56,128 184,80 184,96 184,112 168,80 184,144 72,80 88,144 184,128 72,144 168,144 152,144 136,144 104,144 168,128 72,128 168,160 152,160 88,192 72,176 56,176 56,160 40,160 152,176 88,176 152,192 168,192 72,192 168,176 184,176 184,160 200,160 200,128 200,144 40,144 200,112";
+export const X_PIXELS =
+  "40,40 56,40 72,56 88,72 104,88 120,104 136,120 152,136 168,152 200,184 200,200 184,200 152,168 168,184 184,168 136,152 120,136 104,120 88,104 72,88 56,72 40,56 136,104 152,88 200,40 40,200 152,88 168,72 184,56 104,136 88,152 72,168 56,184";
 
 const WHITESPACE_REGEX = /\s+/;
 
@@ -85,65 +92,7 @@ export default function ProfileCard({
                     xmlns="http://www.w3.org/2000/svg"
                   >
                     <title>GitHub</title>
-                    <rect height="14" rx="1" width="14" x="200" y="80" />
-                    <rect height="14" rx="1" width="14" x="184" y="64" />
-                    <rect height="14" rx="1" width="14" x="200" y="96" />
-                    <rect height="14" rx="1" width="14" x="168" y="48" />
-                    <rect height="14" rx="1" width="14" x="72" y="48" />
-                    <rect height="14" rx="1" width="14" x="72" y="64" />
-                    <rect height="14" rx="1" width="14" x="88" y="48" />
-                    <rect height="14" rx="1" width="14" x="152" y="48" />
-                    <rect height="14" rx="1" width="14" x="104" y="48" />
-                    <rect height="14" rx="1" width="14" x="136" y="48" />
-                    <rect height="14" rx="1" width="14" x="120" y="48" />
-                    <rect height="14" rx="1" width="14" x="168" y="64" />
-                    <rect height="14" rx="1" width="14" x="104" y="64" />
-                    <rect height="14" rx="1" width="14" x="136" y="64" />
-                    <rect height="14" rx="1" width="14" x="120" y="64" />
-                    <rect height="14" rx="1" width="14" x="56" y="64" />
-                    <rect height="14" rx="1" width="14" x="40" y="80" />
-                    <rect height="14" rx="1" width="14" x="40" y="96" />
-                    <rect height="14" rx="1" width="14" x="40" y="112" />
-                    <rect height="14" rx="1" width="14" x="40" y="128" />
-                    <rect height="14" rx="1" width="14" x="56" y="80" />
-                    <rect height="14" rx="1" width="14" x="56" y="96" />
-                    <rect height="14" rx="1" width="14" x="56" y="112" />
-                    <rect height="14" rx="1" width="14" x="56" y="128" />
-                    <rect height="14" rx="1" width="14" x="184" y="80" />
-                    <rect height="14" rx="1" width="14" x="184" y="96" />
-                    <rect height="14" rx="1" width="14" x="184" y="112" />
-                    <rect height="14" rx="1" width="14" x="168" y="80" />
-                    <rect height="14" rx="1" width="14" x="184" y="144" />
-                    <rect height="14" rx="1" width="14" x="72" y="80" />
-                    <rect height="14" rx="1" width="14" x="88" y="144" />
-                    <rect height="14" rx="1" width="14" x="184" y="128" />
-                    <rect height="14" rx="1" width="14" x="72" y="144" />
-                    <rect height="14" rx="1" width="14" x="168" y="144" />
-                    <rect height="14" rx="1" width="14" x="152" y="144" />
-                    <rect height="14" rx="1" width="14" x="136" y="144" />
-                    <rect height="14" rx="1" width="14" x="104" y="144" />
-                    <rect height="14" rx="1" width="14" x="168" y="128" />
-                    <rect height="14" rx="1" width="14" x="72" y="128" />
-                    <rect height="14" rx="1" width="14" x="168" y="160" />
-                    <rect height="14" rx="1" width="14" x="152" y="160" />
-                    <rect height="14" rx="1" width="14" x="88" y="192" />
-                    <rect height="14" rx="1" width="14" x="72" y="176" />
-                    <rect height="14" rx="1" width="14" x="56" y="176" />
-                    <rect height="14" rx="1" width="14" x="56" y="160" />
-                    <rect height="14" rx="1" width="14" x="40" y="160" />
-                    <rect height="14" rx="1" width="14" x="152" y="176" />
-                    <rect height="14" rx="1" width="14" x="88" y="176" />
-                    <rect height="14" rx="1" width="14" x="152" y="192" />
-                    <rect height="14" rx="1" width="14" x="168" y="192" />
-                    <rect height="14" rx="1" width="14" x="72" y="192" />
-                    <rect height="14" rx="1" width="14" x="168" y="176" />
-                    <rect height="14" rx="1" width="14" x="184" y="176" />
-                    <rect height="14" rx="1" width="14" x="184" y="160" />
-                    <rect height="14" rx="1" width="14" x="200" y="160" />
-                    <rect height="14" rx="1" width="14" x="200" y="128" />
-                    <rect height="14" rx="1" width="14" x="200" y="144" />
-                    <rect height="14" rx="1" width="14" x="40" y="144" />
-                    <rect height="14" rx="1" width="14" x="200" y="112" />
+                    <PixelRects pixels={GITHUB_PIXELS} />
                   </svg>
                 </a>
               </Button>
@@ -167,39 +116,7 @@ export default function ProfileCard({
                     xmlns="http://www.w3.org/2000/svg"
                   >
                     <title>X (Twitter)</title>
-                    <rect height="14" rx="1" width="14" x="40" y="40" />
-                    <rect height="14" rx="1" width="14" x="56" y="40" />
-                    <rect height="14" rx="1" width="14" x="72" y="56" />
-                    <rect height="14" rx="1" width="14" x="88" y="72" />
-                    <rect height="14" rx="1" width="14" x="104" y="88" />
-                    <rect height="14" rx="1" width="14" x="120" y="104" />
-                    <rect height="14" rx="1" width="14" x="136" y="120" />
-                    <rect height="14" rx="1" width="14" x="152" y="136" />
-                    <rect height="14" rx="1" width="14" x="168" y="152" />
-                    <rect height="14" rx="1" width="14" x="200" y="184" />
-                    <rect height="14" rx="1" width="14" x="200" y="200" />
-                    <rect height="14" rx="1" width="14" x="184" y="200" />
-                    <rect height="14" rx="1" width="14" x="152" y="168" />
-                    <rect height="14" rx="1" width="14" x="168" y="184" />
-                    <rect height="14" rx="1" width="14" x="184" y="168" />
-                    <rect height="14" rx="1" width="14" x="136" y="152" />
-                    <rect height="14" rx="1" width="14" x="120" y="136" />
-                    <rect height="14" rx="1" width="14" x="104" y="120" />
-                    <rect height="14" rx="1" width="14" x="88" y="104" />
-                    <rect height="14" rx="1" width="14" x="72" y="88" />
-                    <rect height="14" rx="1" width="14" x="56" y="72" />
-                    <rect height="14" rx="1" width="14" x="40" y="56" />
-                    <rect height="14" rx="1" width="14" x="136" y="104" />
-                    <rect height="14" rx="1" width="14" x="152" y="88" />
-                    <rect height="14" rx="1" width="14" x="200" y="40" />
-                    <rect height="14" rx="1" width="14" x="40" y="200" />
-                    <rect height="14" rx="1" width="14" x="152" y="88" />
-                    <rect height="14" rx="1" width="14" x="168" y="72" />
-                    <rect height="14" rx="1" width="14" x="184" y="56" />
-                    <rect height="14" rx="1" width="14" x="104" y="136" />
-                    <rect height="14" rx="1" width="14" x="88" y="152" />
-                    <rect height="14" rx="1" width="14" x="72" y="168" />
-                    <rect height="14" rx="1" width="14" x="56" y="184" />
+                    <PixelRects pixels={X_PIXELS} />
                   </svg>
                 </a>
               </Button>
