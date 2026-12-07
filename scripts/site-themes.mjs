@@ -94,7 +94,7 @@ ancient-runes
   dark: 0.14 0.02 185, 0.88 0.02 190, 0.17 0.02 187, 0.6 0.12 185, 0.12 0.01 185, 0.22 0.02 187, 0.85 0.02 190, 0.2 0.02 187, 0.55 0.03 188, 0.63 0.08 80, 0.98 0 0, 0.55 0.2 25, 0.28 0.02 187, 0.35 0.06 188
 `;
 
-const COMMENT = /\s*\/\*.*?\*\//g;
+const COMMENT = /\s*\/\*.*?\*\//gs;
 const DECLARATION = /^(\s*)(--[\w-]+):(.*);$/s;
 const PRESS_START = / "Press Start 2P"$/;
 const WHITESPACE = /\s+/;
@@ -112,30 +112,58 @@ function siteDeclaration(indent, prop, value) {
   return `${indent}${prop}:${font};`;
 }
 
-/** Pushes a finished declaration unless its block already has it. */
+/**
+ * Adds a finished declaration. When the block already declares the property,
+ * the later declaration wins, as in the cascade: it replaces the earlier one,
+ * unless both have the same site value (default's two `--radius` both become
+ * 0rem), which keeps the first in place.
+ */
 function pushDeclaration(out, seen, text) {
-  const [, indent, prop, value] = text.match(DECLARATION);
-  if (!seen.has(prop)) {
-    seen.add(prop);
-    out.push(siteDeclaration(indent, prop, value));
+  const match = text.match(DECLARATION);
+  if (!match) {
+    throw new Error(
+      `site-themes: expected a --custom-property in "${text.trim()}"`
+    );
   }
+  const [, indent, prop, value] = match;
+  const line = siteDeclaration(indent, prop, value);
+  const earlier = seen.get(prop);
+  if (earlier !== undefined && out[earlier] === line) {
+    return;
+  }
+  if (earlier !== undefined) {
+    out[earlier] = null;
+  }
+  seen.set(prop, out.length);
+  out.push(line);
+}
+
+/** retro-globals.css from its first theme on, without comments. */
+function themeSection(retroCss) {
+  const start = retroCss.indexOf(".theme-default {");
+  if (start === -1) {
+    throw new Error(
+      "site-themes: no .theme-default block in retro-globals.css"
+    );
+  }
+  return retroCss.slice(start).replace(COMMENT, "");
 }
 
 /** The classic themes of app/retro-globals.css, with the site's values. */
 export function classicThemes(retroCss) {
   const out = [];
-  const blocks = []; // the properties seen in each open block
+  const blocks = []; // each open block's properties, by index in `out`
   let theme = "";
   let pending = ""; // a declaration that spans lines
-  const css = retroCss.slice(retroCss.indexOf(".theme-default {"));
-  for (const raw of css.replace(COMMENT, "").split("\n")) {
+  const css = themeSection(retroCss);
+  for (const raw of css.split("\n")) {
     const line = raw.trimEnd();
     const text = line.trim();
     if (text.endsWith("{")) {
       theme = blocks.length === 0 ? text : theme;
       const nestedDark = text === ".dark {" && theme !== ".theme-default {";
       out.push("", nestedDark ? line.replace(".dark", "@variant dark") : line);
-      blocks.push(new Set());
+      blocks.push(new Map());
     } else if (text === "}") {
       blocks.pop();
       out.push(line);
@@ -147,7 +175,10 @@ export function classicThemes(retroCss) {
       }
     }
   }
-  return out.join("\n").trimStart();
+  return out
+    .filter((line) => line !== null)
+    .join("\n")
+    .trimStart();
 }
 
 const rolesOf = (template) =>
