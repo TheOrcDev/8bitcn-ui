@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -28,21 +28,41 @@ import {
 
 afterEach(cleanup);
 
-// jsdom has no Web Animations API; UI SDK waits on it when a panel leaves.
 if (!Element.prototype.getAnimations) {
   Element.prototype.getAnimations = () => [];
 }
 
+function Tip({
+  children,
+  render: renderEl,
+}: {
+  children: ReactNode;
+  render?: ReactElement;
+}) {
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger render={renderEl}>{children}</TooltipTrigger>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
+function expectLink(ui: ReactElement, text: string, href: string) {
+  render(ui);
+  expect(screen.getByText(text).closest("a")?.getAttribute("href")).toBe(href);
+}
+
 describe("asChildProps", () => {
   it("passes the caller's render through untouched, whatever asChild says", () => {
-    const render = <a href="/x">link</a>;
-    expect(asChildProps(true, "Text", render)).toEqual({
+    const el = <a href="/x">link</a>;
+    expect(asChildProps(true, "Text", el)).toEqual({
       children: "Text",
-      render,
+      render: el,
     });
-    expect(asChildProps(undefined, "Text", render)).toEqual({
+    expect(asChildProps(undefined, "Text", el)).toEqual({
       children: "Text",
-      render,
+      render: el,
     });
   });
 
@@ -53,64 +73,43 @@ describe("asChildProps", () => {
   });
 
   it("turns the only element child into render", () => {
-    const { render, children } = asChildProps(true, <a href="/x">Go</a>);
+    const { render: el, children } = asChildProps(true, <a href="/x">Go</a>);
     expect(children).toBe("Go");
-    expect(render).toMatchObject({ type: "a", props: { href: "/x" } });
+    expect(el).toMatchObject({ type: "a", props: { href: "/x" } });
   });
 });
 
 describe("Triggers that default asChild to true", () => {
-  it("TooltipTrigger takes UI SDK's render with text children", () => {
-    render(
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger render={<a href="/tip" />}>Hover me</TooltipTrigger>
-        </Tooltip>
-      </TooltipProvider>
-    );
-    const link = screen.getByText("Hover me").closest("a");
-    expect(link?.getAttribute("href")).toBe("/tip");
-  });
+  it("TooltipTrigger takes UI SDK's render with text children", () =>
+    expectLink(<Tip render={<a href="/tip" />}>Hover me</Tip>, "Hover me", "/tip"));
 
   it("TooltipTrigger keeps an element child when render is given", () => {
     render(
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger render={<a href="/tip" />}>
-            <span data-testid="inner">Hover</span>
-          </TooltipTrigger>
-        </Tooltip>
-      </TooltipProvider>
+      <Tip render={<a href="/tip" />}>
+        <span data-testid="inner">Hover</span>
+      </Tip>
     );
     expect(screen.getByTestId("inner").closest("a")).not.toBeNull();
   });
 
   it("TooltipTrigger with plain text and no asChild renders a trigger", () => {
-    render(
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger>Plain</TooltipTrigger>
-        </Tooltip>
-      </TooltipProvider>
-    );
+    render(<Tip>Plain</Tip>);
     expect(screen.getByText("Plain")).toBeTruthy();
   });
 
-  it("HoverCardTrigger takes UI SDK's render with text children", () => {
-    render(
+  it("HoverCardTrigger takes UI SDK's render with text children", () =>
+    expectLink(
       <HoverCard>
         <HoverCardTrigger render={<a href="/card" />}>Profile</HoverCardTrigger>
-      </HoverCard>
-    );
-    expect(
-      screen.getByText("Profile").closest("a")?.getAttribute("href")
-    ).toBe("/card");
-  });
+      </HoverCard>,
+      "Profile",
+      "/card"
+    ));
 
   it("AlertDialogTrigger takes UI SDK's render with text children", () => {
     render(
       <AlertDialog>
-        <AlertDialogTrigger render={<button type="button" data-testid="t" />}>
+        <AlertDialogTrigger render={<button data-testid="t" type="button" />}>
           Delete
         </AlertDialogTrigger>
       </AlertDialog>
@@ -120,20 +119,14 @@ describe("Triggers that default asChild to true", () => {
 });
 
 describe("Components keep the caller's render", () => {
-  it("Button", () => {
-    render(<Button render={<a href="/go" />}>Go</Button>);
-    expect(screen.getByText("Go").closest("a")?.getAttribute("href")).toBe(
-      "/go"
-    );
-  });
+  it("Button", () =>
+    expectLink(<Button render={<a href="/go" />}>Go</Button>, "Go", "/go"));
 
   it("Avatar", () => {
     const { container } = render(
       <Avatar render={<span data-testid="avatar-root" />}>AB</Avatar>
     );
-    expect(container.querySelector("[data-testid='avatar-root']")).not.toBe(
-      null
-    );
+    expect(container.querySelector("[data-testid='avatar-root']")).not.toBeNull();
   });
 
   it("Separator", () => {
@@ -141,12 +134,8 @@ describe("Components keep the caller's render", () => {
     expect(container.querySelector("hr[data-testid='hr']")).not.toBeNull();
   });
 
-  it("Toggle", () => {
-    render(<Toggle render={<a href="/bold" />}>Bold</Toggle>);
-    expect(
-      screen.getByText("Bold").closest("a")?.getAttribute("href")
-    ).toBe("/bold");
-  });
+  it("Toggle", () =>
+    expectLink(<Toggle render={<a href="/bold" />}>Bold</Toggle>, "Bold", "/bold"));
 
   it("Tabs and TabsList", () => {
     const { container } = render(
@@ -157,37 +146,29 @@ describe("Components keep the caller's render", () => {
         <TabsContent value="a">Panel A</TabsContent>
       </Tabs>
     );
-    expect(
-      container.querySelector("section[data-testid='tabs-root']")
-    ).not.toBeNull();
-    expect(
-      container.querySelector("nav[data-testid='tabs-list']")
-    ).not.toBeNull();
+    expect(container.querySelector("section[data-testid='tabs-root']")).not.toBeNull();
+    expect(container.querySelector("nav[data-testid='tabs-list']")).not.toBeNull();
   });
 });
 
 describe("Every asChild part keeps the caller's render", () => {
-  it("DialogTrigger", () => {
-    render(
+  it("DialogTrigger", () =>
+    expectLink(
       <Dialog>
         <DialogTrigger render={<a href="/dialog" />}>Open</DialogTrigger>
-      </Dialog>
-    );
-    expect(
-      screen.getByText("Open").closest("a")?.getAttribute("href")
-    ).toBe("/dialog");
-  });
+      </Dialog>,
+      "Open",
+      "/dialog"
+    ));
 
-  it("PopoverTrigger", () => {
-    render(
+  it("PopoverTrigger", () =>
+    expectLink(
       <Popover>
         <PopoverTrigger render={<a href="/popover" />}>Info</PopoverTrigger>
-      </Popover>
-    );
-    expect(
-      screen.getByText("Info").closest("a")?.getAttribute("href")
-    ).toBe("/popover");
-  });
+      </Popover>,
+      "Info",
+      "/popover"
+    ));
 });
 
 describe("Tabs", () => {

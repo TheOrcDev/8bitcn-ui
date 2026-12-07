@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import {
@@ -9,44 +6,33 @@ import {
   needsVerbatimAsChild,
   styleSafeItem,
 } from "@/lib/style-safe-item";
+import {
+  findRegistryItem,
+  loadRegistryItem,
+  readRepoFile,
+  registryItems,
+  uiSdkItems,
+} from "@/lib/test-fixtures/registry";
 import { withoutUsageHeader } from "@/lib/usage-header";
-import registry from "@/registry.json";
 
 const ALIAS_IMPORT = /from\s+["']@\/([^"']+)["']/g;
 const ANY_ALIAS_IMPORT = /(?:from\s+|import\s*\(?\s*)["']@\//;
 const EXTENSION = /\.[^./]+$/;
 const SOURCE = /\.(?:tsx?|jsx?)$/;
 
-function served(name: string) {
-  const item = registry.items.find((entry) => entry.name === name);
-  if (!item) {
-    throw new Error(`registry.json has no ${name}`);
-  }
-  return styleSafeItem({
-    ...item,
-    files: (item.files ?? []).map((file) => ({
-      ...file,
-      content: readFileSync(join(process.cwd(), file.path), "utf8"),
-    })),
-  });
-}
+const served = (name: string) => styleSafeItem(loadRegistryItem(name));
 
 function file(name: string, target: string) {
-  const found = served(name).files.find((entry) => entry.target === target);
+  const found = served(name).files.find((e) => e.target === target);
   if (!found) {
     throw new Error(`${name} ships no ${target}`);
   }
   return found;
 }
 
-const uiSdkItems = registry.items.filter(
-  (item) => !item.name.startsWith("legacy-")
-);
-
 describe("styleSafeItem", () => {
   it("imports the sidebar primitive by a relative path the CLI keeps", () => {
     const block = file("sidebar", "components/ui/8bit/blocks/sidebar.tsx");
-
     expect(block.content).toContain('from "../primitives/sidebar"');
     expect(block.content).not.toContain("@/components/ui/8bit/primitives");
   });
@@ -55,16 +41,14 @@ describe("styleSafeItem", () => {
     for (const item of uiSdkItems) {
       const { files } = served(item.name);
       const shipped = new Set(
-        files.flatMap((entry) =>
-          [entry.path, entry.target ?? entry.path].map((path) =>
-            path.replace(EXTENSION, "")
-          )
+        files.flatMap((e) =>
+          [e.path, e.target ?? e.path].map((p) => p.replace(EXTENSION, ""))
         )
       );
       for (const entry of files) {
-        // The usage header's example imports are text, not imports.
-        const code = withoutUsageHeader(entry.content);
-        for (const match of code.matchAll(ALIAS_IMPORT)) {
+        for (const match of withoutUsageHeader(entry.content).matchAll(
+          ALIAS_IMPORT
+        )) {
           expect(
             shipped.has(match[1].replace(EXTENSION, "")),
             `${item.name}: ${entry.target} imports @/${match[1]}`
@@ -76,7 +60,6 @@ describe("styleSafeItem", () => {
 
   it("serves asChild on 8bit components as written", () => {
     const hero = file("hero1", "components/ui/8bit/blocks/hero1.tsx");
-
     expect(hero.type).toBe("registry:file");
     expect(hero.content).toContain("asChild");
   });
@@ -91,10 +74,9 @@ describe("styleSafeItem", () => {
   });
 
   it("keeps files without asChild as they were", () => {
-    const original = registry.items
-      .find((item) => item.name === "card")
-      ?.files.find((entry) => entry.path === "components/ui/8bit/card.tsx");
-
+    const original = findRegistryItem("card").files.find(
+      (e) => e.path === "components/ui/8bit/card.tsx"
+    );
     expect(file("card", "components/ui/8bit/card.tsx").type).toBe(
       original?.type
     );
@@ -123,7 +105,6 @@ describe("styleSafeItem", () => {
   it("treats a shadcn part path the item ships as its own file", () => {
     const content =
       'import { SidebarMenuButton } from "@/components/ui/sidebar";\n<SidebarMenuButton asChild><a /></SidebarMenuButton>';
-
     expect(needsVerbatimAsChild(content, () => true)).toBe(true);
     expect(needsVerbatimAsChild(content, () => false)).toBe(false);
   });
@@ -153,7 +134,6 @@ describe("styleSafeItem", () => {
     const sources = importSources(
       'import * as Dialog from "@/components/ui/dialog";\nimport Menu, { type MenuItem, Part as Piece } from "@/components/ui/menu";'
     );
-
     expect(sources.get("Dialog")).toBe("@/components/ui/dialog");
     expect(sources.get("Menu")).toBe("@/components/ui/menu");
     expect(sources.get("MenuItem")).toBe("@/components/ui/menu");
@@ -182,7 +162,6 @@ describe("styleSafeItem", () => {
         },
       ],
     });
-
     expect(item.files[0].content).toBe('import { Button } from "./button";');
   });
 
@@ -203,28 +182,26 @@ describe("styleSafeItem", () => {
 
   it("keeps @/lib/utils where the CLI maps it to the project's alias", () => {
     const card = file("card", "components/ui/8bit/card.tsx");
-
     expect(card.type).not.toBe("registry:file");
     expect(card.content).toContain('from "@/lib/utils"');
   });
 
   it("never mixes both kinds of asChild in one file", () => {
-    for (const item of registry.items) {
+    for (const item of registryItems) {
       const shipped = new Set(
-        (item.files ?? []).flatMap((entry) =>
-          [entry.path, entry.target ?? entry.path].map((path) =>
-            path.replace(EXTENSION, "")
-          )
+        (item.files ?? []).flatMap((e) =>
+          [e.path, e.target ?? e.path].map((p) => p.replace(EXTENSION, ""))
         )
       );
-      const isShipped = (specifier: string) =>
-        shipped.has(specifier.replace("@/", ""));
+      const isShipped = (spec: string) => shipped.has(spec.replace("@/", ""));
       for (const entry of item.files ?? []) {
         if (!SOURCE.test(entry.path)) {
           continue;
         }
-        const content = readFileSync(join(process.cwd(), entry.path), "utf8");
-        const { kept, shadcn } = asChildKinds(content, isShipped);
+        const { kept, shadcn } = asChildKinds(
+          readRepoFile(entry.path),
+          isShipped
+        );
         expect(
           kept.length > 0 && shadcn.length > 0,
           `${item.name}: ${entry.path} passes asChild to ${kept.join(", ")} (kept) and ${shadcn.join(", ")} (shadcn)`
@@ -234,12 +211,12 @@ describe("styleSafeItem", () => {
   });
 
   it("never ships a shadcn part it also installs as a dependency", () => {
-    for (const item of registry.items) {
-      for (const dependency of item.registryDependencies ?? []) {
+    for (const item of registryItems) {
+      for (const dep of item.registryDependencies ?? []) {
         expect(
-          (item.files ?? []).map((entry) => entry.target ?? entry.path),
-          `${item.name} ships components/ui/${dependency}.tsx`
-        ).not.toContain(`components/ui/${dependency}.tsx`);
+          (item.files ?? []).map((e) => e.target ?? e.path),
+          `${item.name} ships components/ui/${dep}.tsx`
+        ).not.toContain(`components/ui/${dep}.tsx`);
       }
     }
   });

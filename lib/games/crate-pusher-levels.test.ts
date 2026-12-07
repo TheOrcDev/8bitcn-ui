@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   createCratePusherState,
-  type Direction,
   isCratePusherSolved,
   moveCratePusher,
   parseCratePusherLevel,
@@ -15,193 +14,68 @@ import {
   createCratePusherShuffleBag,
   drawCratePusherShuffleBag,
 } from "@/lib/games/crate-pusher-levels";
+import {
+  decodeDirections,
+  WARM_CIRCUIT_SOLUTION,
+} from "@/lib/test-fixtures/games";
 
-interface VerifiedSolution {
-  readonly expectedMoves: number;
-  readonly expectedPushes: number;
-  readonly id: string;
-  readonly moves: string;
-}
-
-const SOLUTION_DIRECTIONS: Readonly<Record<string, Direction | undefined>> = {
-  D: "down",
-  L: "left",
-  R: "right",
-  U: "up",
-};
-
-const VERIFIED_SOLUTIONS: readonly VerifiedSolution[] = [
-  {
-    expectedMoves: 20,
-    expectedPushes: 8,
-    id: "warm-circuit",
-    moves: "URULULLDDRLURDRLURRD",
-  },
-  {
-    expectedMoves: 28,
-    expectedPushes: 6,
-    id: "side-step",
-    moves: "ULLDDLDRRRUULULLLDDUURRDDLDR",
-  },
-  {
-    expectedMoves: 38,
-    expectedPushes: 7,
-    id: "relay-room",
-    moves: "UUURRRRDDDLLULLDRURUDRDDLULUUURDLDDRUU",
-  },
-  {
-    expectedMoves: 48,
-    expectedPushes: 8,
-    id: "corner-signal",
-    moves: "RDDDLLLLUULUURDLDDDRRRURRUULDDRDLLLDLLUURDULUURD",
-  },
-  {
-    expectedMoves: 46,
-    expectedPushes: 10,
-    id: "split-shift",
-    moves: "UUURRRDRDDDLLUURUULLDLDDRDRDLUULUUURRRDDLDDRDL",
-  },
-  {
-    expectedMoves: 89,
-    expectedPushes: 9,
-    id: "long-detour",
-    moves:
-      "LUUUUURRRDRULLLDDDLDDRULUUUURRRRRDULLLLDDLDDRULUUURRRDRRDUULLLLDLDDRULUURRRDRRDDUULLDRURD",
-  },
-  {
-    expectedMoves: 47,
-    expectedPushes: 10,
-    id: "cross-current",
-    moves: "DDDDRRRULUULLURDRDDRUDDRRUUUUULLLDDURRDLLDULULD",
-  },
-  {
-    expectedMoves: 62,
-    expectedPushes: 11,
-    id: "crate-relay",
-    moves: "LLDDRULLLLDRURRDRRRUULDLLURDLLDURRRDLLLDRRRLLLLDRUURRRRDLLLLDR",
-  },
-  {
-    expectedMoves: 68,
-    expectedPushes: 12,
-    id: "switchback",
-    moves:
-      "RUULLDLDDDRLURDDRRUUULULLDDDRRURUULUDRDDLDDRULUURUUULDRDDLDDRULUULUR",
-  },
-  {
-    expectedMoves: 122,
-    expectedPushes: 16,
-    id: "deep-storage",
-    moves:
-      "DDRRRUULRDDLLULUUDDDRRRUULLULUDRDDLURRRUUUULLDLRURRDDDDLLLUDRRRUUUULLDLLRRURRDDDDLLULULUULDDRRDDRRRUUUULLDLDLLDUUURDRDLULD",
-  },
-  {
-    expectedMoves: 49,
-    expectedPushes: 11,
-    id: "backtrack-bay",
-    moves: "ULRDDLLLDURRRUULDUULDRDRDDDLLLURRRUULDUULDRDDULLL",
-  },
-  {
-    expectedMoves: 50,
-    expectedPushes: 12,
-    id: "narrow-orbit",
-    moves: "LRDLURUDDLLRUUUURRDLDDDLLLRRUULDUUURDLDDRDLURRULLL",
-  },
-  {
-    expectedMoves: 82,
-    expectedPushes: 13,
-    id: "forklift-loop",
-    moves:
-      "LLDDDUUURRDLULLDDDRDURRUDLLULUURDLDDDDRUULUUURRRRDLULLDDLDDDRRLULUURDLDDRRRLLLUURD",
-  },
-  {
-    expectedMoves: 73,
-    expectedPushes: 13,
-    id: "wall-circuit",
-    moves:
-      "LLDDRUDRRRUDLLLUUDDRRURULDDLLUUUDDDRRUURUDLLRDDLLULUURURRRDDLLLUULURDRRRR",
-  },
-  {
-    expectedMoves: 95,
-    expectedPushes: 13,
-    id: "long-haul",
-    moves:
-      "ULUULUURDLDLLDLLUURLDDDDRRRDRRRULUULUURDLLLDLLUURRDRRDDRDLUUULLURDRDDDLRUUULURDDDDLLULLDDRUURUL",
-  },
-  {
-    expectedMoves: 66,
-    expectedPushes: 14,
-    id: "fourfold-gate",
-    moves: "RURRURUDLDLLDRULUDRRURRDDLULLDRULLUUDDRRRUDRDDLULUUULLLURDRRRLLLUR",
-  },
-  {
-    expectedMoves: 49,
-    expectedPushes: 11,
-    id: "packed-route",
-    moves: "DLLULLDLDRUURRULDRDRRULLUULLLDDDRRURRDDDLLUURURDD",
-  },
-  {
-    expectedMoves: 66,
-    expectedPushes: 12,
-    id: "signal-stack",
-    moves: "ULLLULRURDUULLDRDDDDRRULLUURDUULLDRDRDUULLDUULLDDDRRUULRDDRUUULLLD",
-  },
-  {
-    expectedMoves: 63,
-    expectedPushes: 13,
-    id: "cargo-spiral",
-    moves: "LDLRURDLLLDLDDDRRRUULDLLUURURRRDULLLDDRDRDLURRRULDLLLRDLURRRULL",
-  },
-  {
-    expectedMoves: 61,
-    expectedPushes: 12,
-    id: "final-dispatch",
-    moves: "DUULLDRDRDULUURRRDDDDLLLDLLURRRUULUURRRDDDLRUUULLLDDRDULUURDR",
-  },
-];
-
-function decodeSolution(solution: string): readonly Direction[] {
-  return [...solution].map((symbol) => {
-    const direction = SOLUTION_DIRECTIONS[symbol];
-
-    if (!direction) {
-      throw new Error(`Unsupported solution direction "${symbol}".`);
-    }
-
-    return direction;
-  });
-}
+// Each entry: "id:expectedMoves:expectedPushes:moves"
+const VERIFIED_SOLUTIONS = [
+  `warm-circuit:20:8:${WARM_CIRCUIT_SOLUTION}`,
+  "side-step:28:6:ULLDDLDRRRUULULLLDDUURRDDLDR",
+  "relay-room:38:7:UUURRRRDDDLLULLDRURUDRDDLULUUURDLDDRUU",
+  "corner-signal:48:8:RDDDLLLLUULUURDLDDDRRRURRUULDDRDLLLDLLUURDULUURD",
+  "split-shift:46:10:UUURRRDRDDDLLUURUULLDLDDRDRDLUULUUURRRDDLDDRDL",
+  "long-detour:89:9:LUUUUURRRDRULLLDDDLDDRULUUUURRRRRDULLLLDDLDDRULUUURRRDRRDUULLLLDLDDRULUURRRDRRDDUULLDRURD",
+  "cross-current:47:10:DDDDRRRULUULLURDRDDRUDDRRUUUUULLLDDURRDLLDULULD",
+  "crate-relay:62:11:LLDDRULLLLDRURRDRRRUULDLLURDLLDURRRDLLLDRRRLLLLDRUURRRRDLLLLDR",
+  "switchback:68:12:RUULLDLDDDRLURDDRRUUULULLDDDRRURUULUDRDDLDDRULUURUUULDRDDLDDRULUULUR",
+  "deep-storage:122:16:DDRRRUULRDDLLULUUDDDRRRUULLULUDRDDLURRRUUUULLDLRURRDDDDLLLUDRRRUUUULLDLLRRURRDDDDLLULULUULDDRRDDRRRUUUULLDLDLLDUUURDRDLULD",
+  "backtrack-bay:49:11:ULRDDLLLDURRRUULDUULDRDRDDDLLLURRRUULDUULDRDDULLL",
+  "narrow-orbit:50:12:LRDLURUDDLLRUUUURRDLDDDLLLRRUULDUUURDLDDRDLURRULLL",
+  "forklift-loop:82:13:LLDDDUUURRDLULLDDDRDURRUDLLULUURDLDDDDRUULUUURRRRDLULLDDLDDDRRLULUURDLDDRRRLLLUURD",
+  "wall-circuit:73:13:LLDDRUDRRRUDLLLUUDDRRURULDDLLUUUDDDRRUURUDLLRDDLLULUURURRRDDLLLUULURDRRRR",
+  "long-haul:95:13:ULUULUURDLDLLDLLUURLDDDDRRRDRRRULUULUURDLLLDLLUURRDRRDDRDLUUULLURDRDDDLRUUULURDDDDLLULLDDRUURUL",
+  "fourfold-gate:66:14:RURRURUDLDLLDRULUDRRURRDDLULLDRULLUUDDRRRUDRDDLULUUULLLURDRRRLLLUR",
+  "packed-route:49:11:DLLULLDLDRUURRULDRDRRULLUULLLDDDRRURRDDDLLUURURDD",
+  "signal-stack:66:12:ULLLULRURDUULLDRDDDDRRULLUURDUULLDRDRDUULLDUULLDDDRRUULRDDRUUULLLD",
+  "cargo-spiral:63:13:LDLRURDLLLDLDDDRRRUULDLLUURURRRDULLLDDRDRDLURRRULDLLLRDLURRRULL",
+  "final-dispatch:61:12:DUULLDRDRDULUURRRDDDDLLLDLLURRRUULUURRRDDDLRUUULLLDDRDULUURDR",
+].map((row) => {
+  const [id, expectedMoves, expectedPushes, moves] = row.split(":");
+  return {
+    expectedMoves: Number(expectedMoves),
+    expectedPushes: Number(expectedPushes),
+    id,
+    moves,
+  };
+});
 
 function drawLevelIndexes(seed: number, drawCount: number): readonly number[] {
-  let shuffleBag = createCratePusherShuffleBag(seed);
+  let bag = createCratePusherShuffleBag(seed);
   const indexes: number[] = [];
-
-  for (let drawIndex = 0; drawIndex < drawCount; drawIndex += 1) {
-    const draw = drawCratePusherShuffleBag(shuffleBag);
-
+  for (let i = 0; i < drawCount; i += 1) {
+    const draw = drawCratePusherShuffleBag(bag);
     indexes.push(draw.levelIndex);
-    shuffleBag = draw.shuffleBag;
+    bag = draw.shuffleBag;
   }
-
   return indexes;
 }
 
 describe("Crate Pusher level catalog", () => {
   it("ships 20 unique, immutable, nontrivial levels", () => {
-    const ids = new Set(CRATE_PUSHER_LEVELS.map((level) => level.id));
-    const signatures = new Set(
-      CRATE_PUSHER_LEVELS.map((level) => level.lines.join("\n"))
-    );
+    const ids = new Set(CRATE_PUSHER_LEVELS.map((l) => l.id));
+    const sigs = new Set(CRATE_PUSHER_LEVELS.map((l) => l.lines.join("\n")));
 
     expect(CRATE_PUSHER_LEVELS).toHaveLength(20);
     expect(ids.size).toBe(20);
-    expect(signatures.size).toBe(20);
+    expect(sigs.size).toBe(20);
     expect(Object.isFrozen(CRATE_PUSHER_LEVELS)).toBe(true);
 
-    for (const levelDefinition of CRATE_PUSHER_LEVELS) {
-      const level = parseCratePusherLevel(levelDefinition.lines);
-
-      expect(Object.isFrozen(levelDefinition)).toBe(true);
-      expect(Object.isFrozen(levelDefinition.lines)).toBe(true);
+    for (const def of CRATE_PUSHER_LEVELS) {
+      const level = parseCratePusherLevel(def.lines);
+      expect(Object.isFrozen(def)).toBe(true);
+      expect(Object.isFrozen(def.lines)).toBe(true);
       expect(level.rows).toBeGreaterThanOrEqual(7);
       expect(level.rows).toBeLessThanOrEqual(9);
       expect(level.columns).toBeGreaterThanOrEqual(7);
@@ -215,19 +89,11 @@ describe("Crate Pusher level catalog", () => {
   });
 
   it("contains intermediate, advanced, and expert routes", () => {
-    const distribution = CRATE_PUSHER_LEVELS.reduce(
-      (counts, level) => {
-        counts[level.difficulty] += 1;
-        return counts;
-      },
-      { advanced: 0, expert: 0, intermediate: 0 }
-    );
-
-    expect(distribution).toEqual({
-      advanced: 11,
-      expert: 5,
-      intermediate: 4,
-    });
+    const counts = { advanced: 0, expert: 0, intermediate: 0 };
+    for (const level of CRATE_PUSHER_LEVELS) {
+      counts[level.difficulty] += 1;
+    }
+    expect(counts).toEqual({ advanced: 11, expert: 5, intermediate: 4 });
   });
 
   it.each(VERIFIED_SOLUTIONS)("replays the verified solution for $id", ({
@@ -236,20 +102,17 @@ describe("Crate Pusher level catalog", () => {
     id,
     moves,
   }) => {
-    const definition = CRATE_PUSHER_LEVELS.find((level) => level.id === id);
-
+    const definition = CRATE_PUSHER_LEVELS.find((l) => l.id === id);
     expect(definition).toBeDefined();
-
     if (!definition) {
       return;
     }
 
     const level = parseCratePusherLevel(definition.lines);
-    let state = startCratePusher(createCratePusherState(level));
-
-    for (const direction of decodeSolution(moves)) {
-      state = moveCratePusher(state, direction);
-    }
+    const state = decodeDirections(moves).reduce(
+      moveCratePusher,
+      startCratePusher(createCratePusherState(level))
+    );
 
     expect(moves).toHaveLength(expectedMoves);
     expect(state.phase).toBe("won");
@@ -261,19 +124,19 @@ describe("Crate Pusher level catalog", () => {
 
 describe("Crate Pusher shuffle bag", () => {
   it("is deterministic for a seed and changes sequence for another seed", () => {
-    const firstSequence = drawLevelIndexes(404, 40);
-
-    expect(drawLevelIndexes(404, 40)).toEqual(firstSequence);
-    expect(drawLevelIndexes(405, 40)).not.toEqual(firstSequence);
+    const first = drawLevelIndexes(404, 40);
+    expect(drawLevelIndexes(404, 40)).toEqual(first);
+    expect(drawLevelIndexes(405, 40)).not.toEqual(first);
   });
 
   it("draws every level once before repeating", () => {
+    const n = CRATE_PUSHER_LEVELS.length;
     const indexes = drawLevelIndexes(404, 40);
-    const firstCycle = indexes.slice(0, CRATE_PUSHER_LEVELS.length);
-    const secondCycle = indexes.slice(CRATE_PUSHER_LEVELS.length);
+    const firstCycle = indexes.slice(0, n);
+    const secondCycle = indexes.slice(n);
 
-    expect(new Set(firstCycle).size).toBe(CRATE_PUSHER_LEVELS.length);
-    expect(new Set(secondCycle).size).toBe(CRATE_PUSHER_LEVELS.length);
+    expect(new Set(firstCycle).size).toBe(n);
+    expect(new Set(secondCycle).size).toBe(n);
     expect(firstCycle.at(-1)).not.toBe(secondCycle[0]);
   });
 

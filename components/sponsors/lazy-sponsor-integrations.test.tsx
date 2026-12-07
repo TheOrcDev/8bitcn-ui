@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetPageActivityForTests } from "@/lib/page-activity";
+import { stubIntersectionObserver } from "@/lib/test-fixtures/dom";
 
 const mythicRenderMock = vi.fn();
 const claimRenderMock = vi.fn();
@@ -23,56 +24,36 @@ vi.mock("../sponsor-claim", () => ({
 import { LazyMythicSponsor } from "./lazy-mythic-sponsor";
 import { LazySponsorClaim } from "./lazy-sponsor-claim";
 
-const observerCallbacks: IntersectionObserverCallback[] = [];
-const observedElements: Element[] = [];
-const disconnectMock = vi.fn();
+const MYTHIC_PROPS = {
+  alt: "Shadcn Blocks",
+  className: "p-4",
+  height: 250,
+  src: "/sponsors/shadcn-blocks.svg",
+  width: 250,
+} as const;
+
+let io: ReturnType<typeof stubIntersectionObserver>;
 
 function activateAllObservers() {
-  for (const callback of observerCallbacks) {
-    callback(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver
-    );
-  }
-  // Near-viewport loading waits for a real scroll.
+  io.triggerAll(true);
   window.dispatchEvent(new Event("scroll"));
 }
 
 beforeEach(() => {
-  class Observer {
-    constructor(callback: IntersectionObserverCallback) {
-      observerCallbacks.push(callback);
-    }
-    disconnect = disconnectMock;
-    observe = vi.fn((element: Element) => observedElements.push(element));
-    takeRecords = vi.fn();
-    unobserve = vi.fn();
-  }
-  vi.stubGlobal("IntersectionObserver", Observer);
+  io = stubIntersectionObserver();
 });
 
 afterEach(() => {
   cleanup();
   claimRenderMock.mockReset();
-  disconnectMock.mockReset();
   mythicRenderMock.mockReset();
-  observerCallbacks.length = 0;
-  observedElements.length = 0;
   resetPageActivityForTests();
   vi.unstubAllGlobals();
 });
 
 describe("lazy sponsor integrations", () => {
   it("keeps heavy children unloaded and preserves the mythic fallback", () => {
-    render(
-      <LazyMythicSponsor
-        alt="Shadcn Blocks"
-        className="p-4"
-        height={250}
-        src="/sponsors/shadcn-blocks.svg"
-        width={250}
-      />
-    );
+    render(<LazyMythicSponsor {...MYTHIC_PROPS} />);
 
     const fallback = screen.getByRole("img", { name: "Shadcn Blocks" });
     expect(fallback.getAttribute("height")).toBe("250");
@@ -83,15 +64,7 @@ describe("lazy sponsor integrations", () => {
   });
 
   it("loads the foil component once after intersection", async () => {
-    render(
-      <LazyMythicSponsor
-        alt="Shadcn Blocks"
-        className="p-4"
-        height={250}
-        src="/sponsors/shadcn-blocks.svg"
-        width={250}
-      />
-    );
+    render(<LazyMythicSponsor {...MYTHIC_PROPS} />);
     await act(async () => activateAllObservers());
 
     await waitFor(() =>
@@ -126,7 +99,7 @@ describe("lazy sponsor integrations", () => {
     expect(screen.getAllByText("Be here")).toHaveLength(3);
     expect(claimRenderMock).not.toHaveBeenCalled();
     for (const placeholder of screen.getAllByText("Be here")) {
-      expect(observedElements).toContain(placeholder.parentElement);
+      expect(io.observed).toContain(placeholder.parentElement);
     }
     await act(async () => activateAllObservers());
 

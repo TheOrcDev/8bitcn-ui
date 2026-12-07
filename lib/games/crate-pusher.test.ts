@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   createCratePusherState,
-  type Direction,
   formatCratePusherPosition,
   isCratePusherSolved,
   moveCratePusher,
@@ -14,133 +13,75 @@ import {
   startCratePusher,
   undoCratePusher,
 } from "@/lib/games/crate-pusher";
+import {
+  decodeDirections,
+  REGRESSION_LEVEL,
+  REGRESSION_SOLUTION,
+  SINGLE_CRATE_LEVEL,
+} from "@/lib/test-fixtures/games";
 
-const REGRESSION_LEVEL = [
-  "#########",
-  "# . . . #",
-  "#       #",
-  "# $ $ $ #",
-  "#   @   #",
-  "#########",
-] as const;
-
-const SINGLE_CRATE_LEVEL = [
-  "#####",
-  "# . #",
-  "# $ #",
-  "# @ #",
-  "#####",
-] as const;
-
-function position(row: number, column: number): PositionKey {
-  return `${row}:${column}`;
-}
+const pos = (row: number, column: number): PositionKey => `${row}:${column}`;
 
 function createStartedState(lines: readonly string[] = REGRESSION_LEVEL) {
   const level = parseCratePusherLevel(lines);
-
-  return {
-    level,
-    state: startCratePusher(createCratePusherState(level)),
-  };
+  return { level, state: startCratePusher(createCratePusherState(level)) };
 }
 
-function applyMoves(
-  initialState: ReturnType<typeof createCratePusherState>,
-  directions: readonly Direction[]
-) {
-  let state = initialState;
-
-  for (const direction of directions) {
-    state = moveCratePusher(state, direction);
-  }
-
-  return state;
-}
+const INVALID_LEVELS: readonly [string, readonly string[] | string, string][] =
+  [
+    ["too few rows", "####|####|####", "between 4 and 16 rows"],
+    [
+      "too many rows",
+      Array.from({ length: 17 }, () => "####"),
+      "between 4 and 16 rows",
+    ],
+    ["too few columns", "###|###|###|###", "between 4 and 16 columns"],
+    [
+      "too many columns",
+      Array.from({ length: 4 }, () => "#".repeat(17)),
+      "between 4 and 16 columns",
+    ],
+    ["unequal rows", "#####|#@$.#|####|#####", "same length"],
+    [
+      "an unsupported character",
+      "#####|#@x.#|# $ #|#####",
+      'Unsupported crate pusher tile "x"',
+    ],
+    ["a missing player", "#####|# . #|# $ #|#####", "exactly one player"],
+    ["multiple players", "#####|#@@ #|#$. #|#####", "exactly one player"],
+    ["zero crates", "#####|# @ #|# . #|#####", "at least one crate"],
+    [
+      "unequal crate and portal counts",
+      "#####|# @ #|# $ #|#.. #|#####",
+      "equal crate and portal counts",
+    ],
+    ["an open perimeter", "#####|# @ #|#$. #|## ##", "perimeter must be walls"],
+  ];
 
 describe("parseCratePusherLevel", () => {
   it("parses every supported level symbol", () => {
-    const level = parseCratePusherLevel([
-      "######",
-      "# +* #",
-      "#$$$ #",
-      "# .. #",
-      "######",
-    ]);
+    const level = parseCratePusherLevel(
+      "######|# +* #|#$$$ #|# .. #|######".split("|")
+    );
 
     expect(level.rows).toBe(5);
     expect(level.columns).toBe(6);
-    expect(level.initialPlayer).toBe(position(1, 2));
+    expect(level.initialPlayer).toBe(pos(1, 2));
     expect(level.initialCrates).toEqual(
-      new Set([position(1, 3), position(2, 1), position(2, 2), position(2, 3)])
+      new Set([pos(1, 3), pos(2, 1), pos(2, 2), pos(2, 3)])
     );
     expect(level.portals).toEqual(
-      new Set([position(1, 2), position(1, 3), position(3, 2), position(3, 3)])
+      new Set([pos(1, 2), pos(1, 3), pos(3, 2), pos(3, 3)])
     );
-    expect(level.walls.has(position(0, 0))).toBe(true);
-
-    const playerOnFloor = parseCratePusherLevel(SINGLE_CRATE_LEVEL);
-    expect(playerOnFloor.initialPlayer).toBe(position(3, 2));
+    expect(level.walls.has(pos(0, 0))).toBe(true);
+    expect(parseCratePusherLevel(SINGLE_CRATE_LEVEL).initialPlayer).toBe(
+      pos(3, 2)
+    );
   });
 
-  it.each([
-    {
-      expected: "between 4 and 16 rows",
-      level: ["####", "####", "####"],
-      name: "too few rows",
-    },
-    {
-      expected: "between 4 and 16 rows",
-      level: Array.from({ length: 17 }, () => "####"),
-      name: "too many rows",
-    },
-    {
-      expected: "between 4 and 16 columns",
-      level: ["###", "###", "###", "###"],
-      name: "too few columns",
-    },
-    {
-      expected: "between 4 and 16 columns",
-      level: Array.from({ length: 4 }, () => "#".repeat(17)),
-      name: "too many columns",
-    },
-    {
-      expected: "same length",
-      level: ["#####", "#@$.#", "####", "#####"],
-      name: "unequal rows",
-    },
-    {
-      expected: 'Unsupported crate pusher tile "x"',
-      level: ["#####", "#@x.#", "# $ #", "#####"],
-      name: "an unsupported character",
-    },
-    {
-      expected: "exactly one player",
-      level: ["#####", "# . #", "# $ #", "#####"],
-      name: "a missing player",
-    },
-    {
-      expected: "exactly one player",
-      level: ["#####", "#@@ #", "#$. #", "#####"],
-      name: "multiple players",
-    },
-    {
-      expected: "at least one crate",
-      level: ["#####", "# @ #", "# . #", "#####"],
-      name: "zero crates",
-    },
-    {
-      expected: "equal crate and portal counts",
-      level: ["#####", "# @ #", "# $ #", "#.. #", "#####"],
-      name: "unequal crate and portal counts",
-    },
-    {
-      expected: "perimeter must be walls",
-      level: ["#####", "# @ #", "#$. #", "## ##"],
-      name: "an open perimeter",
-    },
-  ])("rejects $name", ({ expected, level }) => {
-    expect(() => parseCratePusherLevel(level)).toThrow(expected);
+  it.each(INVALID_LEVELS)("rejects %s", (_name, level, expected) => {
+    const rows = typeof level === "string" ? level.split("|") : level;
+    expect(() => parseCratePusherLevel(rows)).toThrow(expected);
   });
 });
 
@@ -151,7 +92,7 @@ describe("crate pusher movement", () => {
 
     expect(state.phase).toBe("playing");
     expect(state.announcement).toBe("Shift started. Player row 5 column 5.");
-    expect(walked.player).toBe(position(4, 3));
+    expect(walked.player).toBe(pos(4, 3));
     expect(walked.moves).toBe(1);
     expect(walked.pushes).toBe(0);
     expect(walked.history).toHaveLength(1);
@@ -164,11 +105,7 @@ describe("crate pusher movement", () => {
   it("rejects wall and out-of-bounds movement", () => {
     const { state } = createStartedState();
     const wallBlocked = moveCratePusher(state, "down");
-    const edgeState = {
-      ...state,
-      player: position(0, 1),
-    };
-    const edgeBlocked = moveCratePusher(edgeState, "up");
+    const edgeBlocked = moveCratePusher({ ...state, player: pos(0, 1) }, "up");
 
     expect(wallBlocked.player).toBe(state.player);
     expect(wallBlocked.moves).toBe(0);
@@ -183,9 +120,9 @@ describe("crate pusher movement", () => {
     const initialCrates = new Set(state.crates);
     const pushed = moveCratePusher(state, "up");
 
-    expect(pushed.player).toBe(position(3, 4));
-    expect(pushed.crates.has(position(2, 4))).toBe(true);
-    expect(pushed.crates.has(position(3, 4))).toBe(false);
+    expect(pushed.player).toBe(pos(3, 4));
+    expect(pushed.crates.has(pos(2, 4))).toBe(true);
+    expect(pushed.crates.has(pos(3, 4))).toBe(false);
     expect(pushed.moves).toBe(1);
     expect(pushed.pushes).toBe(1);
     expect(pushed.crates).not.toBe(state.crates);
@@ -194,47 +131,35 @@ describe("crate pusher movement", () => {
   });
 
   it("rejects pushing a crate into a wall or another crate", () => {
-    const intoWall = createStartedState([
-      "#####",
-      "#$@ #",
-      "# . #",
-      "#####",
-    ]).state;
-    const intoCrate = createStartedState([
-      "######",
-      "# .. #",
-      "# $$@#",
-      "#    #",
-      "######",
-    ]).state;
-
-    const wallBlocked = moveCratePusher(intoWall, "left");
-    const crateBlocked = moveCratePusher(intoCrate, "left");
-
-    expect(wallBlocked.moves).toBe(0);
-    expect(wallBlocked.pushes).toBe(0);
-    expect(wallBlocked.announcement).toBe("That crate cannot be pushed.");
-    expect(crateBlocked.moves).toBe(0);
-    expect(crateBlocked.pushes).toBe(0);
-    expect(crateBlocked.announcement).toBe("That crate cannot be pushed.");
+    for (const board of [
+      "#####|#$@ #|# . #|#####",
+      "######|# .. #|# $$@#|#    #|######",
+    ]) {
+      const blocked = moveCratePusher(
+        createStartedState(board.split("|")).state,
+        "left"
+      );
+      expect(blocked.moves).toBe(0);
+      expect(blocked.pushes).toBe(0);
+      expect(blocked.announcement).toBe("That crate cannot be pushed.");
+    }
   });
 
   it("moves crates onto and off portals", () => {
-    const ontoPortal = createStartedState(SINGLE_CRATE_LEVEL).state;
-    const won = moveCratePusher(ontoPortal, "up");
-    const offPortal = createStartedState([
-      "#######",
-      "#     #",
-      "# * . #",
-      "# @ $ #",
-      "#######",
-    ]).state;
-    const movedOff = moveCratePusher(offPortal, "up");
+    const won = moveCratePusher(
+      createStartedState(SINGLE_CRATE_LEVEL).state,
+      "up"
+    );
+    const movedOff = moveCratePusher(
+      createStartedState("#######|#     #|# * . #|# @ $ #|#######".split("|"))
+        .state,
+      "up"
+    );
 
-    expect(won.crates.has(position(1, 2))).toBe(true);
+    expect(won.crates.has(pos(1, 2))).toBe(true);
     expect(won.phase).toBe("won");
-    expect(movedOff.crates.has(position(2, 2))).toBe(false);
-    expect(movedOff.crates.has(position(1, 2))).toBe(true);
+    expect(movedOff.crates.has(pos(2, 2))).toBe(false);
+    expect(movedOff.crates.has(pos(1, 2))).toBe(true);
     expect(movedOff.phase).toBe("playing");
   });
 
@@ -250,27 +175,25 @@ describe("crate pusher movement", () => {
   });
 
   it("freezes movement after victory", () => {
-    const { state } = createStartedState(SINGLE_CRATE_LEVEL);
-    const won = moveCratePusher(state, "up");
-
+    const won = moveCratePusher(
+      createStartedState(SINGLE_CRATE_LEVEL).state,
+      "up"
+    );
     expect(moveCratePusher(won, "left")).toBe(won);
   });
 });
 
 describe("crate pusher history and completion", () => {
   it("undoes a walk, a push, and a winning move", () => {
-    const defaultStarted = createStartedState().state;
-    const walked = moveCratePusher(defaultStarted, "left");
-    const walkUndone = undoCratePusher(walked);
-    const pushed = moveCratePusher(defaultStarted, "up");
-    const pushUndone = undoCratePusher(pushed);
+    const started = createStartedState().state;
+    const walkUndone = undoCratePusher(moveCratePusher(started, "left"));
+    const pushUndone = undoCratePusher(moveCratePusher(started, "up"));
     const winningStarted = createStartedState(SINGLE_CRATE_LEVEL).state;
-    const won = moveCratePusher(winningStarted, "up");
-    const winUndone = undoCratePusher(won);
+    const winUndone = undoCratePusher(moveCratePusher(winningStarted, "up"));
 
-    expect(walkUndone.player).toBe(defaultStarted.player);
+    expect(walkUndone.player).toBe(started.player);
     expect(walkUndone.moves).toBe(0);
-    expect(pushUndone.crates).toEqual(defaultStarted.crates);
+    expect(pushUndone.crates).toEqual(started.crates);
     expect(pushUndone.pushes).toBe(0);
     expect(winUndone.phase).toBe("playing");
     expect(winUndone.crates).toEqual(winningStarted.crates);
@@ -302,9 +225,7 @@ describe("crate pusher history and completion", () => {
   });
 
   it("caps history at 128 successful moves", () => {
-    const { state } = createStartedState();
-    let moved = state;
-
+    let moved = createStartedState().state;
     for (let move = 0; move < 130; move += 1) {
       moved = moveCratePusher(moved, move % 2 === 0 ? "left" : "right");
     }
@@ -316,25 +237,10 @@ describe("crate pusher history and completion", () => {
 
   it("solves the regression board with the exact 16-move sequence", () => {
     const { level, state } = createStartedState();
-    const solution: readonly Direction[] = [
-      "up",
-      "up",
-      "down",
-      "down",
-      "left",
-      "left",
-      "up",
-      "up",
-      "down",
-      "down",
-      "right",
-      "right",
-      "right",
-      "right",
-      "up",
-      "up",
-    ];
-    const solved = applyMoves(state, solution);
+    const solved = decodeDirections(REGRESSION_SOLUTION).reduce(
+      moveCratePusher,
+      state
+    );
 
     expect(isCratePusherSolved(solved, level)).toBe(true);
     expect(solved.phase).toBe("won");
@@ -348,14 +254,12 @@ describe("crate pusher history and completion", () => {
 
 describe("formatCratePusherPosition", () => {
   it("formats zero-based position keys as one-based row and column text", () => {
-    expect(formatCratePusherPosition(position(4, 4))).toBe("row 5 column 5");
+    expect(formatCratePusherPosition(pos(4, 4))).toBe("row 5 column 5");
   });
 
   it("rejects malformed position keys", () => {
-    const malformed = "not-a-position" as PositionKey;
-
-    expect(() => formatCratePusherPosition(malformed)).toThrow(
-      "Invalid crate pusher position"
-    );
+    expect(() =>
+      formatCratePusherPosition("not-a-position" as PositionKey)
+    ).toThrow("Invalid crate pusher position");
   });
 });
