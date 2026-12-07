@@ -18,6 +18,8 @@
     "behaviors:publish": "node scripts/behaviors-publish.mjs",
     "behaviors:repeat": "node scripts/behaviors-repeat.mjs",
     "size:components": "node scripts/component-sizes.mjs",
+    "golden:snapshot": "node scripts/golden/snapshot.mjs",
+    "golden:diff": "node scripts/golden/diff.mjs",
     "check": "ultracite check",
     "fix": "ultracite fix",
     "prepare": "husky",
