@@ -140,21 +140,16 @@ export default function Sponsors() {
             </div>
           </Link>
         ))}
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            className="flex flex-col items-center gap-4"
-            key={`legendary-empty-${i}`}
-          >
-            <LazySponsorClaim
-              className="cursor-pointer"
-              labelClassName="flex size-50 items-center justify-center border-4 border-dashed border-muted-foreground/20"
-              text="Be here"
-              textClassName="retro text-[9px] text-muted-foreground/40"
-              tier="legendary"
-            />
-            <p className="font-bold text-muted-foreground/40 text-sm">?</p>
-          </div>
-        ))}
+        <div className="flex flex-col items-center gap-4">
+          <LazySponsorClaim
+            className="cursor-pointer"
+            labelClassName="flex size-50 items-center justify-center border-4 border-dashed border-muted-foreground/20"
+            text="Be here"
+            textClassName="retro text-[9px] text-muted-foreground/40"
+            tier="legendary"
+          />
+          <p className="font-bold text-muted-foreground/40 text-sm">?</p>
+        </div>
       </div>
 
       <h2 className="font-bold text-xl">Sponsors</h2>
@@ -175,21 +170,16 @@ export default function Sponsors() {
             </div>
           </Link>
         ))}
-        {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div
-            className="flex flex-col items-center gap-3"
-            key={`sponsor-empty-${i}`}
-          >
-            <LazySponsorClaim
-              className="cursor-pointer"
-              labelClassName="flex size-30 items-center justify-center border-4 border-dashed border-muted-foreground/20"
-              text="Be here"
-              textClassName="retro text-[8px] text-muted-foreground/40"
-              tier="regular"
-            />
-            <p className="font-bold text-muted-foreground/40 text-xs">?</p>
-          </div>
-        ))}
+        <div className="flex flex-col items-center gap-3">
+          <LazySponsorClaim
+            className="cursor-pointer"
+            labelClassName="flex size-30 items-center justify-center border-4 border-dashed border-muted-foreground/20"
+            text="Be here"
+            textClassName="retro text-[8px] text-muted-foreground/40"
+            tier="regular"
+          />
+          <p className="font-bold text-muted-foreground/40 text-xs">?</p>
+        </div>
       </div>
 
       <div className="flex flex-col items-center gap-5">
