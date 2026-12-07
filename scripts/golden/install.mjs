@@ -5,19 +5,26 @@
 // init, pinned versions) is made once under $GOLDEN_INSTALL_DIR, default
 // /tmp/8bitcn-golden-install, and copied for every run.
 //
-//   install/files/<path>      every file the add created or changed
-//   install/dependencies.txt  dependency names it added (versions drift)
+//   install/files/<path>      every file the add created or changed, except
+//                             package.json: its ranges resolve to whatever npm
+//                             has that day (names are in dependencies.txt,
+//                             pinned versions in r/*.json)
+//   install/dependencies.txt  dependency names it added
 //   install/tsc.txt           tsc exit code and output
+//
+// The template is built in a private folder and renamed into place, so
+// snapshots running at the same time never see a half-built one.
 import {
   cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 
 import { run as runProcess } from "./process.mjs";
 
@@ -35,7 +42,21 @@ const SKIP = new Set([
   ".next",
   "pnpm-lock.yaml",
   "tsconfig.tsbuildinfo",
+  "package.json",
+  "components.json",
+  ".golden-ready",
 ]);
+
+// Folders this process owns, removed by cleanupInstall() on a signal.
+const owned = new Set();
+
+/** Removes this process's run and template-build folders. */
+export function cleanupInstall() {
+  for (const dir of owned) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  owned.clear();
+}
 
 /** Components, blocks, a game, theme files and a Radix version. */
 export const INSTALL_ITEMS = [
@@ -68,18 +89,42 @@ async function run(command, args, cwd, log) {
   return result;
 }
 
+const templateReady = () => existsSync(join(templateDir, ".golden-ready"));
+
 async function ensureTemplate(log) {
-  if (existsSync(join(templateDir, ".golden-ready"))) {
+  if (templateReady()) {
     return;
   }
-  rmSync(templateDir, { recursive: true, force: true });
-  mkdirSync(installDir, { recursive: true });
+  // Same folder name as the final one, so create-next-app names the package
+  // the same; only the parent is private to this process.
+  const buildRoot = join(installDir, `build-${process.pid}`);
+  const building = join(buildRoot, basename(templateDir));
+  owned.add(buildRoot);
+  rmSync(buildRoot, { recursive: true, force: true });
+  mkdirSync(buildRoot, { recursive: true });
+  try {
+    await buildTemplate(building, buildRoot, log);
+    try {
+      renameSync(building, templateDir);
+    } catch (error) {
+      // Another snapshot finished first: use its template.
+      if (!templateReady()) {
+        throw error;
+      }
+    }
+  } finally {
+    rmSync(buildRoot, { recursive: true, force: true });
+    owned.delete(buildRoot);
+  }
+}
+
+async function buildTemplate(dir, cwd, log) {
   const create = await run(
     "pnpm",
     [
       "dlx",
       `create-next-app@${NEXT_VERSION}`,
-      templateDir,
+      dir,
       "--ts",
       "--tailwind",
       "--app",
@@ -94,7 +139,7 @@ async function ensureTemplate(log) {
       "--no-agents-md",
       "--yes",
     ],
-    installDir,
+    cwd,
     log
   );
   if (create.status !== 0) {
@@ -103,13 +148,13 @@ async function ensureTemplate(log) {
   const init = await run(
     "pnpm",
     ["dlx", `shadcn@${SHADCN_VERSION}`, "init", "--defaults", "--yes"],
-    templateDir,
+    dir,
     log
   );
   if (init.status !== 0) {
     throw new Error(`shadcn init failed (exit ${init.status})`);
   }
-  writeFileSync(join(templateDir, ".golden-ready"), "");
+  writeFileSync(join(dir, ".golden-ready"), "");
 }
 
 /** Project files, relative, without dependencies and build output. */
@@ -130,6 +175,7 @@ const dependencyNames = (dir) => {
 export async function captureInstall({ base, save, errors, log }) {
   await ensureTemplate(log);
   const workDir = join(installDir, `run-${process.pid}`);
+  owned.add(workDir);
   rmSync(workDir, { recursive: true, force: true });
   cpSync(templateDir, workDir, { recursive: true, verbatimSymlinks: true });
   try {
@@ -159,9 +205,6 @@ export async function captureInstall({ base, save, errors, log }) {
     for (const path of projectFiles(workDir)) {
       const after = readFileSync(join(workDir, path));
       const beforeFile = join(templateDir, path);
-      if (path === ".golden-ready" || path === "components.json") {
-        continue;
-      }
       if (!(existsSync(beforeFile) && readFileSync(beforeFile).equals(after))) {
         save(`install/files/${path}`, after);
       }
@@ -187,5 +230,6 @@ export async function captureInstall({ base, save, errors, log }) {
     }
   } finally {
     rmSync(workDir, { recursive: true, force: true });
+    owned.delete(workDir);
   }
 }

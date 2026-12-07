@@ -56,10 +56,24 @@ function pageSetup() {
   };
 }
 
+const openBrowsers = new Set();
+
+/** Closes any browser still open; for signal handlers. */
+export async function closeBrowsers() {
+  await Promise.all([...openBrowsers].map((browser) => browser.close()));
+  openBrowsers.clear();
+}
+
 /** Theme ids from lib/themes.ts, in declaration order. */
 export function themeIds(themesSource) {
   const block = THEME_BLOCK.exec(themesSource)?.[1] ?? "";
-  return [...block.matchAll(THEME_VALUE)].map(([, id]) => id);
+  const ids = [...block.matchAll(THEME_VALUE)].map(([, id]) => id);
+  if (ids.length === 0) {
+    throw new Error(
+      'no themes found in lib/themes.ts (expected `export const Theme = { Name: "id", … } as const`): update themeIds() in scripts/golden/browser.mjs'
+    );
+  }
+  return ids;
 }
 
 async function openPage(browser, { origin, viewport, mode }) {
@@ -72,6 +86,11 @@ async function openPage(browser, { origin, viewport, mode }) {
   await context.route(
     (url) => url.origin !== origin,
     (route) => route.abort()
+  );
+  // The header's star count would call GitHub on every page load (rate
+  // limits) and could land after the mask; answer it like a failed fetch.
+  await context.route(`${origin}/api/github-stars`, (route) =>
+    route.fulfill({ json: { stars: null } })
   );
   // Timers, rAF and Date run on a paused fake clock that only moves in the
   // fixed steps below, so timer-driven UI (blinking text, progress bars,
@@ -213,7 +232,9 @@ function screenJobs(c) {
 }
 
 function mobileMenuJobs(c) {
-  return MODES.map((mode) => [
+  // The DOM is captured in light; dark is only needed for screenshots.
+  const modes = c.parts.screens ? MODES : ["light"];
+  return modes.map((mode) => [
     `mobile menu ${mode}`,
     () =>
       c.withPage({ viewport: MOBILE, mode }, async (page) => {
@@ -290,7 +311,14 @@ export async function captureBrowser({
   errors,
 }) {
   const { origin } = new URL(base);
-  const browser = await chromium.launch();
+  // snapshot.mjs handles signals (it closes this browser, then cleans up),
+  // so Playwright must not exit the process on its own.
+  const browser = await chromium.launch({
+    handleSIGINT: false,
+    handleSIGTERM: false,
+    handleSIGHUP: false,
+  });
+  openBrowsers.add(browser);
   const c = {
     base,
     paths,
@@ -324,6 +352,7 @@ export async function captureBrowser({
       }
     });
   } finally {
+    openBrowsers.delete(browser);
     await browser.close();
   }
   return jobs.length;

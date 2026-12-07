@@ -113,14 +113,17 @@ M screens/1440-light/docs/components/button.png 312 px (0.02%) in 40x8 at 610,40
 ## Allow-list
 
 Put expected differences in `golden-diffs.md`. The diff reads `./golden-diffs.md`
-when it exists, or the file given with `--allow <file>`. Each entry is a list item
-with a path glob and a reason:
+when it exists, or the file given with `--allow <file>`; a missing file is an
+error (exit 2). A rule is a list item with the change kinds it covers (`A`
+added, `M` modified, `D` deleted, combinable as `MD`), a backticked path
+glob, a separator (`—`, `–`, `:` or `-`) and a reason:
 
 ```markdown
-- `html/docs/components/*.html` — M8 merges the sidebars; class order changes
-- `r/radix/**`: D1 retires the Radix versions
+- M `html/docs/components/*.html` — M8 merges the sidebars; class order changes
+- D `r/radix/**`: D1 retires the Radix versions
 ```
 
-`*` matches within a path segment and `**` across segments. A difference
-matched by an entry doesn't fail the diff, and the output lists each entry
-with how many files it covered. An entry without a reason is an error.
+- `*` matches within a path segment and `**` across segments. The first segment must be literal (`html/…`, `r/…`), so no rule can cover the whole snapshot.
+- A rule allows only the kinds it names, so a modify rule never hides a deletion.
+- Bullets that don't start with a kind are notes and are ignored. A line that starts like a rule but doesn't parse, for example one with no separator or reason, is an error.
+- The summary line splits unexplained and allowed changes into A/M/D, and each rule prints how many files of each kind it covered.

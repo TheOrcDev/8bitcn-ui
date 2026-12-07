@@ -126,13 +126,28 @@ export async function startServer({ appDir, port, logFile }) {
     { cwd: appDir, stdio: ["ignore", log, log], detached: true }
   );
   live.add(child);
+  let spawnError = null;
+  child.once("error", (error) => {
+    spawnError = error;
+  });
+  let closed = false;
   const stop = async () => {
-    await stopChild(child);
-    closeSync(log);
+    if (!spawnError) {
+      await stopChild(child);
+    }
+    live.delete(child);
+    if (!closed) {
+      closed = true;
+      closeSync(log);
+    }
   };
 
   const deadline = Date.now() + READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
+    if (spawnError) {
+      await stop();
+      throw new Error(`could not start next: ${spawnError.message}`);
+    }
     if (child.exitCode !== null || child.signalCode !== null) {
       await stop();
       const tail = readFileSync(logFile, "utf8").trim().split("\n").slice(-5);

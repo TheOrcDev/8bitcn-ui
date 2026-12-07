@@ -12,7 +12,8 @@
 //   pnpm golden:diff <a> <b> --images <dir>   where pixel-diff PNGs go
 //
 // ./golden-diffs.md is used when it exists and --allow isn't given
-// (--no-allow turns that off). See scripts/golden/allow.mjs for the format.
+// (--no-allow turns that off). Rules name the kinds they allow (A, M, D);
+// see scripts/golden/allow.mjs for the format.
 //
 // Only the parts both snapshots captured are compared. Screenshots (screens/,
 // themes/) compare only between snapshots taken on the same machine.
@@ -116,6 +117,13 @@ for (const part of HOST_BOUND) {
   }
 }
 
+const allowIndex = argv.indexOf("--allow");
+if (
+  allowIndex !== -1 &&
+  (argv[allowIndex + 1] === undefined || argv[allowIndex + 1].startsWith("--"))
+) {
+  fail("--allow needs a file");
+}
 const allowFile =
   argValue(argv, "--allow") ??
   (argv.includes("--no-allow") || !existsSync("golden-diffs.md")
@@ -287,12 +295,18 @@ const filesB = new Set(listFiles(dirB));
 const all = [...new Set([...filesA, ...filesB])].sort();
 const unexplained = [];
 const byGroup = {};
-const allowed = [];
+const kindCounts = () => ({ A: 0, M: 0, D: 0 });
+const unexplainedKinds = kindCounts();
+const allowedKinds = kindCounts();
+const kinds = (counts) => `A ${counts.A}, M ${counts.M}, D ${counts.D}`;
+let allowedCount = 0;
 let registryChanged = false;
 
 for (const path of all) {
   let entry;
+  let kind = "M";
   if (!filesA.has(path)) {
+    kind = "A";
     entry = () => [`A ${path}`];
   } else if (filesB.has(path)) {
     const bufA = readFileSync(join(dirA, path));
@@ -307,31 +321,36 @@ for (const path of all) {
     }
     entry = () => summary;
   } else {
+    kind = "D";
     entry = () => [`D ${path}`];
   }
   if (path.startsWith("r/")) {
     registryChanged = true;
   }
-  const reason = allowedBy(allow.entries, path);
-  if (reason) {
-    allowed.push(path);
+  if (allowedBy(allow.entries, path, kind)) {
+    allowedKinds[kind] += 1;
+    allowedCount += 1;
     continue;
   }
+  unexplainedKinds[kind] += 1;
   const group = path.split("/")[0];
   byGroup[group] = (byGroup[group] ?? 0) + 1;
   unexplained.push(entry);
 }
 
 console.log(
-  `golden diff ${nameA} → ${nameB} [${[...shared].join(", ")}]: ${all.length} files, ${unexplained.length} unexplained, ${allowed.length} allowed`
+  `golden diff ${nameA} → ${nameB} [${[...shared].join(", ")}]: ${all.length} files, ${unexplained.length} unexplained (${kinds(unexplainedKinds)}), ${allowedCount} allowed (${kinds(allowedKinds)})`
 );
 for (const note of notes) {
   console.log(note);
 }
 if (allowFile) {
   for (const entry of allow.entries) {
-    const state = entry.used === 0 ? "unused" : `${entry.used} file(s)`;
-    console.log(`allowed \`${entry.glob}\` (${state}): ${entry.reason}`);
+    const total = entry.used.A + entry.used.M + entry.used.D;
+    const state = total === 0 ? "unused" : kinds(entry.used);
+    console.log(
+      `allowed ${[...entry.kinds].join("")} \`${entry.glob}\` (${state}): ${entry.reason}`
+    );
   }
 }
 if (

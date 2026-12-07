@@ -41,9 +41,9 @@ import { hostname, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { captureBrowser, themeIds } from "./browser.mjs";
+import { captureBrowser, closeBrowsers, themeIds } from "./browser.mjs";
 import { copyPageProps } from "./flight.mjs";
-import { captureInstall } from "./install.mjs";
+import { captureInstall, cleanupInstall } from "./install.mjs";
 import { normalizeHtml, pagePath } from "./normalize.mjs";
 import { run, startServer, stopAll } from "./process.mjs";
 import {
@@ -150,7 +150,13 @@ const counts = {};
 const errors = [];
 const responses = [];
 
+// Set by a signal: from then on only the signal handler acts.
+let interrupted = false;
+
 function save(relPath, data) {
+  if (interrupted) {
+    return;
+  }
   const file = join(workDir, relPath);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, data);
@@ -163,7 +169,10 @@ for (const [signal, code] of [
   ["SIGTERM", 143],
 ]) {
   process.on(signal, async () => {
-    await stopAll();
+    interrupted = true;
+    await Promise.allSettled([stopAll(), closeBrowsers()]);
+    cleanupInstall();
+    rmSync(workDir, { recursive: true, force: true });
     process.exit(code);
   });
 }
@@ -547,6 +556,9 @@ async function main() {
   } finally {
     await server?.stop();
   }
+  if (interrupted) {
+    return;
+  }
 
   const buildIdFile = join(appDir, ".next/BUILD_ID");
   const meta = {
@@ -585,7 +597,11 @@ async function main() {
 }
 
 main().catch(async (error) => {
-  await stopAll();
+  if (interrupted) {
+    return;
+  }
+  await Promise.allSettled([stopAll(), closeBrowsers()]);
+  cleanupInstall();
   console.error(error.message ?? error);
   console.error(`partial output kept at ${workDir}`);
   process.exit(1);
