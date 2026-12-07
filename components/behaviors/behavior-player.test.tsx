@@ -5,6 +5,7 @@ import type { PlayerApi } from "@/components/behaviors/behavior-player";
 import { holdWhilePaused, wait } from "@/components/behaviors/player-timing";
 import { RunAborted } from "@/lib/behaviors/run";
 import type { BehaviorSpec, SpecResult } from "@/lib/behaviors/types";
+import { stubMatchMedia } from "@/lib/test-fixtures/dom";
 
 const spec: BehaviorSpec = {
   item: "demo",
@@ -74,7 +75,8 @@ function deferred() {
   return { promise, resolve };
 }
 
-/** A runBehaviors that runs until its signal aborts. */
+const tick = (ms = 0) => new Promise((done) => setTimeout(done, ms));
+
 function runUntilAborted({ signal }: { signal: AbortSignal }) {
   return new Promise((_, reject) => {
     signal.addEventListener("abort", () => reject(new RunAborted()), {
@@ -103,17 +105,36 @@ function mountPlayer(remount: () => Promise<void>) {
       title="Demo"
     />
   );
-  const player = () => {
-    if (!api) {
-      throw new Error("The player isn't ready");
-    }
-    return api;
+  return {
+    player: () => {
+      if (!api) {
+        throw new Error("The player isn't ready");
+      }
+      return api;
+    },
+    state: () =>
+      document
+        .querySelector("[data-behavior-player]")
+        ?.getAttribute("data-state"),
   };
-  const state = () =>
-    document
-      .querySelector("[data-behavior-player]")
-      ?.getAttribute("data-state");
-  return { player, state };
+}
+
+async function startClosingPause(player: () => PlayerApi) {
+  let run: Promise<SpecResult> | undefined;
+  act(() => {
+    run = player().play({ visual: false });
+  });
+  const settled = run?.catch((error: unknown) => error);
+  await act(() => tick(50));
+  return { settled };
+}
+
+async function expectAborted(settled: Promise<unknown> | undefined) {
+  let error: unknown;
+  await act(async () => {
+    error = await settled;
+  });
+  expect(error).toBeInstanceOf(RunAborted);
 }
 
 beforeEach(() => {
@@ -122,12 +143,7 @@ beforeEach(() => {
     id += 1;
     return id;
   });
-  window.matchMedia = ((query: string) => ({
-    matches: false,
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  })) as unknown as typeof window.matchMedia;
+  stubMatchMedia();
 });
 
 afterEach(() => {
@@ -135,33 +151,43 @@ afterEach(() => {
   document.body.innerHTML = "";
   vi.clearAllMocks();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("player timing", () => {
-  it("wait rejects at once on a run that already stopped", async () => {
-    vi.useFakeTimers();
+  it.each([
+    [
+      "wait",
+      async (signal: AbortSignal) => {
+        vi.useFakeTimers();
+        const settled = vi.fn();
+        wait(1600, signal).then(
+          () => settled("resolved"),
+          (error) => settled(error)
+        );
+        await vi.advanceTimersByTimeAsync(0);
+        return settled;
+      },
+    ],
+    [
+      "holdWhilePaused",
+      async (signal: AbortSignal) => {
+        const settled = vi.fn();
+        holdWhilePaused(true, signal, () => undefined).then(
+          () => settled("resolved"),
+          (error) => settled(error)
+        );
+        await Promise.resolve();
+        await Promise.resolve();
+        return settled;
+      },
+    ],
+  ])("%s rejects at once on a run that already stopped", async (_name, run) => {
     const controller = new AbortController();
     controller.abort();
-    const settled = vi.fn();
-    wait(1600, controller.signal).then(
-      () => settled("resolved"),
-      (error) => settled(error)
+    expect(await run(controller.signal)).toHaveBeenCalledWith(
+      expect.any(RunAborted)
     );
-    await vi.advanceTimersByTimeAsync(0);
-    expect(settled).toHaveBeenCalledWith(expect.any(RunAborted));
-  });
-
-  it("holdWhilePaused rejects at once on a run that already stopped", async () => {
-    const controller = new AbortController();
-    controller.abort();
-    const settled = vi.fn();
-    holdWhilePaused(true, controller.signal, () => undefined).then(
-      () => settled("resolved"),
-      (error) => settled(error)
-    );
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(settled).toHaveBeenCalledWith(expect.any(RunAborted));
   });
 });
 
@@ -169,13 +195,8 @@ describe("BehaviorPlayer runs", () => {
   it("a run replaced while it prepares never starts", async () => {
     const remounts = [deferred(), deferred()];
     let call = 0;
-    const remount = () => {
-      const next = remounts[call];
-      call += 1;
-      return next.promise;
-    };
     mocks.runBehaviors.mockImplementation(runUntilAborted);
-    const { player } = mountPlayer(remount);
+    const { player } = mountPlayer(() => remounts[call++].promise);
 
     let first: Promise<SpecResult> | undefined;
     act(() => {
@@ -190,17 +211,15 @@ describe("BehaviorPlayer runs", () => {
 
     await act(async () => {
       remounts[1].resolve();
-      await new Promise((done) => setTimeout(done, 0));
+      await tick();
     });
     expect(mocks.begin).toHaveBeenCalledTimes(1);
     expect(mocks.runBehaviors).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       remounts[0].resolve();
-      await new Promise((done) => setTimeout(done, 0));
+      await tick();
     });
-    // The first run's late prepare must not start visuals over the second
-    // run's, nor run its behaviors.
     expect(mocks.begin).toHaveBeenCalledTimes(1);
     expect(mocks.end).not.toHaveBeenCalled();
     expect(mocks.runBehaviors).toHaveBeenCalledTimes(1);
@@ -210,26 +229,13 @@ describe("BehaviorPlayer runs", () => {
   it("stopping during the pause after a run shows Stopped, not done", async () => {
     mocks.runBehaviors.mockResolvedValue(result);
     const { player, state } = mountPlayer(() => Promise.resolve());
-
-    let run: Promise<SpecResult> | undefined;
-    act(() => {
-      run = player().play({ visual: false });
-    });
-    const settled = run?.catch((error: unknown) => error);
-    // Let the run reach its closing pause (900 ms at 1×).
-    await act(async () => {
-      await new Promise((done) => setTimeout(done, 50));
-    });
+    const { settled } = await startClosingPause(player);
     expect(mocks.runBehaviors).toHaveBeenCalledTimes(1);
 
     act(() => {
       screen.getByRole("button", { name: "Close the behavior player" }).click();
     });
-    let error: unknown;
-    await act(async () => {
-      error = await settled;
-    });
-    expect(error).toBeInstanceOf(RunAborted);
+    await expectAborted(settled);
     expect(state()).toBe("stopped");
   });
 
@@ -237,31 +243,18 @@ describe("BehaviorPlayer runs", () => {
     mocks.runBehaviors.mockResolvedValueOnce(result);
     const pending = deferred();
     let call = 0;
-    const remount = () => {
+    const { player, state } = mountPlayer(() => {
       call += 1;
       return call === 1 ? Promise.resolve() : pending.promise;
-    };
-    const { player, state } = mountPlayer(remount);
-
-    let run: Promise<SpecResult> | undefined;
-    act(() => {
-      run = player().play({ visual: false });
     });
-    const settled = run?.catch((error: unknown) => error);
-    await act(async () => {
-      await new Promise((done) => setTimeout(done, 50));
-    });
+    const { settled } = await startClosingPause(player);
 
     act(() => {
       player()
         .play({ visual: false })
         .catch(() => undefined);
     });
-    let error: unknown;
-    await act(async () => {
-      error = await settled;
-    });
-    expect(error).toBeInstanceOf(RunAborted);
+    await expectAborted(settled);
     expect(state()).toBe("running");
   });
 });

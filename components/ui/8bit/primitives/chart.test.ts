@@ -1,11 +1,11 @@
-import { checkServer, mount } from "@ui-sdk/core/testing";
-import { afterEach, describe, expect, it } from "vitest";
+import { checkServer } from "@ui-sdk/core/testing";
+import { describe, expect, it } from "vitest";
 
 import {
-  type ChartOptions,
   chart,
   describeChartPoint,
 } from "@/components/ui/8bit/primitives/chart";
+import { createPrimitiveHarness } from "@/lib/test-fixtures/primitives";
 
 const DATA = [
   { month: "January", desktop: 186, mobile: 80 },
@@ -19,33 +19,25 @@ const CONFIG = {
 };
 
 const MARKUP = `<root aria-label="Visitors by month"></root>`;
-
-type Mounted = ReturnType<typeof mount<typeof chart>>;
-
-let mounted: Mounted | undefined;
-
-function render(options: ChartOptions = { config: CONFIG, data: DATA }) {
-  mounted = mount(chart, options, MARKUP);
-  return mounted;
-}
-
-afterEach(() => {
-  mounted?.unmount();
-  mounted = undefined;
+const render = createPrimitiveHarness(chart, MARKUP, {
+  config: CONFIG,
+  data: DATA,
 });
 
 describe("chart primitive", () => {
   it("renders a named figure on the server", () => {
     const html = checkServer(chart, { config: CONFIG, data: DATA }, MARKUP);
-
-    expect(html).toContain('data-slot="chart"');
-    expect(html).toContain('role="figure"');
-    expect(html).toContain('aria-label="Visitors by month"');
+    for (const snippet of [
+      'data-slot="chart"',
+      'role="figure"',
+      'aria-label="Visitors by month"',
+    ]) {
+      expect(html).toContain(snippet);
+    }
   });
 
   it("exposes its series and points from the config and the rows", () => {
     const view = render();
-
     expect(view.state.series).toEqual([
       { key: "desktop", label: "Desktop" },
       { key: "mobile", label: "Mobile" },
@@ -78,7 +70,6 @@ describe("chart primitive", () => {
 
   it("refuses points it doesn't have", () => {
     const view = render();
-
     expect(() => view.api.highlight(3)).toThrow(
       "No point 3. Points: 0 January, 1 February, 2 March."
     );
@@ -89,22 +80,15 @@ describe("chart primitive", () => {
   it("clears the highlight", () => {
     const view = render();
     view.api.highlight(0);
-
     view.api.clear();
-
     expect(view.state).toMatchObject({ highlighted: null, tooltip: null });
     expect(view.root.hasAttribute("data-highlighted")).toBe(false);
   });
 
   it("falls back to every numeric field without a config", () => {
     const view = render({ data: DATA });
-
-    expect(view.state.series.map((entry) => entry.key)).toEqual([
-      "desktop",
-      "mobile",
-    ]);
+    expect(view.state.series.map((e) => e.key)).toEqual(["desktop", "mobile"]);
     view.unmount();
-
     expect(() => render({}).api.highlight(0)).toThrow("no points");
   });
 

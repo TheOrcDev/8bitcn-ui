@@ -1,25 +1,15 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import usage from "@/docs/agent-guide/usage.json";
+import {
+  registryItems as items,
+  readRepoFileOrEmpty,
+} from "@/lib/test-fixtures/registry";
 import pkg from "@/package.json";
-import registry from "@/registry.json";
 
-// registry.json is edited by hand. These are the rules its items follow, so
-// an edit that forgets one fails here (lib/registry-imports.test.ts covers
-// the files and packages an item's imports need).
-
-interface Item {
-  css?: Record<string, unknown>;
-  dependencies?: string[];
-  docs?: string;
-  files: { path: string; target?: string; type: string }[];
-  name: string;
-}
-
-const items = registry.items as Item[];
 const UI_SDK_IMPORT = /from\s+["']@ui-sdk\/(?:react|core)[/"']/;
 const UI_SDK_PACKAGES = ["@ui-sdk/react", "@ui-sdk/core"] as const;
 const LAYER_CSS = {
@@ -35,14 +25,12 @@ const GUIDE = {
   target: "components/ui/8bit/AGENTS.md",
 };
 const LINE_BREAK_INDENT = /\n\s*/g;
-const components = usage.components as Record<string, { use: string }>;
+const components = usage.components as Record<
+  string,
+  { also?: string[]; use: string }
+>;
 const componentPath = (name: string) => `components/ui/8bit/${name}.tsx`;
 const headered = new Set(Object.keys(components).map(componentPath));
-
-function source(path: string) {
-  const full = join(process.cwd(), path);
-  return existsSync(full) ? readFileSync(full, "utf8") : "";
-}
 
 describe("registry.json items", () => {
   it("list every file they ship, under a unique name", () => {
@@ -63,7 +51,7 @@ describe("registry.json items", () => {
     );
     for (const item of items) {
       const uiSdk = item.files.some((file) =>
-        UI_SDK_IMPORT.test(source(file.path))
+        UI_SDK_IMPORT.test(readRepoFileOrEmpty(file.path))
       );
       const listed = (item.dependencies ?? []).filter((spec) =>
         UI_SDK_PACKAGES.some(
@@ -101,8 +89,7 @@ describe("registry.json items", () => {
   });
 
   it("install every file a usage example imports, as its own item", () => {
-    const usage = components as Record<string, { also?: string[] }>;
-    for (const [name, entry] of Object.entries(usage)) {
+    for (const [name, entry] of Object.entries(components)) {
       for (const other of [name, ...(entry.also ?? [])]) {
         const own = items.find((item) => item.name === other);
         expect(

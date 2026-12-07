@@ -6,18 +6,14 @@ vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
 
 import { buildPackage } from "@/lib/package";
 import { radixItemNames, registryItemName } from "@/lib/registry-variants";
+import { registryItems } from "@/lib/test-fixtures/registry";
 import { withoutUsageHeader } from "@/lib/usage-header";
-import registry from "@/registry.json";
-
-// What `shadcn add` receives for every item and every Radix UI version must
-// install without a missing package or a missing file.
 
 const IMPORT_SPEC = /(?:from\s+|import\s*\(?\s*)["']([^"']+)["']/g;
 const SOURCE_FILE = /\.(?:tsx?|jsx?)$/;
 const LOCAL_SPEC = /^(?:\.|\/|@\/|~\/|node:|#)/;
 const EIGHT_BIT_ALIAS = "@/components/ui/8bit/";
 const RESOLVE_SUFFIXES = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx"];
-/** Packages every React project already has. */
 const PROVIDED = new Set(["react", "react-dom", "next"]);
 
 function packageOf(spec: string): string {
@@ -31,8 +27,8 @@ function depName(spec: string): string {
 }
 
 const names = [
-  ...registry.items.map((item) => item.name),
-  ...radixItemNames(registry.items).map((name) =>
+  ...registryItems.map((item) => item.name),
+  ...radixItemNames(registryItems).map((name) =>
     registryItemName(name, "radix")
   ),
 ];
@@ -50,9 +46,7 @@ describe("served registry items", () => {
     for (const name of names) {
       const pkg = await served(name);
       const listed = new Set((pkg.dependencies ?? []).map(depName));
-      for (const file of pkg.files.filter((entry) =>
-        SOURCE_FILE.test(entry.path)
-      )) {
+      for (const file of pkg.files.filter((e) => SOURCE_FILE.test(e.path))) {
         for (const [, spec] of withoutUsageHeader(file.content).matchAll(
           IMPORT_SPEC
         )) {
@@ -71,13 +65,8 @@ describe("served registry items", () => {
   it("ship every 8bit file and stylesheet their files import", async () => {
     for (const name of names) {
       const pkg = await served(name);
-      const shipped = new Set(
-        pkg.files.map((file) => file.target ?? file.path)
-      );
-      for (const file of pkg.files) {
-        if (!SOURCE_FILE.test(file.path)) {
-          continue;
-        }
+      const shipped = new Set(pkg.files.map((f) => f.target ?? f.path));
+      for (const file of pkg.files.filter((e) => SOURCE_FILE.test(e.path))) {
         const from = file.target ?? file.path;
         for (const [, spec] of withoutUsageHeader(file.content).matchAll(
           IMPORT_SPEC
@@ -88,8 +77,6 @@ describe("served registry items", () => {
           } else if (spec.startsWith(EIGHT_BIT_ALIAS)) {
             base = spec.slice(2);
           }
-          // Relative paths that leave the item (../../../lib/utils) name the
-          // project's own files.
           if (!base?.startsWith("components/ui/8bit/")) {
             continue;
           }

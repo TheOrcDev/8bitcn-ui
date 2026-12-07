@@ -18,60 +18,61 @@ import {
 
 const NO_INPUT = { left: false, pointerX: null, right: false };
 
+function playingState() {
+  const state = createBrickBreakerState();
+  startBrickBreaker(state);
+  launchBrickBreakerBall(state);
+  return state;
+}
+
+function aimBelowBrick(
+  state: ReturnType<typeof createBrickBreakerState>,
+  brick: ReturnType<typeof createBrickPattern404>[number],
+  offsetY: number
+) {
+  Object.assign(state.ball, {
+    x: brick.x + brick.width / 2,
+    y: brick.y + brick.height + state.ball.radius + offsetY,
+    vx: 0,
+    vy: -200,
+  });
+}
+
 describe("createBrickPattern404", () => {
   it("creates a centered 30-brick wall that reads 404", () => {
     const bricks = createBrickPattern404();
-
     expect(bricks).toHaveLength(30);
-    expect(bricks.every((brick) => brick.active)).toBe(true);
-    expect(new Set(bricks.map((brick) => brick.id)).size).toBe(30);
-    expect(Math.min(...bricks.map((brick) => brick.x))).toBe(70);
-    expect(Math.max(...bricks.map((brick) => brick.x + brick.width))).toBe(410);
+    expect(bricks.every((b) => b.active)).toBe(true);
+    expect(new Set(bricks.map((b) => b.id)).size).toBe(30);
+    expect(Math.min(...bricks.map((b) => b.x))).toBe(70);
+    expect(Math.max(...bricks.map((b) => b.x + b.width))).toBe(410);
   });
 });
 
 describe("brick collisions", () => {
   it("resolves the earliest active brick and reflects the collision normal", () => {
     const state = createBrickBreakerState();
-    const brick = state.bricks[0];
-    const { ball } = state;
-    const previousX = brick.x + brick.width / 2;
-    const previousY = brick.y + brick.height + ball.radius + 2;
+    const [brick] = state.bricks;
+    const prevX = brick.x + brick.width / 2;
+    const prevY = brick.y + brick.height + state.ball.radius + 2;
+    aimBelowBrick(state, brick, -2);
 
-    ball.x = previousX;
-    ball.y = previousY - 4;
-    ball.vx = 0;
-    ball.vy = -200;
-
-    const hit = resolveBrickBreakerBrick(
-      ball,
-      state.bricks,
-      previousX,
-      previousY
-    );
-
-    expect(hit?.id).toBe(brick.id);
+    expect(
+      resolveBrickBreakerBrick(state.ball, state.bricks, prevX, prevY)?.id
+    ).toBe(brick.id);
     expect(brick.active).toBe(false);
-    expect(ball.vy).toBeGreaterThan(0);
+    expect(state.ball.vy).toBeGreaterThan(0);
   });
 
   it("scores a destroyed brick exactly once through the game interface", () => {
-    const state = createBrickBreakerState();
-    startBrickBreaker(state);
-    launchBrickBreakerBall(state);
-    const brick = state.bricks[0];
-    state.ball.x = brick.x + brick.width / 2;
-    state.ball.y = brick.y + brick.height + state.ball.radius + 1;
-    state.ball.vx = 0;
-    state.ball.vy = -200;
+    const state = playingState();
+    const [brick] = state.bricks;
+    aimBelowBrick(state, brick, 1);
 
-    const firstEvents = advanceBrickBreaker(state, NO_INPUT, 1 / 60);
-    const secondEvents = advanceBrickBreaker(state, NO_INPUT, 1 / 60);
-
-    expect(firstEvents).toEqual([
+    expect(advanceBrickBreaker(state, NO_INPUT, 1 / 60)).toEqual([
       { brickId: brick.id, type: "brick-destroyed" },
     ]);
-    expect(secondEvents).toEqual([]);
+    expect(advanceBrickBreaker(state, NO_INPUT, 1 / 60)).toEqual([]);
     expect(state.score).toBe(10);
     expect(state.destroyedBricks).toBe(1);
   });
@@ -79,48 +80,32 @@ describe("brick collisions", () => {
   it("breaks exact collision ties by brick id", () => {
     const state = createBrickBreakerState();
     const [template] = state.bricks;
-    const tiedBricks = [
+    const tied = [
       { ...template, id: "brick-b" },
       { ...template, id: "brick-a" },
     ];
-    const previousX = template.x + template.width / 2;
-    const previousY = template.y + template.height + state.ball.radius + 2;
-    state.ball.x = previousX;
-    state.ball.y = previousY - 4;
-    state.ball.vy = -200;
+    const prevX = template.x + template.width / 2;
+    const prevY = template.y + template.height + state.ball.radius + 2;
+    aimBelowBrick(state, template, -2);
 
-    const hit = resolveBrickBreakerBrick(
-      state.ball,
-      tiedBricks,
-      previousX,
-      previousY
+    expect(resolveBrickBreakerBrick(state.ball, tied, prevX, prevY)?.id).toBe(
+      "brick-a"
     );
-
-    expect(hit?.id).toBe("brick-a");
-    expect(tiedBricks.find((brick) => brick.id === "brick-b")?.active).toBe(
-      true
-    );
+    expect(tied.find((b) => b.id === "brick-b")?.active).toBe(true);
   });
 
   it("adds the route-restored bonus and wins at exactly 404", () => {
-    const state = createBrickBreakerState();
-    startBrickBreaker(state);
-    launchBrickBreakerBall(state);
+    const state = playingState();
     for (const brick of state.bricks) {
       brick.active = false;
     }
-    const lastBrick = state.bricks[0];
+    const [lastBrick] = state.bricks;
     lastBrick.active = true;
     state.destroyedBricks = 29;
     state.score = 290;
-    state.ball.x = lastBrick.x + lastBrick.width / 2;
-    state.ball.y = lastBrick.y + lastBrick.height + state.ball.radius + 1;
-    state.ball.vx = 0;
-    state.ball.vy = -200;
+    aimBelowBrick(state, lastBrick, 1);
 
-    const events = advanceBrickBreaker(state, NO_INPUT, 1 / 60);
-
-    expect(events).toEqual([
+    expect(advanceBrickBreaker(state, NO_INPUT, 1 / 60)).toEqual([
       { brickId: lastBrick.id, type: "brick-destroyed" },
       { type: "won" },
     ]);
@@ -131,14 +116,13 @@ describe("brick collisions", () => {
 
 describe("paddle collisions", () => {
   it("reflects a descending ball upward based on its contact position", () => {
-    const state = createBrickBreakerState();
-    const { ball, paddle } = state;
-
-    ball.x = paddle.x + paddle.width * 0.15;
-    ball.y = paddle.y - ball.radius + 2;
-    ball.vx = 0;
-    ball.vy = 200;
-
+    const { ball, paddle } = createBrickBreakerState();
+    Object.assign(ball, {
+      x: paddle.x + paddle.width * 0.15,
+      y: paddle.y - ball.radius + 2,
+      vx: 0,
+      vy: 200,
+    });
     expect(resolveBrickBreakerPaddle(ball, paddle)).toBe(true);
     expect(ball.y).toBe(paddle.y - ball.radius);
     expect(ball.vy).toBeLessThan(0);
@@ -146,12 +130,12 @@ describe("paddle collisions", () => {
   });
 
   it("ignores a ball moving upward through the paddle", () => {
-    const state = createBrickBreakerState();
-    const { ball, paddle } = state;
-    ball.x = paddle.x + paddle.width / 2;
-    ball.y = paddle.y;
-    ball.vy = -200;
-
+    const { ball, paddle } = createBrickBreakerState();
+    Object.assign(ball, {
+      x: paddle.x + paddle.width / 2,
+      y: paddle.y,
+      vy: -200,
+    });
     expect(resolveBrickBreakerPaddle(ball, paddle)).toBe(false);
     expect(ball.vy).toBe(-200);
   });
@@ -159,41 +143,31 @@ describe("paddle collisions", () => {
 
 describe("wall collisions", () => {
   it("reflects only the velocity normal to the left, right, and top walls", () => {
-    const state = createBrickBreakerState();
-    const { ball } = state;
+    const { ball } = createBrickBreakerState();
+    const r = ball.radius;
 
-    ball.x = ball.radius - 2;
-    ball.vx = -120;
-    ball.vy = -160;
+    Object.assign(ball, { x: r - 2, vx: -120, vy: -160 });
     resolveBrickBreakerWalls(ball);
-    expect(ball.x).toBe(ball.radius);
+    expect(ball.x).toBe(r);
     expect(ball.vx).toBe(120);
     expect(ball.vy).toBe(-160);
 
-    ball.x = 480 - ball.radius + 2;
-    ball.vx = 120;
+    Object.assign(ball, { x: 480 - r + 2, vx: 120 });
     resolveBrickBreakerWalls(ball);
-    expect(ball.x).toBe(480 - ball.radius);
+    expect(ball.x).toBe(480 - r);
     expect(ball.vx).toBe(-120);
 
-    ball.y = ball.radius - 2;
-    ball.vy = -160;
+    Object.assign(ball, { y: r - 2, vy: -160 });
     resolveBrickBreakerWalls(ball);
-    expect(ball.y).toBe(ball.radius);
+    expect(ball.y).toBe(r);
     expect(ball.vy).toBe(160);
   });
 });
 
 describe("fixed-step simulation", () => {
   it("clamps frame gaps and keeps ball speed inside safe bounds", () => {
-    const state = createBrickBreakerState();
-    startBrickBreaker(state);
-    launchBrickBreakerBall(state);
-    state.ball.x = 240;
-    state.ball.y = 220;
-    state.ball.vx = 1000;
-    state.ball.vy = -1;
-
+    const state = playingState();
+    Object.assign(state.ball, { x: 240, y: 220, vx: 1000, vy: -1 });
     advanceBrickBreaker(state, NO_INPUT, 1);
 
     expect(state.ball.x).toBeLessThanOrEqual(254);
@@ -217,7 +191,6 @@ describe("fixed-step simulation", () => {
 describe("Brick Breaker lifecycle", () => {
   it("starts with three lives and explicitly docks then launches the ball", () => {
     const state = createBrickBreakerState();
-
     expect(state).toMatchObject({
       destroyedBricks: 0,
       lives: 3,
@@ -238,17 +211,12 @@ describe("Brick Breaker lifecycle", () => {
   });
 
   it("loses one life, docks a replacement ball, and waits for launch", () => {
-    const state = createBrickBreakerState();
-    startBrickBreaker(state);
-    launchBrickBreakerBall(state);
-    state.ball.x = 20;
-    state.ball.y = 327;
-    state.ball.vx = 0;
-    state.ball.vy = 200;
+    const state = playingState();
+    Object.assign(state.ball, { x: 20, y: 327, vx: 0, vy: 200 });
 
-    const events = advanceBrickBreaker(state, NO_INPUT, 1 / 120);
-
-    expect(events).toEqual([{ livesRemaining: 2, type: "life-lost" }]);
+    expect(advanceBrickBreaker(state, NO_INPUT, 1 / 120)).toEqual([
+      { livesRemaining: 2, type: "life-lost" },
+    ]);
     expect(state.lives).toBe(2);
     expect(state.phase).toBe("ready");
     expect(state.ball.docked).toBe(true);
@@ -256,17 +224,11 @@ describe("Brick Breaker lifecycle", () => {
   });
 
   it("enters the lost phase after the final miss", () => {
-    const state = createBrickBreakerState();
-    startBrickBreaker(state);
-    launchBrickBreakerBall(state);
+    const state = playingState();
     state.lives = 1;
-    state.ball.x = 20;
-    state.ball.y = 327;
-    state.ball.vy = 200;
+    Object.assign(state.ball, { x: 20, y: 327, vy: 200 });
 
-    const events = advanceBrickBreaker(state, NO_INPUT, 1 / 120);
-
-    expect(events).toEqual([
+    expect(advanceBrickBreaker(state, NO_INPUT, 1 / 120)).toEqual([
       { livesRemaining: 0, type: "life-lost" },
       { type: "lost" },
     ]);
@@ -274,10 +236,7 @@ describe("Brick Breaker lifecycle", () => {
   });
 
   it("pauses, resumes, and restarts without retaining progress", () => {
-    const state = createBrickBreakerState();
-    startBrickBreaker(state);
-    launchBrickBreakerBall(state);
-
+    const state = playingState();
     pauseBrickBreaker(state);
     expect(state.phase).toBe("paused");
     resumeBrickBreaker(state);
@@ -293,6 +252,6 @@ describe("Brick Breaker lifecycle", () => {
       phase: "idle",
       score: 0,
     });
-    expect(restarted.bricks.every((brick) => brick.active)).toBe(true);
+    expect(restarted.bricks.every((b) => b.active)).toBe(true);
   });
 });
