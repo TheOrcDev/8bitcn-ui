@@ -5,9 +5,9 @@
   "scripts": {
     "behaviors:index": "node scripts/behaviors-index.mjs",
     "previews:index": "node scripts/previews-index.mjs",
-    "predev": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs && node scripts/site-themes.mjs",
+    "predev": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs && node scripts/site-themes.mjs && node scripts/nav-items.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs && node scripts/behaviors-publish.mjs && node scripts/site-themes.mjs",
+    "prebuild": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs && node scripts/behaviors-publish.mjs && node scripts/site-themes.mjs && node scripts/nav-items.mjs",
     "build": "next build",
     "start": "next start",
     "pretest": "node scripts/behaviors-index.mjs && node scripts/previews-index.mjs",
