@@ -57,9 +57,12 @@ function pageSetup() {
 }
 
 const openBrowsers = new Set();
+// Set by closeBrowsers(): no browser launches and no job starts after it.
+let closing = false;
 
 /** Closes any browser still open; for signal handlers. */
 export async function closeBrowsers() {
+  closing = true;
   await Promise.all([...openBrowsers].map((browser) => browser.close()));
   openBrowsers.clear();
 }
@@ -313,11 +316,19 @@ export async function captureBrowser({
   const { origin } = new URL(base);
   // snapshot.mjs handles signals (it closes this browser, then cleans up),
   // so Playwright must not exit the process on its own.
+  if (closing) {
+    return 0;
+  }
   const browser = await chromium.launch({
     handleSIGINT: false,
     handleSIGTERM: false,
     handleSIGHUP: false,
   });
+  if (closing) {
+    // A signal arrived while it launched.
+    await browser.close();
+    return 0;
+  }
   openBrowsers.add(browser);
   const c = {
     base,
@@ -345,6 +356,9 @@ export async function captureBrowser({
   ];
   try {
     await mapLimit(jobs, CONCURRENCY, async ([label, fn]) => {
+      if (closing) {
+        return;
+      }
       try {
         await fn();
       } catch (error) {

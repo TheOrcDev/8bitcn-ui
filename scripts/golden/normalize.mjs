@@ -36,6 +36,10 @@ const CONTRIBUTOR_COUNT =
   />\d+((?:<!-- -->|\s)*(?:Contributors|Total Contributions)<)/g;
 const CONTRIBUTOR_GRID =
   '<div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">';
+// React may hoist image preloads for the contributor avatars into <head>
+// after hydration, depending on timing.
+const AVATAR_PRELOAD =
+  /<link\b(?=[^>]*\brel="preload")(?=[^>]*avatars\.githubusercontent\.com)[^>]*>/g;
 const CONTRIBUTOR_PLACEHOLDER =
   '<div data-golden="contributor list omitted: live GitHub API data"></div>';
 
@@ -129,10 +133,13 @@ function sortStreamedSegments(html) {
 /**
  * /contributors is built from an unauthenticated GitHub API call at build
  * time: rate limits return 0 contributors, and the counts grow anyway. Its
- * grid and the two counts are build-environment data, not code output.
+ * grid, the two counts and any avatar preloads are build-environment data,
+ * not code output.
  */
 function maskContributors(html) {
-  const out = html.replace(CONTRIBUTOR_COUNT, ">#$1");
+  const out = html
+    .replace(CONTRIBUTOR_COUNT, ">#$1")
+    .replace(AVATAR_PRELOAD, "");
   const start = out.indexOf(CONTRIBUTOR_GRID);
   if (start === -1) {
     return out;

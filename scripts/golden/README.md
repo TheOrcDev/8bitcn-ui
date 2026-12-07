@@ -66,7 +66,7 @@ errors.
 a game, theme files, `radix/dialog`) from the snapshot's server into a cached
 `create-next-app@16.3.0` + `shadcn init` app under `/tmp/8bitcn-golden-install`,
 then `tsc --noEmit`.
-- `install/files/**`: every file it created or changed.
+- `install/files/**`: every file it created or changed, except `package.json`, whose version ranges resolve to whatever npm has that day.
 - `install/dependencies.txt`: dependency names it added (versions drift, so they aren't kept).
 - `install/tsc.txt`: the exit code and output.
 
@@ -92,10 +92,14 @@ then `tsc --noEmit`.
 
 The CLI's server origin becomes `<server>`. `/og` failed in one local build ("unsupported image format") and rendered in another, so it never fails the snapshot: `og/*.png` is saved when it renders, and its outcome is always in `headers.txt`.
 
+## Self-test
+
+`node scripts/golden/selftest.mjs` (about 1 s) checks the signal handling in `process.mjs`: once a signal arrives, no new child starts, no child survives, and the run's temp dirs are removed.
+
 ## Reading the diff
 
 ```
-golden diff base → head [core, checks, dom]: 860 files, 2 unexplained, 0 allowed
+golden diff base → head [core, checks, dom]: 860 files, 2 unexplained (A 0, M 2, D 0), 0 allowed (A 0, M 0, D 0)
 by group: r 1, html 1
 M r/button.json files[components/ui/8bit/button.tsx] +1 -1
     @@ 42

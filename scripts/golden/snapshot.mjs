@@ -37,7 +37,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { hostname, tmpdir } from "node:os";
+import { hostname } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -444,11 +444,19 @@ async function snapshotCli() {
     // The server origin (and so its port) differs between runs.
     save(`cli/${file}`, result.stdout.replaceAll(base, "<server>"));
   };
-  await cli("help.txt", ["--help"]);
-  await cli("list-switch.txt", ["list", CLI_REFERENCE_PAGE]);
-  await cli("list-switch.json", ["list", CLI_REFERENCE_PAGE, "--json"]);
-  await cli("snapshot-switch.txt", ["snapshot", CLI_REFERENCE_PAGE]);
-  await cli("snapshot-switch.json", ["snapshot", CLI_REFERENCE_PAGE, "--json"]);
+  const calls = [
+    ["help.txt", ["--help"]],
+    ["list-switch.txt", ["list", CLI_REFERENCE_PAGE]],
+    ["list-switch.json", ["list", CLI_REFERENCE_PAGE, "--json"]],
+    ["snapshot-switch.txt", ["snapshot", CLI_REFERENCE_PAGE]],
+    ["snapshot-switch.json", ["snapshot", CLI_REFERENCE_PAGE, "--json"]],
+  ];
+  for (const [file, args] of calls) {
+    if (interrupted) {
+      return;
+    }
+    await cli(file, args);
+  }
 }
 
 async function snapshotChecks() {
@@ -459,7 +467,11 @@ async function snapshotChecks() {
     "checks/behaviors-coverage.txt",
     `exit ${coverage.status}\n${coverage.stdout}${coverage.stderr}`
   );
-  const sizesFile = join(tmpdir(), `golden-sizes-${process.pid}.json`);
+  if (interrupted) {
+    return;
+  }
+  // Inside workDir, so an interrupted run's cleanup removes it too.
+  const sizesFile = join(workDir, ".component-sizes.json");
   const sizes = await runTool("scripts/component-sizes.mjs", [
     "--json",
     sizesFile,
@@ -498,37 +510,15 @@ function registryDiffers(baseName) {
 
 // --- Main ----------------------------------------------------------------------
 
-async function capture() {
-  for (const path of [
-    "/llms.txt",
-    "/llms-full.txt",
-    "/design.md",
-    "/robots.txt",
-  ]) {
-    await mirror(path);
+async function snapshotBrowser({ paths, cssHashes }) {
+  if (!(parts.dom || parts.screens)) {
+    return;
   }
-  await snapshotRegistry();
-  await snapshotBehaviors();
-  const { paths, cssHashes } = await snapshotPages();
-  await snapshotRoutes();
-  await snapshotCli();
-  if (parts.checks) {
-    await snapshotChecks();
-  }
-  if (parts.dom || parts.screens) {
-    const themes = themeIds(
-      readFileSync(join(appDir, "lib/themes.ts"), "utf8")
-    );
-    await captureBrowser({
-      base,
-      paths,
-      themes,
-      parts,
-      cssHashes,
-      save,
-      errors,
-    });
-  }
+  const themes = themeIds(readFileSync(join(appDir, "lib/themes.ts"), "utf8"));
+  await captureBrowser({ base, paths, themes, parts, cssHashes, save, errors });
+}
+
+async function snapshotInstall() {
   if (!parts.install && installBase && registryDiffers(installBase)) {
     console.log(
       `registry output differs from ${installBase}: running the install smoke test`
@@ -543,7 +533,40 @@ async function capture() {
       log: (text) => appendFileSync(join(workDir, INSTALL_LOG), `${text}\n`),
     });
   }
-  save("headers.txt", `${responses.sort().join("\n")}\n`);
+}
+
+/** Every capture step in order; stops between steps once interrupted. */
+async function capture() {
+  let pages;
+  const steps = [
+    async () => {
+      for (const path of [
+        "/llms.txt",
+        "/llms-full.txt",
+        "/design.md",
+        "/robots.txt",
+      ]) {
+        await mirror(path);
+      }
+    },
+    snapshotRegistry,
+    snapshotBehaviors,
+    async () => {
+      pages = await snapshotPages();
+    },
+    snapshotRoutes,
+    snapshotCli,
+    () => (parts.checks ? snapshotChecks() : null),
+    () => snapshotBrowser(pages),
+    snapshotInstall,
+    () => save("headers.txt", `${responses.sort().join("\n")}\n`),
+  ];
+  for (const step of steps) {
+    if (interrupted) {
+      return;
+    }
+    await step();
+  }
 }
 
 async function main() {

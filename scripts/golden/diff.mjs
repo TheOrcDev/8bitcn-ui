@@ -120,7 +120,9 @@ for (const part of HOST_BOUND) {
 const allowIndex = argv.indexOf("--allow");
 if (
   allowIndex !== -1 &&
-  (argv[allowIndex + 1] === undefined || argv[allowIndex + 1].startsWith("--"))
+  (argv[allowIndex + 1] === undefined ||
+    argv[allowIndex + 1].trim() === "" ||
+    argv[allowIndex + 1].startsWith("--"))
 ) {
   fail("--allow needs a file");
 }

@@ -3,7 +3,8 @@
 //
 // Every child runs in its own process group, so a timeout or Ctrl-C kills it
 // with everything it started (Chromium included), and gets a private TMPDIR
-// that's removed afterwards.
+// that's removed afterwards. Once stopAll() runs (a signal), nothing new is
+// spawned, and every child and temp dir is gone when it returns.
 import { spawn } from "node:child_process";
 import {
   closeSync,
@@ -23,6 +24,8 @@ const STOP_GRACE_MS = 5000;
 const POLL_MS = 250;
 
 const live = new Set();
+const runDirs = new Set();
+let stopping = false;
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -36,6 +39,11 @@ function killGroup(pid, signal) {
 
 /** SIGTERM the child's group, wait, then SIGKILL whatever is left. */
 async function stopChild(child) {
+  if (!child.pid) {
+    // The spawn failed (ENOENT): there's no process to wait for.
+    live.delete(child);
+    return;
+  }
   if (child.exitCode === null && child.signalCode === null) {
     const exited = new Promise((done) => child.once("exit", done));
     killGroup(child.pid, "SIGTERM");
@@ -51,9 +59,24 @@ async function stopChild(child) {
   live.delete(child);
 }
 
-/** Stops every child still running; for signal handlers. */
+/**
+ * For signal handlers: refuses new children from now on, stops every child
+ * (including any that was spawning as this started) and removes the temp dirs.
+ */
 export async function stopAll() {
-  await Promise.all([...live].map(stopChild));
+  stopping = true;
+  while (live.size > 0) {
+    await Promise.all([...live].map(stopChild));
+  }
+  for (const dir of runDirs) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  runDirs.clear();
+}
+
+/** Children and temp dirs still tracked; for the self-test. */
+export function tracked() {
+  return { children: live.size, dirs: [...runDirs], stopping };
 }
 
 function portFree(port) {
@@ -69,7 +92,16 @@ function portFree(port) {
  * On timeout the whole process group is killed.
  */
 export function run(command, args, { cwd, env = process.env, timeoutMs }) {
+  if (stopping) {
+    return Promise.resolve({
+      status: null,
+      stdout: "",
+      stderr: "not started: stopping",
+      timedOut: false,
+    });
+  }
   const tmp = mkdtempSync(join(tmpdir(), "golden-run-"));
+  runDirs.add(tmp);
   const child = spawn(command, args, {
     cwd,
     env: { ...env, TMPDIR: tmp },
@@ -95,6 +127,7 @@ export function run(command, args, { cwd, env = process.env, timeoutMs }) {
       clearTimeout(timer);
       await stopChild(child);
       rmSync(tmp, { recursive: true, force: true });
+      runDirs.delete(tmp);
       done({ status, stdout, stderr, timedOut });
     };
     child.once("error", (error) => {
@@ -111,6 +144,9 @@ export function run(command, args, { cwd, env = process.env, timeoutMs }) {
  * server) or when the server exits first. Returns `{ stop }`.
  */
 export async function startServer({ appDir, port, logFile }) {
+  if (stopping) {
+    throw new Error("not starting next: stopping");
+  }
   if (!existsSync(join(appDir, ".next/BUILD_ID"))) {
     throw new Error(
       `No production build in ${appDir}: run \`pnpm build\` first.`

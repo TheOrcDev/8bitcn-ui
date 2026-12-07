@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from "node:fs";
 const RULE_START = /^\s*[-*]\s+[AMD]+\s+`/;
 const RULE = /^\s*[-*]\s+([AMD]+)\s+`([^`]+)`\s*(?:—|–|:|-)\s+(\S.*)$/;
 const LITERAL_SEGMENT = /^[^*?/]+$/;
+const LINE_BREAK = /\r?\n/;
 const SPECIAL = /[.+^${}()|[\]\\]/g;
 const DOUBLE_STAR = /\*\*/g;
 const STAR = /\*/g;
@@ -41,7 +42,7 @@ export function loadAllowList(file) {
   }
   const entries = [];
   const problems = [];
-  const lines = readFileSync(file, "utf8").split("\n");
+  const lines = readFileSync(file, "utf8").split(LINE_BREAK);
   for (const [index, line] of lines.entries()) {
     if (!RULE_START.test(line)) {
       continue;

@@ -104,6 +104,11 @@ async function ensureTemplate(log) {
   mkdirSync(buildRoot, { recursive: true });
   try {
     await buildTemplate(building, buildRoot, log);
+    // A non-ready template left by an older guard that built in place (or a
+    // crash) would make the rename fail with ENOTEMPTY.
+    if (existsSync(templateDir) && !templateReady()) {
+      rmSync(templateDir, { recursive: true, force: true });
+    }
     try {
       renameSync(building, templateDir);
     } catch (error) {
