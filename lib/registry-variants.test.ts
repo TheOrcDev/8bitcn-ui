@@ -70,18 +70,9 @@ describe("registry variants", () => {
     expect(presented.title).toBe("8-bit Dialog (Radix UI)");
   });
 
-  it("points an install hint at @8bitcn/radix/<name>", () => {
-    const hint = (name: string, library: string) =>
-      presentRegistryItem({
-        name,
-        docs: `The ${library} version stays available as @8bitcn/legacy-${name} for one release cycle.`,
-      }).docs;
-
-    expect(hint("dialog", "Radix")).toContain(
-      "The Radix UI version stays available as @8bitcn/radix/dialog"
-    );
-    expect(hint("calendar", "react-day-picker")).toContain(
-      "The react-day-picker version stays available as @8bitcn/radix/calendar"
+  it("names the Radix-era library where it isn't Radix", () => {
+    expect(item("legacy-calendar").title).toBe(
+      "8-bit Calendar (Radix UI, react-day-picker)"
     );
   });
 
