@@ -1,15 +1,9 @@
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconArrowUpRight,
-} from "@tabler/icons-react";
-import fm from "front-matter";
+import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { findNeighbour } from "fumadocs-core/page-tree";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import z from "zod";
 import {
   BehaviorsSection,
   behaviorsItemForSlug,
@@ -18,7 +12,6 @@ import { DocsCopyPage } from "@/components/docs-copy-page";
 import { DocsTableOfContents } from "@/components/docs-toc";
 import { JsonLd } from "@/components/json-ld";
 import { mythicSponsors } from "@/components/sponsors";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { docsMetaDescription } from "@/lib/docs-meta-description";
@@ -106,48 +99,6 @@ async function CopyPageButton({
   }
   const raw = await page.data.getText("raw");
   return <DocsCopyPage page={raw} url={absoluteUrl(pageUrl)} />;
-}
-
-async function PageLinks({ slug }: { slug: string[] }) {
-  const page = source.getPage(slug);
-  if (!page) {
-    return null;
-  }
-  const raw = await page.data.getText("raw");
-  const { attributes } = fm(raw);
-  const { links } = z
-    .object({
-      links: z
-        .object({
-          doc: z.string().optional(),
-          api: z.string().optional(),
-        })
-        .optional(),
-    })
-    .parse(attributes);
-
-  if (!links) {
-    return null;
-  }
-
-  return (
-    <div className="flex items-center gap-2 pt-4">
-      {links?.doc && (
-        <Badge asChild className="rounded-full" variant="secondary">
-          <a href={links.doc} rel="noreferrer" target="_blank">
-            Docs <IconArrowUpRight />
-          </a>
-        </Badge>
-      )}
-      {links?.api && (
-        <Badge asChild className="rounded-full" variant="secondary">
-          <a href={links.api} rel="noreferrer" target="_blank">
-            API Reference <IconArrowUpRight />
-          </a>
-        </Badge>
-      )}
-    </div>
-  );
 }
 
 export default async function Page(props: {
@@ -272,9 +223,6 @@ export default async function Page(props: {
                 </p>
               )}
             </div>
-            <Suspense fallback={null}>
-              <PageLinks slug={params.slug} />
-            </Suspense>
           </div>
           <div className="w-full flex-1 *:data-[slot=alert]:first:mt-0">
             <Suspense fallback={<Skeleton className="size-full" />}>

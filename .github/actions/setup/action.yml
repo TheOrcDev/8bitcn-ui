@@ -1,0 +1,22 @@
+name: Setup Node and pnpm
+description: Install pnpm, configure Node.js with pnpm caching, and install dependencies
+
+inputs:
+  node-version:
+    description: Node.js version to configure
+    default: "24"
+  cache-dependency-path:
+    description: Optional cache-dependency-path for actions/setup-node
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.cache-dependency-path }}
+    - run: pnpm install --frozen-lockfile
+      shell: bash

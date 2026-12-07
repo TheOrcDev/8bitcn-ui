@@ -18,7 +18,6 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: 24
   NEXT_TELEMETRY_DISABLED: 1
   PERF_PORT: 3600
   CHROME_PATH: /usr/bin/google-chrome
@@ -38,15 +37,11 @@ jobs:
             runs: 1
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
           cache-dependency-path: |
             pnpm-lock.yaml
             scripts/perf/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
       - run: pnpm install --frozen-lockfile --dir scripts/perf
       - run: pnpm build
       - name: Start the production server
