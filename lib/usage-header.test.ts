@@ -69,6 +69,17 @@ describe("usage headers", () => {
     expect(splitUsageHeader(legacy)[1]).toBe("");
   });
 
+  it("link the docs page only where one exists", () => {
+    const more = (name: string) =>
+      usageHeader(name, USAGE[name], read(path(name)))
+        .split("\n")
+        .find((line) => line.startsWith(" * More: "));
+    expect(more("button")).toBe(
+      " * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/button)"
+    );
+    expect(more("icons")).toBe(" * More: components/ui/8bit/AGENTS.md");
+  });
+
   it("leave other files as they are", () => {
     const css = "components/ui/8bit/styles/retro.css";
     expect(withUsageHeader(css, read(css))).toBe(read(css));

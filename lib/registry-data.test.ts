@@ -66,7 +66,9 @@ describe("registry.json items", () => {
         UI_SDK_IMPORT.test(source(file.path))
       );
       const listed = (item.dependencies ?? []).filter((spec) =>
-        UI_SDK_PACKAGES.some((name) => spec.startsWith(`${name}@`))
+        UI_SDK_PACKAGES.some(
+          (name) => spec === name || spec.startsWith(`${name}@`)
+        )
       );
       expect(listed, item.name).toEqual(uiSdk ? pinned : []);
       expect(item.css, item.name).toEqual(uiSdk ? LAYER_CSS : undefined);
