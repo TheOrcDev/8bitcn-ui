@@ -1,4 +1,10 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -190,7 +196,9 @@ export async function collectBehaviorCases({ only, root = ROOT } = {}) {
 
 if (
   process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url) &&
+  existsSync(process.argv[1]) &&
+  realpathSync(process.argv[1]) ===
+    realpathSync(fileURLToPath(import.meta.url)) &&
   process.argv.includes("--cases")
 ) {
   const only = process.env.BEHAVIORS_ITEMS?.split(",")
