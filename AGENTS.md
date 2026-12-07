@@ -186,6 +186,18 @@ This project uses **Fumadocs** for documentation generation and management:
 - **Search**: Built-in search functionality via `/app/api/search/route.ts`
 - **MDX support**: Components documented in MDX format with custom components
 - **URL structure**: Documentation served at `/docs/*` routes
+- **Leaf page templating (`lib/expand-doc-source.ts`)**: Leaf pages under `content/docs/components/` and `content/docs/blocks/` only need frontmatter, their component/example imports, `<ComponentPreview>`, and `## Usage`. At build time (`source.config.ts` `doc.vfile` plugin) and for Copy Page, `/llms-full.txt`, and behavior scanners (`expandDocSource()`), the build injects:
+  - the top `<CopyCommandButton>` header (right after the top import block),
+  - `## Installation` with `<InstallationCommands>` (right before `## Usage`), and
+  - boilerplate imports (`CopyCommandButton`, `InstallationCommands`, `ComponentPreview`).
+  - Optional internal frontmatter keys (stripped from Copy Page and `/llms-full.txt`):
+    - `card: <blurb>` (or `Title | <blurb>`, or `xs:<blurb>` for `text-xs`): required for every non-excluded leaf under a `<BlockGrid>` directory (missing `card:` throws loudly).
+    - `registry: <name>`: when the registry package name differs from the file slug.
+    - `install: false`: suppress auto-injected `## Installation` on a page that has `## Usage`.
+    - `imports: top`: place injected boilerplate imports above the page's own imports instead of below.
+- **Index page helpers**:
+  - `<BlockGrid dir="..." [slugs="..."] [exclude="..."] [format="default|inline|multiline"] />` builds card grids from leaf `card:` frontmatter using natural sort (`hero2` before `hero10`). Any leaf in `dir` without `card:` (unless listed in `exclude`) fails loudly.
+  - `<CategoryShowcase dir="..." [slugs="..."] [importOrder="..."] />` renders category live previews by reusing each leaf page's `#0` generated preview module (`previewId`, e.g. `blocks/advanced/advanced1#0`) instead of duplicating preview JSX. Pass `importOrder` only when the raw markdown import order in Copy Page / `/llms-full.txt` differs from the display order.
 
 ## 8bitcn v2 Non-Negotiable Build Rules
 

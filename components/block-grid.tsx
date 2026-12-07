@@ -11,12 +11,13 @@ import {
 interface BlockGridProps {
   children?: ReactNode;
   dir?: string;
+  exclude?: string;
   format?: "default" | "inline" | "multiline";
   slugs?: string;
 }
 
-export function BlockGrid({ children, dir, slugs }: BlockGridProps) {
-  const cards = resolveBlockGridCards({ dir, slugs });
+export function BlockGrid({ children, dir, exclude, slugs }: BlockGridProps) {
+  const cards = resolveBlockGridCards({ dir, exclude, slugs });
 
   return (
     <div className={BLOCK_GRID_CLASS}>

@@ -165,13 +165,16 @@ function listDirSlugs(dir: string, docsDir = DOCS_DIR): string[] {
   return readdirSync(join(docsDir, dir))
     .filter((f) => MDX_EXT.test(f) && f !== "index.mdx")
     .map((f) => f.replace(MDX_EXT, ""))
-    .sort();
+    .toSorted((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
 export function resolveBlockGridCards(
-  options: { dir?: string; slugs?: string },
+  options: { dir?: string; exclude?: string; slugs?: string },
   docsDir = DOCS_DIR
 ): GridCard[] {
+  const excluded = new Set(
+    options.exclude ? options.exclude.split(",").map((s) => s.trim()) : []
+  );
   let docPaths: string[] = [];
   if (options.slugs) {
     docPaths = options.slugs.split(",").map((entry) => {
@@ -179,21 +182,21 @@ export function resolveBlockGridCards(
       return s.includes("/") || !options.dir ? s : `${options.dir}/${s}`;
     });
   } else if (options.dir) {
-    docPaths = listDirSlugs(options.dir, docsDir).map(
-      (s) => `${options.dir}/${s}`
-    );
+    docPaths = listDirSlugs(options.dir, docsDir)
+      .filter((s) => !excluded.has(s))
+      .map((s) => `${options.dir}/${s}`);
   }
-  return docPaths.flatMap((docPath) => {
+  return docPaths.map((docPath) => {
     const { meta } = readLeaf(docPath, docsDir);
     if (!meta.card) {
-      return [];
+      throw new Error(
+        `Missing "card:" frontmatter in content/docs/${docPath}.mdx (required by <BlockGrid>; add "card:" or exclude it explicitly)`
+      );
     }
-    return [
-      {
-        href: `/docs/${docPath}`,
-        ...parseCardField(meta.card, meta.title ?? docPath),
-      },
-    ];
+    return {
+      href: `/docs/${docPath}`,
+      ...parseCardField(meta.card, meta.title ?? docPath),
+    };
   });
 }
 
@@ -416,7 +419,10 @@ export function expandDocSource(
     out = out.replace(BLOCK_GRID_TAG, (_m, attrStr: string, tail?: string) => {
       const a = parseTagAttrs(attrStr);
       return renderBlockGridRaw(
-        resolveBlockGridCards({ dir: a.dir, slugs: a.slugs }, docsDir),
+        resolveBlockGridCards(
+          { dir: a.dir, exclude: a.exclude, slugs: a.slugs },
+          docsDir
+        ),
         a.format ?? "default",
         tail
       );

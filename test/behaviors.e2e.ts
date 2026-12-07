@@ -4,6 +4,7 @@ import { join, relative, sep } from "node:path";
 import { expect, test } from "@playwright/test";
 
 import type { SpecResult } from "@/lib/behaviors/types";
+import { expandDocSource } from "@/lib/expand-doc-source";
 
 // One test per docs page and preview name that has a behaviors file. Each
 // test opens the built docs page and calls window.__8bitcn.behaviors.run(),
@@ -59,7 +60,11 @@ const only = process.env.BEHAVIORS_ITEMS?.split(",")
 const withBehaviors = previewNamesWithBehaviors();
 
 const cases = walk(docsDir).flatMap((file) => {
-  const source = readFileSync(file, "utf8");
+  const docPath = relative(docsDir, file)
+    .split(sep)
+    .join("/")
+    .replace(MDX_EXT, "");
+  const source = expandDocSource(readFileSync(file, "utf8"), docPath, docsDir);
   // How many previews of each name the page has, to wait for all of them.
   const counts = new Map<string, number>();
   for (const match of source.matchAll(PREVIEW_TAG)) {

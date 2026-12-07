@@ -16,6 +16,8 @@ import { join, relative, sep } from "node:path";
 
 import { chromium } from "@playwright/test";
 
+import { expandDocSource } from "../lib/expand-doc-source.ts";
+
 const root = process.cwd();
 const docsDir = join(root, "content/docs");
 const behaviorsDir = join(root, "behaviors");
@@ -70,7 +72,15 @@ function docsUrl(file) {
 function collectCases() {
   const withBehaviors = previewNamesWithBehaviors();
   return walk(docsDir).flatMap((file) => {
-    const source = readFileSync(file, "utf8");
+    const docPath = relative(docsDir, file)
+      .split(sep)
+      .join("/")
+      .replace(MDX_EXT, "");
+    const source = expandDocSource(
+      readFileSync(file, "utf8"),
+      docPath,
+      docsDir
+    );
     const counts = new Map();
     for (const match of source.matchAll(PREVIEW_TAG)) {
       const name = match[1].match(NAME_ATTR)?.[1];
