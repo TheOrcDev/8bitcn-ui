@@ -16,14 +16,6 @@ export const mythicSponsors = [
     foil: true,
   },
   {
-    name: "Shadcn UI Kit",
-    description: "Admin dashboards, blocks, components & examples",
-    url: "https://shadcnuikit.com/",
-    image: "/sponsors/shadcnuikit-logo.svg",
-    invert: true,
-    foil: false,
-  },
-  {
     name: "ReUI",
     description: "Free Shadcn UI components, blocks, icons & templates",
     url: "https://reui.io/",
