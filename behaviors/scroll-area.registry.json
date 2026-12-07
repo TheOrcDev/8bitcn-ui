@@ -1,9 +1,0 @@
-{
-  "item": "scroll-area",
-  "addDependencies": [
-    "@ui-sdk/react@0.1.0-beta.24",
-    "@ui-sdk/core@0.1.0-beta.24"
-  ],
-  "removeDependencies": ["@radix-ui/react-scroll-area"],
-  "legacy": true
-}

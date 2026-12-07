@@ -1,5 +1,0 @@
-{
-  "item": "quest-log",
-  "addDependencies": ["lucide-react"],
-  "removeRegistryDependencies": ["accordion", "scroll-area"]
-}

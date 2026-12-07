@@ -1,4 +1,0 @@
-{
-  "item": "legacy-resizable",
-  "addDependencies": ["react-resizable-panels"]
-}

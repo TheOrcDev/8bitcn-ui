@@ -1,17 +1,4 @@
 "use client";
-
-/**
- * 8bitcn xp-bar. Usage (the install printed it too):
- *
- * import XpBar from "@/components/ui/8bit/xp-bar";
- *
- * <XpBar value={xp} max={1000} variant="retro" levelUpMessage="LEVEL UP!" />
- *
- * - Default export. value is clamped to 0..max (default 100) and the bar shows levelUpMessage (default "LEVEL UP!") and pulses when full. variant: retro | default (smooth, when left out).
- * - Without onValueChange the bar follows value; with onValueChange(value, details) it is controlled. The track is always h-2; className sizes the outer box. Role progressbar, aria-label "XP".
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/xp-bar)
- */
-
 import type { HudBarReason } from "@/components/ui/8bit/primitives/hud-bar";
 import {
   HudBarBorder,

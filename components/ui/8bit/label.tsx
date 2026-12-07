@@ -1,18 +1,4 @@
 "use client";
-
-/**
- * 8bitcn label. Usage (the install printed it too):
- *
- * import { Label } from "@/components/ui/8bit/label";
- * import { Input } from "@/components/ui/8bit/input";
- *
- * <Label htmlFor="email">Email</Label>
- * <Input id="email" type="email" />
- *
- * - htmlFor names the control with that id: Input, Textarea, Checkbox, Switch, a SelectTrigger.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/label)
- */
-
 import { Label as UiLabel } from "@ui-sdk/react/label";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";

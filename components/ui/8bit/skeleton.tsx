@@ -1,17 +1,4 @@
 import { cn } from "@/lib/utils";
-
-/**
- * 8bitcn skeleton. Usage (the install printed it too):
- *
- * import { Skeleton } from "@/components/ui/8bit/skeleton";
- *
- * <Skeleton className="h-4 w-40" />
- * <Skeleton className="size-12" />
- *
- * - A pulsing pixel-framed placeholder with no intrinsic size: give it dimensions in className.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/skeleton)
- */
-
 import { Skeleton as ShadcnSkeleton } from "@/components/ui/skeleton";
 
 import "@/components/ui/8bit/styles/retro.css";

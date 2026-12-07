@@ -1,18 +1,4 @@
 "use client";
-
-/**
- * 8bitcn textarea. Usage (the install printed it too):
- *
- * import { Textarea } from "@/components/ui/8bit/textarea";
- * import { Label } from "@/components/ui/8bit/label";
- *
- * <Label htmlFor="bio">Bio</Label>
- * <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell us about your hero" />
- *
- * - Every native textarea prop works (rows, maxLength, required, aria-invalid, ...). onValueChange(value, details) is there too. value/defaultValue are held as a string.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/textarea)
- */
-
 import { Textarea as UiTextarea } from "@ui-sdk/react/textarea";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";

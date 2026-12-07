@@ -1,27 +1,4 @@
 "use client";
-
-/**
- * 8bitcn popover. Usage (the install printed it too):
- *
- * import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/8bit/popover";
- * import { Button } from "@/components/ui/8bit/button";
- * import { Input } from "@/components/ui/8bit/input";
- * import { Label } from "@/components/ui/8bit/label";
- *
- * <Popover open={open} onOpenChange={setOpen}>
- *   <PopoverTrigger asChild><Button>Filters</Button></PopoverTrigger>
- *   <PopoverContent>
- *     <Label htmlFor="min">Min level</Label>
- *     <Input id="min" type="number" />
- *   </PopoverContent>
- * </Popover>
- *
- * Also exports: PopoverAnchor.
- * - open/defaultOpen/onOpenChange(open) and modal. PopoverContent takes side, align (default center) and sideOffset.
- * - PopoverAnchor positions the content against another element instead of the trigger.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/popover)
- */
-
 import {
   PopoverContent as UiPopoverContent,
   Popover as UiPopover,

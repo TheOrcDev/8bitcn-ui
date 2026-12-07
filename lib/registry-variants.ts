@@ -4,9 +4,9 @@
 // their Radix-era version also install it as `@8bitcn/radix/<name>`: the
 // shadcn CLI turns that into https://www.8bitcn.com/r/radix/<name>.json with the
 // default `@8bitcn` URL template, so it needs no components.json setup.
-// registry.json keeps those items as `legacy-<name>` (made by
-// scripts/apply-registry-patches.mjs), and `@8bitcn/legacy-<name>` keeps
-// working as an alias. Everything people see says "Radix UI", not "legacy".
+// registry.json keeps those items as `legacy-<name>`, and
+// `@8bitcn/legacy-<name>` keeps working as an alias. Everything people see
+// says "Radix UI", not "legacy".
 
 export const UI_LIBRARIES = ["ui-sdk", "radix"] as const;
 
@@ -23,12 +23,6 @@ export const RADIX_PATH = "radix";
 
 const RADIX_PREFIX = `${RADIX_PATH}/`;
 const LEGACY_PREFIX = "legacy-";
-
-const LEGACY_TITLE = / \(legacy ([\w-]+)\)$/;
-const LEGACY_DESCRIPTION =
-  /\.? ?([\w-]+?)(?:-based)? version kept for one release cycle; prefer @8bitcn\/([\w-]+)\.$/;
-const LEGACY_DOCS =
-  /The ([\w-]+) version stays available as @8bitcn\/legacy-([\w-]+)/g;
 
 /** The name to put after `@8bitcn/` in `shadcn add`: `dialog` or `radix/dialog`. */
 export function registryItemName(name: string, ui: UiLibrary): string {
@@ -56,56 +50,20 @@ export function radixItemNames(items: readonly { name: string }[]): string[] {
     .filter((name): name is string => name !== null);
 }
 
-/**
- * "Radix UI" for the Radix version; the Radix-era library names itself where
- * it isn't Radix (calendar's react-day-picker): "Radix UI, react-day-picker".
- */
-function radixLabel(library: string): string {
-  const label = UI_LIBRARY_LABELS.radix;
-  return library === "Radix" ? label : `${label}, ${library}`;
-}
-
 interface PresentableItem {
-  description?: string;
-  docs?: string;
   name: string;
-  title?: string;
 }
 
 /**
- * The item as people see it: "Radix UI" wording instead of "legacy", and the
- * `@8bitcn/radix/<name>` syntax in every install hint. Pass the requested
- * name so `radix/dialog` is served under that name.
+ * The item under the name it was requested by: a Radix UI version is served
+ * as `radix/<name>` when asked for that way. Its "Radix UI" title and
+ * description are in registry.json itself.
  */
 export function presentRegistryItem<T extends PresentableItem>(
   item: T,
   requested: string = item.name
 ): T {
-  const presented = { ...item };
-  if (radixBaseName(item.name) !== null) {
-    presented.name = requested.startsWith(RADIX_PREFIX) ? requested : item.name;
-    if (item.title) {
-      presented.title = item.title.replace(
-        LEGACY_TITLE,
-        (_match, library: string) => ` (${radixLabel(library)})`
-      );
-    }
-    if (item.description) {
-      presented.description = item.description.replace(
-        LEGACY_DESCRIPTION,
-        (_match, library: string, name: string) =>
-          `. ${library === "Radix" ? "Radix UI version" : `Radix UI version (${library})`}; @8bitcn/${name} installs the UI SDK version.`
-      );
-    }
-  }
-
-  if (item.docs) {
-    presented.docs = item.docs.replace(
-      LEGACY_DOCS,
-      (_match, library: string, name: string) =>
-        `The ${library === "Radix" ? UI_LIBRARY_LABELS.radix : library} version stays available as @8bitcn/${RADIX_PREFIX}${name}`
-    );
-  }
-
-  return presented;
+  return radixBaseName(item.name) !== null && requested.startsWith(RADIX_PREFIX)
+    ? { ...item, name: requested }
+    : item;
 }

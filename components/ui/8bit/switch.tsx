@@ -1,18 +1,4 @@
 "use client";
-
-/**
- * 8bitcn switch. Usage (the install printed it too):
- *
- * import { Switch } from "@/components/ui/8bit/switch";
- * import { Label } from "@/components/ui/8bit/label";
- *
- * <Switch id="email-notifications" checked={on} onCheckedChange={setOn} />
- * <Label htmlFor="email-notifications">Email notifications</Label>
- *
- * - checked/defaultChecked/onCheckedChange(checked: boolean), disabled, name. Role switch.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/switch)
- */
-
 import { Switch as UiSwitch, SwitchThumb } from "@ui-sdk/react/switch";
 import type * as React from "react";
 

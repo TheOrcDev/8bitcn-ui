@@ -31,8 +31,6 @@ jobs:
       - run: pnpm test
       - name: Behaviors coverage gate
         run: pnpm behaviors:coverage
-      - name: registry.json matches behaviors/*.registry.json
-        run: pnpm registry:patch --check
 
   behaviors:
     name: Behaviors (shard ${{ matrix.shard }}/4)

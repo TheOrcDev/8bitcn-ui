@@ -1,4 +1,0 @@
-{
-  "item": "save-slots",
-  "removeRegistryDependencies": ["button", "separator"]
-}
