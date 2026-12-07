@@ -1,5 +1,0 @@
-{
-  "item": "profile-card",
-  "removeDependencies": ["@radix-ui/react-avatar"],
-  "removeRegistryDependencies": ["avatar"]
-}

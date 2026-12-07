@@ -1,8 +1,0 @@
-{
-  "item": "legacy-calendar",
-  "set": {
-    "title": "8-bit Calendar (Radix UI, react-day-picker)",
-    "description": "A simple 8-bit calendar component. Radix UI version (react-day-picker); @8bitcn/calendar installs the UI SDK version."
-  },
-  "addDependencies": ["react-day-picker"]
-}
