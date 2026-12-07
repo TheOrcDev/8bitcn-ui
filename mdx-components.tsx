@@ -8,6 +8,8 @@ import {
   isValidElement,
   type ReactNode,
 } from "react";
+import { BlockGrid } from "@/components/block-grid";
+import { CategoryShowcase } from "@/components/category-showcase";
 import { MdxParagraph } from "@/components/mdx-paragraph";
 import { Kbd } from "@/components/ui/8bit/kbd";
 import {
@@ -345,4 +347,6 @@ export const mdxComponents = {
     />
   ),
   Kbd,
+  BlockGrid,
+  CategoryShowcase,
 };

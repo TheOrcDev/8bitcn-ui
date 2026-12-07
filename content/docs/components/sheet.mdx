@@ -1,6 +1,7 @@
 ---
 title: Sheet
 description: Displays an 8-bit sheet component.
+card: Side panel overlays
 ---
 
 import { Button } from "@/components/ui/8bit/button";
@@ -16,16 +17,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/8bit/sheet";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/sheet"
-    command="pnpm dlx shadcn@latest add @8bitcn/sheet"
-  />
-</div>
 
 <ComponentPreview title="8-bit Sheet component" name="sheet">
   <Sheet>
@@ -72,12 +63,6 @@ import ComponentPreview from "@/components/component-preview";
     ))}
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="sheet" />
 
 ## Usage
 

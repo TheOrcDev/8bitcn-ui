@@ -1,19 +1,10 @@
 ---
 title: Dialogue
 description: Displays an 8-bit RPG-style dialogue box with avatar.
+card: RPG-style dialogue boxes with avatars
 ---
 
 import Dialogue from "@/components/ui/8bit/blocks/dialogue";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/dialogue"
-    command="pnpm dlx shadcn@latest add @8bitcn/dialogue"
-  />
-</div>
 
 <ComponentPreview title="8-bit Dialogue block" name="dialogue">
   <div className="py-4 flex flex-col gap-4 w-full max-w-[500px]">
@@ -34,12 +25,6 @@ import ComponentPreview from "@/components/component-preview";
     </div>
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="dialogue" />
 
 ## Usage
 

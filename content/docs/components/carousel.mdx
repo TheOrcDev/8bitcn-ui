@@ -1,6 +1,7 @@
 ---
 title: Carousel
 description: A carousel with motion, swipe and autoplay.
+card: Image and content sliders
 ---
 
 import {
@@ -12,16 +13,6 @@ import {
   CarouselPrevious,
 } from "@/components/ui/8bit/carousel";
 import { Card, CardContent } from "@/components/ui/8bit/card";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/carousel"
-    command="pnpm dlx shadcn@latest add @8bitcn/carousel"
-  />
-</div>
 
 <ComponentPreview title="8-bit Carousel component" name="carousel">
   <Carousel className="w-full max-w-xs" aria-label="Card deck">
@@ -67,12 +58,6 @@ import ComponentPreview from "@/components/component-preview";
     </Carousel>
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="carousel" />
 
 ## Usage
 

@@ -133,25 +133,16 @@ Show multiple variants in preview:
 </ComponentPreview>
 ```
 
-### Copy Command Button
+### Copy Command Button & Installation
 
-Place before ComponentPreview:
-
-```mdx
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/component-name"
-    command="pnpm dlx shadcn@latest add @8bitcn/component-name"
-  />
-</div>
-```
+Standard leaf pages under `content/docs/components/` and `content/docs/blocks/` do **not** hand-write `<CopyCommandButton>`, `## Installation`, or imports for `CopyCommandButton`, `InstallationCommands`, and `ComponentPreview` — `lib/expand-doc-source.ts` injects them automatically (use `registry:` in frontmatter if the `@8bitcn/<name>` package differs from the file slug, and `install: false` to opt out of `## Installation`). Always add a `card:` frontmatter line so the page appears in `<BlockGrid>` index pages (omitting `card:` fails loudly).
 
 ### Key Principles
 
 1. **Preview first** - Show component before explaining
 2. **Multiple variants** - Demonstrate different prop combinations
 3. **Realistic data** - Use meaningful values in examples
-4. **Import completeness** - Include all used imports
+4. **Minimal imports + `card:` frontmatter** - Import only previewed components (boilerplate imports/header/Installation are auto-injected) and include `card:` for index grids
 5. **Code block labels** - Use ```tsx for TypeScript
 6. **8-bit components** - Import from `@/components/ui/8bit/`
 7. **Consistent spacing** - Use gap-4, p-4, mb-2 patterns

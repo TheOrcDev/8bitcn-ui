@@ -1,21 +1,12 @@
 ---
 title: Spinner
 description: Displays an 8-bit spinner component.
+card: Loading spinners
 ---
 
 import { Spinner } from "@/components/ui/8bit/spinner";
 import { Button } from "@/components/ui/8bit/button";
 import { Badge } from "@/components/ui/8bit/badge";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/spinner"
-    command="pnpm dlx shadcn@latest add @8bitcn/spinner"
-  />
-</div>
 
 <ComponentPreview title="8-bit Spinner component" name="spinner">
   <div className="flex gap-8 items-center">
@@ -29,12 +20,6 @@ import ComponentPreview from "@/components/component-preview";
     </div>
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="spinner" />
 
 ## Usage
 

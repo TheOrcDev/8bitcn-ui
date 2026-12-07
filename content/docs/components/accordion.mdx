@@ -1,6 +1,7 @@
 ---
 title: Accordion
 description: Displays an 8-bit Accordion component.
+card: Expandable content sections
 ---
 
 import {
@@ -11,16 +12,6 @@ import {
 } from "@/components/ui/8bit/accordion";
 import { Label } from "@/components/ui/8bit/label";
 import { Switch } from "@/components/ui/8bit/switch";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/accordion"
-    command="pnpm dlx shadcn@latest add @8bitcn/accordion"
-  />
-</div>
 
 <ComponentPreview title="8-bit Accordion component" name="accordion">
   <Accordion type="single" collapsible className="lg:w-xl" aria-label="FAQ">
@@ -69,12 +60,6 @@ import ComponentPreview from "@/components/component-preview";
     </AccordionItem>
   </Accordion>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="accordion" />
 
 ## Usage
 

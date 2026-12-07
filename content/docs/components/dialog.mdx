@@ -1,6 +1,7 @@
 ---
 title: Dialog
 description: Displays an 8-bit dialog component.
+card: Modal dialog windows
 ---
 
 import { Button } from "@/components/ui/8bit/button";
@@ -16,16 +17,6 @@ import {
 } from "@/components/ui/8bit/dialog";
 import { Input } from "@/components/ui/8bit/input";
 import { Label } from "@/components/ui/8bit/label";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/dialog"
-    command="pnpm dlx shadcn@latest add @8bitcn/dialog"
-  />
-</div>
 
 <ComponentPreview title="8-bit Dialog component" name="dialog">
   <Dialog>
@@ -47,12 +38,6 @@ import ComponentPreview from "@/components/component-preview";
     </DialogContent>
   </Dialog>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="dialog" />
 
 ## Usage
 

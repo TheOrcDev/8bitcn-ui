@@ -1,20 +1,11 @@
 ---
 title: Save Slots
 description: Displays an 8-bit save/load game interface with slot previews and timestamps.
+card: Save/load game interface with previews
 ---
 
 import { SaveSlots } from "@/components/ui/8bit/blocks/save-slots";
 import { SaveSlotsExample } from "@/components/examples/save-slots";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/save-slots"
-    command="pnpm dlx shadcn@latest add @8bitcn/save-slots"
-  />
-</div>
 
 <ComponentPreview title="8-bit Save Slots block" name="save-slots">
   <SaveSlots
@@ -60,12 +51,6 @@ import ComponentPreview from "@/components/component-preview";
 <ComponentPreview title="Save slots in play" name="save-slots">
   <SaveSlotsExample />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="save-slots" />
 
 ## Usage
 
