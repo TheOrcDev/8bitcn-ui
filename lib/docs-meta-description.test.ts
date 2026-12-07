@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import fm from "front-matter";
 import { describe, expect, it } from "vitest";
 import {
   docsMetaDescription,
@@ -85,5 +88,28 @@ describe("docsMetaDescription", () => {
     expect(description.length).toBeLessThanOrEqual(
       MAX_DOCS_META_DESCRIPTION_LENGTH
     );
+  });
+
+  it("keeps the migration page description between 120 and 155 characters", () => {
+    const source = readFileSync(
+      resolve(import.meta.dirname, "../content/docs/migration-ui-sdk.mdx"),
+      "utf8"
+    );
+    const { attributes } = fm<{ description: string }>(source);
+    const description = attributes.description;
+
+    expect(description).toContain("Radix UI");
+    expect(description).toContain("UI SDK");
+    expect(description).toContain("React 19");
+    expect(description.toLowerCase()).toContain("install");
+    expect(description.length).toBeGreaterThanOrEqual(120);
+    expect(description.length).toBeLessThanOrEqual(155);
+    expect(
+      docsMetaDescription({
+        title: "Migrate to UI SDK",
+        description,
+        slug: ["migration-ui-sdk"],
+      })
+    ).toBe(description);
   });
 });
