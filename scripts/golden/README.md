@@ -1,55 +1,126 @@
 # Golden-output guard
 
 Proves that a refactor changes nothing a user receives. It snapshots a
-production build over HTTP, then compares two snapshots file by file.
+production build, then compares two snapshots file by file.
 
 ```bash
-pnpm build
-pnpm golden:snapshot                 # starts `next start` on :3721, writes $GOLDEN_DIR/<sha>
-pnpm golden:diff <base> <head>       # exit 0 = identical, 1 = differences listed
+flock /tmp/8bitcn-build.lock pnpm build
+pnpm golden:snapshot                  # core + checks + DOM, ~1 min, :3719
+pnpm golden:snapshot --screens        # + screenshots, ~9 min, ~200 MB
+pnpm golden:snapshot --install        # + install smoke test, ~30 s
+pnpm golden:diff <base> <head>        # 0 identical, 1 differences, 2 unusable
 ```
 
-- `$GOLDEN_DIR` defaults to `~/projects/8bitcn-ui-artifacts/halve-code/golden`.
-  A snapshot is named after `git rev-parse --short HEAD`, with `-dirty` when
-  tracked files have uncommitted changes. `--name <name>` or `--out <dir>`
-  picks another place; `--force` replaces an existing one.
-- `--url http://127.0.0.1:<port>` uses a server that's already running instead
-  of starting one. `--port <n>` changes the port of the server it starts.
-- The snapshot is of whatever `.next` holds. Build the tree you mean to capture
-  first; `meta.json` records the sha, the dirty flag and the build id.
-- One snapshot takes a few seconds.
+Compare a base and a head built and snapshotted **on the same machine with the
+same `scripts/golden`**. The diff refuses snapshots from different guard
+versions, snapshots that recorded errors, and screenshots from another host.
+
+## Snapshot options
+
+| Flag | Effect |
+|---|---|
+| `--name <n>` / `--out <dir>` | Folder: `$GOLDEN_DIR/<short sha>[-dirty]` by default; `--force` replaces it |
+| `--dir <path>` | Snapshot another checkout (its `.next`, git sha, checks, CLI, themes), e.g. a clean base worktree |
+| `--port <n>` | Port for the `next start` it runs (default 3719, bound to 127.0.0.1). It fails if the port is taken |
+| `--url <origin>` | Use a server that's already running instead |
+| `--no-checks`, `--no-dom` | Skip those parts (core alone takes ~5 s) |
+| `--screens` | Add screenshots |
+| `--install` | Add the install smoke test |
+| `--base <snapshot>` | Run the install smoke test only if `r/` differs from that snapshot |
+| `--full` | Everything |
+
+`$GOLDEN_DIR` defaults to `~/projects/8bitcn-ui-artifacts/halve-code/golden`.
+A snapshot with errors stays at `<out>.partial`, exits 1 and never replaces
+`<out>`. `meta.json` records the sha, dirty flag, build id, host, parts and
+errors.
 
 ## What it captures
 
+**core** (always)
+
 | Path | Source |
 |---|---|
-| `r/registry.json`, `r/<item>.json` | every registry item, raw bytes as served |
-| `r/radix/<item>.json`, `r/legacy-<item>.json` | Radix UI versions and aliases (probed for every item) |
-| `r/behaviors.json`, `r/behaviors.schema.json`, `r/behaviors/<item>.json` | published behaviors |
-| `llms.txt`, `llms-full.txt`, `design.md`, `robots.txt`, `sitemap.xml` | as served |
-| `copy-page/docs/**.md` | the text each docs page's Copy Page button copies, read from the page's RSC data |
-| `html/**.html` | server HTML of every sitemap page, normalized |
-| `css/site.css` | every stylesheet those pages load, one rule per line |
-| `cli/*` | `8bit-agent.mjs --help`, and `list /docs/components/switch` (text and `--json`) against the same server |
+| `r/registry.json`, `r/<item>.json`, `r/radix/<item>.json`, `r/legacy-<item>.json` | every registry item, raw bytes as served |
+| `r/behaviors*.json`, `r/behaviors/<item>.json` | published behaviors |
+| `llms.txt`, `llms-full.txt`, `design.md`, `robots.txt`, `sitemap.xml` | as served (sitemap docs entries sorted) |
+| `html/**.html` | server HTML of every sitemap page plus `/dashboard`, `/login`, `/login-with-image`, the two not-found block pages and the 404 page (`_not-found`) |
+| `copy-page/docs/**.md`, `copy-page/urls.txt` | each docs page's Copy Page text and `url` prop, from the RSC payload |
+| `css/site.css` | every stylesheet, labelled with the content hash the HTML links to |
+| `api/search/*.json` | `/api/search` for four queries |
+| `headers.txt` | status and client-facing headers (content-type, cache-control, location, …) of every URL, including the `/blocks` redirect and `/og` |
+| `cli/*` | `8bit-agent.mjs --help`, `list` and `snapshot` of `/docs/components/switch`, text and `--json` |
 
-HTML normalization removes only what changes from build to build without
-changing what a user gets: `/_next/static` hashes, chunk `<script>` and preload
-tags, the inline RSC payload (its text is captured in `copy-page/`), nonces and
-Next's streaming scripts. React `useId` values become numbered placeholders, and
-streamed Suspense segments (`<div hidden id="S:n">`) are put in id order, since
-the server emits them in the order they finish.
+**checks**: `behaviors:coverage --strict` output and `size:components --json`.
+
+**dom** (Playwright's Chromium)
+- `dom/**.html`: post-hydration DOM of every page above at 1440 px, light.
+- `dom/_mobile-menu.html`: the opened mobile menu at 390 px.
+- `dom/_docs-sidebar.html`, `dom/_blocks-sidebar.html`: both sidebars.
+- `vars/<theme>-<mode>.json`: computed custom properties of `<body>` for all 21 themes in light and dark.
+
+**screens** (`--screens`)
+- `screens/<1440|390>-<light|dark>/**.png`: every page, full page, plus the opened mobile menu.
+- `themes/<theme>-<mode>/*.png`: `/themes`, button, card and health-bar docs in every theme and mode.
+
+**install** (`--install`): `shadcn@4.24.1 add` of 15 items (components, blocks,
+a game, theme files, `radix/dialog`) from the snapshot's server into a cached
+`create-next-app@16.3.0` + `shadcn init` app under `/tmp/8bitcn-golden-install`,
+then `tsc --noEmit`.
+- `install/files/**`: every file it created or changed.
+- `install/dependencies.txt`: dependency names it added (versions drift, so they aren't kept).
+- `install/tsc.txt`: the exit code and output.
+
+## Determinism
+
+**Removed from HTML** (it changes per build, not per code):
+- JS chunk scripts and preloads, Next's inline RSC payload and streaming scripts.
+- The hash in `/_next/static/media` names.
+- Stylesheet URLs, which become `css:<content hash>`, so each page's stylesheet list and order stay.
+- Nonces and React `useId` values (numbered by first use).
+
+**Kept:** JSON-LD, font preloads, and the whitespace between tags (one tag per line, with the whitespace at the start of the next line).
+
+**Browser runs** are made repeatable:
+- A paused fake clock that moves in fixed steps.
+- A seeded `Math.random`.
+- Other origins blocked.
+- Every page scrolled through so all lazy previews load.
+
+**Live data is masked**, with the reason:
+- `/contributors` is built from an anonymous GitHub API call at build time. Rate limits give 0 contributors and the counts grow anyway, so its grid and counts are replaced. The page reads no token.
+- The header's GitHub star count.
+
+The CLI's server origin becomes `<server>`. `/og` fails on main ("unsupported image format"), so only its outcome is recorded in `headers.txt`.
 
 ## Reading the diff
 
 ```
-golden diff d1fa0a0 → 1a2b3c4: 640 files, 2 changed, 0 added, 0 removed
+golden diff base → head [core, checks, dom]: 860 files, 2 unexplained, 0 allowed
 by group: r 1, html 1
 M r/button.json files[components/ui/8bit/button.tsx] +1 -1
     @@ 42
     -      "border-foreground"
     +      "border-foregrounds"
+M screens/1440-light/docs/components/button.png 312 px (0.02%) in 40x8 at 610,402
+    diff image: /tmp/golden-diffs/base--head/screens/1440-light/docs/components/button.png
 ```
 
-Registry item JSON is compared per `files[].content`, so a component change
-shows as the changed lines of that file. `--names` lists paths only;
-`--lines <n>` and `--files <n>` show more.
+- Registry items are compared per `files[].content`, other JSON pretty-printed, PNGs pixel by pixel. A diff image marks changed pixels in red.
+- Only parts both snapshots have are compared.
+- When `r/` differs, it reminds you to run the install smoke test.
+- `--names` lists paths only; `--lines <n>` and `--files <n>` show more; `--images <dir>` chooses where diff images go.
+
+## Allow-list
+
+Put expected differences in `golden-diffs.md`. The diff reads `./golden-diffs.md`
+when it exists, or the file given with `--allow <file>`. Each entry is a list item
+with a path glob and a reason:
+
+```markdown
+- `html/docs/components/*.html` — M8 merges the sidebars; class order changes
+- `r/radix/**`: D1 retires the Radix versions
+```
+
+`*` matches within a path segment and `**` across segments. A difference
+matched by an entry doesn't fail the diff, and the output lists each entry
+with how many files it covered. An entry without a reason is an error.

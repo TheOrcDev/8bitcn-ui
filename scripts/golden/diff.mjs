@@ -1,18 +1,30 @@
 #!/usr/bin/env node
 // Compares two golden snapshots (scripts/golden/snapshot.mjs) and prints a
-// short per-file summary. Exits 1 on any difference, 0 when identical.
+// short per-file summary.
 //
-//   pnpm golden:diff <a> <b>             names under $GOLDEN_DIR, or paths
-//   pnpm golden:diff <a> <b> --names     changed paths only
-//   pnpm golden:diff <a> <b> --lines 40  more diff lines per file (default 6)
-//   pnpm golden:diff <a> <b> --files 200 more files listed (default 40)
+//   pnpm golden:diff <a> <b>               names under $GOLDEN_DIR, or paths
+//   pnpm golden:diff <a> <b> --names       changed paths only
+//   pnpm golden:diff <a> <b> --lines 40    more diff lines per file (default 6)
+//   pnpm golden:diff <a> <b> --files 200   more files listed (default 40)
+//   pnpm golden:diff <a> <b> --allow golden-diffs.md
+//                                          differences listed there, with a
+//                                          reason, don't fail the diff
+//   pnpm golden:diff <a> <b> --images <dir>   where pixel-diff PNGs go
 //
-// Registry item JSON is compared field by field, and each `files[].content`
-// as its own text, so a one-line change in a component shows as that line.
-// Other JSON is compared pretty-printed. Equality is always on raw bytes.
+// ./golden-diffs.md is used when it exists and --allow isn't given
+// (--no-allow turns that off). See scripts/golden/allow.mjs for the format.
+//
+// Only the parts both snapshots captured are compared. Screenshots (screens/,
+// themes/) compare only between snapshots taken on the same machine.
+// Registry item JSON is compared per `files[].content`, other JSON
+// pretty-printed, PNGs pixel by pixel. Equality is always on raw bytes.
+//
+// Exit codes: 0 no differences (or every one allowed), 1 differences,
+// 2 bad usage or a snapshot that can't be trusted (errors, other guard).
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -20,43 +32,111 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 
+import { allowedBy, loadAllowList } from "./allow.mjs";
+import { comparePng } from "./png.mjs";
 import {
   argValue,
+  INSTALL_LOG,
   META_FILE,
+  partOf,
   positionals,
   SERVER_LOG,
   snapshotPath,
 } from "./shared.mjs";
 
 const argv = process.argv.slice(2);
-const [nameA, nameB] = positionals(argv, new Set(["--lines", "--files"]));
+const [nameA, nameB] = positionals(
+  argv,
+  new Set(["--lines", "--files", "--allow", "--images"])
+);
 const namesOnly = argv.includes("--names");
 const maxLines = Number(argValue(argv, "--lines") ?? 6);
 const maxFiles = Number(argValue(argv, "--files") ?? 40);
 const MAX_WIDTH = 160;
 const HUNK_HEADER = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
+const IGNORED = new Set([META_FILE, SERVER_LOG, INSTALL_LOG]);
+const HOST_BOUND = new Set(["screens"]);
+
+function fail(message) {
+  console.error(message);
+  process.exit(2);
+}
 
 if (!(nameA && nameB)) {
-  console.error("usage: golden:diff <a> <b> [--names] [--lines n] [--files n]");
-  process.exit(2);
+  fail(
+    "usage: golden:diff <a> <b> [--names] [--lines n] [--files n] [--allow file] [--images dir]"
+  );
 }
 
 const dirA = snapshotPath(nameA);
 const dirB = snapshotPath(nameB);
-for (const dir of [dirA, dirB]) {
-  if (!existsSync(join(dir, META_FILE))) {
-    console.error(`not a golden snapshot: ${dir}`);
-    process.exit(2);
+
+function readMeta(dir) {
+  const file = join(dir, META_FILE);
+  if (!existsSync(file)) {
+    fail(`not a golden snapshot: ${dir}`);
+  }
+  const meta = JSON.parse(readFileSync(file, "utf8"));
+  if (meta.errors?.length > 0) {
+    fail(
+      `${dir} recorded ${meta.errors.length} error(s), so it can't prove anything:\n  ${meta.errors.slice(0, 5).join("\n  ")}`
+    );
+  }
+  return { guard: 1, parts: ["core"], ...meta };
+}
+
+const metaA = readMeta(dirA);
+const metaB = readMeta(dirB);
+if (metaA.guard !== metaB.guard) {
+  fail(
+    `guard versions differ (${metaA.guard} vs ${metaB.guard}): snapshot both sides with the same scripts/golden`
+  );
+}
+
+const notes = [];
+const shared = new Set(
+  metaA.parts.filter((part) => metaB.parts.includes(part))
+);
+for (const [meta, other, name] of [
+  [metaA, metaB, nameA],
+  [metaB, metaA, nameB],
+]) {
+  const only = meta.parts.filter((part) => !other.parts.includes(part));
+  if (only.length > 0) {
+    notes.push(`not compared, only in ${name}: ${only.join(", ")}`);
   }
 }
+for (const part of HOST_BOUND) {
+  if (shared.has(part) && metaA.host !== metaB.host) {
+    fail(
+      `${part} were taken on different machines (${metaA.host}, ${metaB.host}); screenshots only compare on one machine`
+    );
+  }
+}
+
+const allowFile =
+  argValue(argv, "--allow") ??
+  (argv.includes("--no-allow") || !existsSync("golden-diffs.md")
+    ? null
+    : "golden-diffs.md");
+const allow = allowFile
+  ? loadAllowList(allowFile)
+  : { entries: [], problems: [] };
+if (allow.problems.length > 0) {
+  fail(`allow-list problems:\n  ${allow.problems.join("\n  ")}`);
+}
+const imagesDir = resolve(
+  argValue(argv, "--images") ??
+    join(tmpdir(), "golden-diffs", `${basename(dirA)}--${basename(dirB)}`)
+);
 
 function listFiles(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(dir, join(entry.parentPath, entry.name)))
-    .filter((path) => path !== META_FILE && path !== SERVER_LOG);
+    .filter((path) => !IGNORED.has(path) && shared.has(partOf(path)));
 }
 
 // --- Line diff ---------------------------------------------------------------
@@ -148,8 +228,36 @@ function sections(path, bufA, bufB) {
 const clip = (line) =>
   line.length > MAX_WIDTH ? `${line.slice(0, MAX_WIDTH)}…` : line;
 
-/** Summary lines for one changed file. */
+/** Summary for a PNG, or null when the pixels are identical. */
+function describeImage(path, bufA, bufB) {
+  let result;
+  try {
+    result = comparePng(bufA, bufB);
+  } catch (error) {
+    return [`M ${path} (bytes differ; ${error.message})`];
+  }
+  if (result.differing === null) {
+    return [`M ${path} size ${result.sizeA} → ${result.sizeB}`];
+  }
+  if (result.differing === 0) {
+    return null;
+  }
+  const out = join(imagesDir, path);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, result.image);
+  const { x0, y0, x1, y1 } = result.box;
+  const share = ((100 * result.differing) / result.total).toFixed(2);
+  return [
+    `M ${path} ${result.differing} px (${share}%) in ${x1 - x0 + 1}x${y1 - y0 + 1} at ${x0},${y0}`,
+    ...(namesOnly ? [] : [`    diff image: ${out}`]),
+  ];
+}
+
+/** Summary lines for one changed file, or null when it's equal after all. */
 function describe(path, bufA, bufB) {
+  if (path.endsWith(".png")) {
+    return describeImage(path, bufA, bufB);
+  }
   const changed = sections(path, bufA, bufB).filter(
     (section) => section.a !== section.b
   );
@@ -177,41 +285,64 @@ function describe(path, bufA, bufB) {
 const filesA = new Set(listFiles(dirA));
 const filesB = new Set(listFiles(dirB));
 const all = [...new Set([...filesA, ...filesB])].sort();
-const report = [];
+const unexplained = [];
 const byGroup = {};
-let changedCount = 0;
-let addedCount = 0;
-let removedCount = 0;
+const allowed = [];
+let registryChanged = false;
 
 for (const path of all) {
   let entry;
   if (!filesA.has(path)) {
-    addedCount += 1;
-    entry = [`A ${path}`];
+    entry = () => [`A ${path}`];
   } else if (filesB.has(path)) {
     const bufA = readFileSync(join(dirA, path));
     const bufB = readFileSync(join(dirB, path));
     if (bufA.equals(bufB)) {
       continue;
     }
-    changedCount += 1;
-    entry = report.length < maxFiles ? describe(path, bufA, bufB) : [];
+    // Images can differ in bytes but not in pixels.
+    const summary = describe(path, bufA, bufB);
+    if (summary === null) {
+      continue;
+    }
+    entry = () => summary;
   } else {
-    removedCount += 1;
-    entry = [`D ${path}`];
+    entry = () => [`D ${path}`];
+  }
+  if (path.startsWith("r/")) {
+    registryChanged = true;
+  }
+  const reason = allowedBy(allow.entries, path);
+  if (reason) {
+    allowed.push(path);
+    continue;
   }
   const group = path.split("/")[0];
   byGroup[group] = (byGroup[group] ?? 0) + 1;
-  if (report.length < maxFiles) {
-    report.push(entry);
-  }
+  unexplained.push(entry);
 }
 
-const total = changedCount + addedCount + removedCount;
 console.log(
-  `golden diff ${nameA} → ${nameB}: ${all.length} files, ${changedCount} changed, ${addedCount} added, ${removedCount} removed`
+  `golden diff ${nameA} → ${nameB} [${[...shared].join(", ")}]: ${all.length} files, ${unexplained.length} unexplained, ${allowed.length} allowed`
 );
-if (total === 0) {
+for (const note of notes) {
+  console.log(note);
+}
+if (allowFile) {
+  for (const entry of allow.entries) {
+    const state = entry.used === 0 ? "unused" : `${entry.used} file(s)`;
+    console.log(`allowed \`${entry.glob}\` (${state}): ${entry.reason}`);
+  }
+}
+if (
+  registryChanged &&
+  !(metaA.parts.includes("install") && metaB.parts.includes("install"))
+) {
+  console.log(
+    "registry output differs: snapshot both sides with --install (or --base <a>) to run the install smoke test"
+  );
+}
+if (unexplained.length === 0) {
   process.exit(0);
 }
 console.log(
@@ -219,12 +350,12 @@ console.log(
     .map(([group, n]) => `${group} ${n}`)
     .join(", ")}`
 );
-for (const entry of report) {
-  console.log(entry.join("\n"));
+for (const entry of unexplained.slice(0, maxFiles)) {
+  console.log(entry().join("\n"));
 }
-if (total > report.length) {
+if (unexplained.length > maxFiles) {
   console.log(
-    `… ${total - report.length} more files (--files ${total} to list all)`
+    `… ${unexplained.length - maxFiles} more files (--files ${unexplained.length} to list all)`
   );
 }
 process.exit(1);

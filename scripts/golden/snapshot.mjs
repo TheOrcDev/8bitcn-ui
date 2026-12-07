@@ -2,110 +2,153 @@
 // Golden-output snapshot: everything a user receives from a production build,
 // saved as files so two refs can be compared with scripts/golden/diff.mjs.
 //
-//   pnpm build && pnpm golden:snapshot           start `next start` on :3721
-//   pnpm golden:snapshot --url http://127.0.0.1:3722   use a running server
+//   pnpm build && pnpm golden:snapshot             start `next start` on :3719
+//   pnpm golden:snapshot --url http://127.0.0.1:3702   use a running server
 //
 // Options:
 //   --out <dir>    snapshot folder (default: $GOLDEN_DIR/<short sha>[-dirty])
 //   --name <name>  folder name under $GOLDEN_DIR instead of the sha
-//   --port <n>     port for the server it starts (default 3721)
+//   --dir <path>   the app to snapshot (default: this checkout); its .next,
+//                  git sha, checks, agent CLI and theme list are used
+//   --port <n>     port for the server it starts (default 3719)
 //   --force        replace an existing snapshot folder
 //
-// $GOLDEN_DIR defaults to ~/projects/8bitcn-ui-artifacts/halve-code/golden.
+// Parts (core is always on; see scripts/golden/README.md):
+//   --no-checks    skip behaviors:coverage --strict and size:components --json
+//   --no-dom       skip the post-hydration DOM, mobile menu, sidebars, theme vars
+//   --screens      add screenshots (several minutes)
+//   --install      add the install smoke test (shadcn add 15 items + tsc)
+//   --base <snap>  run the install smoke test when r/ differs from that
+//                  snapshot's
+//   --full         all of the above
 //
-// What it writes (paths mirror the URL):
-//   r/registry.json, r/<item>.json, r/radix/<item>.json, r/legacy-<item>.json
-//                       registry JSON as served, raw bytes
-//   r/behaviors.json, r/behaviors.schema.json, r/behaviors/<item>.json
-//   llms.txt, llms-full.txt, design.md, robots.txt
-//   sitemap.xml         as served, docs entries sorted (their order changes
-//                       from build to build)
-//   copy-page/<docs path>.md   the text the docs Copy Page button copies
-//   html/<path>.html    server HTML of every sitemap page, normalized: build
-//                       hashes, chunk scripts, the RSC payload, nonces and
-//                       React ids are stripped, one tag per line
-//   css/site.css        every stylesheet those pages load, one rule per line
-//   cli/*.txt           8bit-agent.mjs --help and `list` on a reference page
-//   meta.json           ref, sha, time, counts (ignored by the diff)
-//   server.log          output of the server it started (ignored by the diff)
-import { spawn, spawnSync } from "node:child_process";
+// $GOLDEN_DIR defaults to ~/projects/8bitcn-ui-artifacts/halve-code/golden.
+// A snapshot with errors is left at <out>.partial and never replaces <out>.
+// Exit codes: 0 ok, 1 errors, 2 bad usage, 130/143 interrupted.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
-  openSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { hostname, tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { argValue, goldenDir, META_FILE, SERVER_LOG } from "./shared.mjs";
+import { captureBrowser, themeIds } from "./browser.mjs";
+import { copyPageProps } from "./flight.mjs";
+import { captureInstall } from "./install.mjs";
+import { normalizeHtml, pagePath } from "./normalize.mjs";
+import { run, startServer, stopAll } from "./process.mjs";
+import {
+  argValue,
+  GUARD_VERSION,
+  goldenDir,
+  INSTALL_LOG,
+  META_FILE,
+  mapLimit,
+  SERVER_LOG,
+  snapshotPath,
+} from "./shared.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const toolRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const argv = process.argv.slice(2);
-const DEFAULT_PORT = 3721;
+const DEFAULT_PORT = 3719;
 const CONCURRENCY = 8;
 const FETCH_TIMEOUT_MS = 60_000;
-const SERVER_READY_TIMEOUT_MS = 60_000;
-const CLI_TIMEOUT_MS = 180_000;
+const TOOL_TIMEOUT_MS = 180_000;
 const CLI_REFERENCE_PAGE = "/docs/components/switch";
 
+// Routes outside the sitemap. The 404 path is any missing page.
+const EXTRA_PAGES = [
+  "/dashboard",
+  "/login",
+  "/login-with-image",
+  "/blocks/not-found-brick-breaker",
+  "/blocks/not-found-crate-pusher",
+];
+const NOT_FOUND_PAGE = "/__golden-missing-page";
+const REDIRECTS = ["/blocks"];
+const OG_IMAGES = {
+  default: "/og",
+  switch:
+    "/og?title=Switch&description=Displays%20an%208-bit%20switch%20component.",
+};
+const SEARCH_QUERIES = ["button", "health bar", "theme", "install"];
+// Response headers that are part of what a client gets. Others (date, etag,
+// x-nextjs-cache, link) change from run to run or repeat the body.
+const KEPT_HEADERS = [
+  "access-control-allow-origin",
+  "cache-control",
+  "content-disposition",
+  "content-type",
+  "location",
+  "vary",
+  "x-robots-tag",
+];
+
 const LOC = /<loc>([^<]+)<\/loc>/g;
-const FLIGHT_SCRIPT =
-  /<script>self\.__next_f\.push\((\[[\s\S]*?\])\)<\/script>/g;
-const SCRIPT_TAG = /<script\b[^>]*>[\s\S]*?<\/script>/g;
-const NEXT_SCRIPT_BODY = /__next_f|\$RC|\$RS|\$RV|\$RX/;
-const PRELOAD_LINK = /<link\b[^>]*\brel="(?:preload|modulepreload)"[^>]*>/g;
 const STYLESHEET_HREF =
   /<link\b[^>]*\brel="stylesheet"[^>]*\bhref="(\/_next\/static\/[^"]+)"/g;
-const STYLESHEET_LINK =
-  /<link\b[^>]*\brel="stylesheet"[^>]*\/_next\/static\/[^>]*>/g;
-const NEXT_STATIC = /\/_next\/static\/[^"'\s),\\]+/g;
-const HASHED_QUERY = /\?([\w-]+)\.[0-9a-z]{8,}\.(\w+)/g;
-const NONCE = /\snonce="[^"]*"/g;
-const REACT_ID = /_R_[0-9a-zA-Z]+_|«[0-9a-zA-Z]+»|:R[0-9a-zA-Z]+:/g;
-const TAG_BOUNDARY = />\s*</g;
-const SEGMENT_START = /<div hidden(?:="")? id="S:(\d+)">/g;
-const DIV_TAG = /<(\/?)div[\s>]/g;
 const CSS_RULE_END = /\}(?!\s*\n)/g;
 const SOURCE_MAP = /\/\*# sourceMappingURL=[^*]*\*\//g;
-const JSON_ROW = /^[[{"]/;
-const HEX_ID = /^[0-9a-f]+$/;
-const HTTP_URL = /^https?:\/\//;
-const LEGACY_PREFIX = /^legacy-/;
+const VARIANT_PREFIX = /^(?:legacy-|radix\/)/;
 const SITEMAP_URL = /<url>[\s\S]*?<\/url>/g;
 const TRAILING_SLASHES = /\/+$/;
+const NON_WORD = /\W+/g;
 
-// --- Arguments and output folder -------------------------------------------
+// --- Arguments ---------------------------------------------------------------
+
+const wants = (flag) => argv.includes(flag);
+const appDir = resolve(argValue(argv, "--dir") ?? toolRoot);
 
 function git(...args) {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  const result = spawnSync("git", args, { cwd: appDir, encoding: "utf8" });
   return result.status === 0 ? result.stdout.trim() : "";
 }
 
 const sha = git("rev-parse", "--short", "HEAD");
 const dirty = git("status", "--porcelain", "--untracked-files=no") !== "";
 const label = argValue(argv, "--name") ?? `${sha}${dirty ? "-dirty" : ""}`;
-const outDir = argValue(argv, "--out") ?? join(goldenDir, label);
+const outDir = resolve(argValue(argv, "--out") ?? join(goldenDir, label));
+const workDir = `${outDir}.partial`;
 const port = Number(argValue(argv, "--port") ?? DEFAULT_PORT);
 const givenUrl = argValue(argv, "--url");
 const base = (givenUrl ?? `http://127.0.0.1:${port}`).replace(
   TRAILING_SLASHES,
   ""
 );
+const full = wants("--full");
+const installBase = argValue(argv, "--base");
+const parts = {
+  core: true,
+  checks: !wants("--no-checks"),
+  dom: !wants("--no-dom"),
+  screens: full || wants("--screens"),
+  install: full || wants("--install"),
+};
 
-if (existsSync(outDir) && !argv.includes("--force")) {
+if (!(Number.isInteger(port) && port > 0)) {
+  console.error(`bad --port: ${argValue(argv, "--port")}`);
+  process.exit(2);
+}
+if (existsSync(outDir) && !wants("--force")) {
   console.error(`${outDir} exists; pass --force to replace it.`);
   process.exit(2);
 }
 
-const workDir = `${outDir}.partial`;
 rmSync(workDir, { recursive: true, force: true });
+mkdirSync(workDir, { recursive: true });
 
 const counts = {};
 const errors = [];
+const responses = [];
 
 function save(relPath, data) {
   const file = join(workDir, relPath);
@@ -115,120 +158,100 @@ function save(relPath, data) {
   counts[group] = (counts[group] ?? 0) + 1;
 }
 
-// --- Server ------------------------------------------------------------------
-
-let server;
-
-async function startServer() {
-  if (!existsSync(join(root, ".next/BUILD_ID"))) {
-    throw new Error("No production build: run `pnpm build` first.");
-  }
-  mkdirSync(workDir, { recursive: true });
-  const log = openSync(join(workDir, SERVER_LOG), "w");
-  server = spawn(
-    join(root, "node_modules/.bin/next"),
-    ["start", "-p", String(port)],
-    { cwd: root, stdio: ["ignore", log, log], detached: true }
-  );
-  const deadline = Date.now() + SERVER_READY_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(`${base}/robots.txt`);
-      if (res.ok) {
-        return;
-      }
-    } catch {
-      // Not listening yet.
-    }
-    await new Promise((done) => setTimeout(done, 500));
-  }
-  throw new Error(`next start on :${port} not ready after 60s`);
-}
-
-function stopServer() {
-  if (server?.pid) {
-    try {
-      process.kill(-server.pid, "SIGTERM");
-    } catch {
-      // Already gone.
-    }
-  }
-}
-
-for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.on(signal, () => {
-    stopServer();
-    process.exit(130);
+for (const [signal, code] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+]) {
+  process.on(signal, async () => {
+    await stopAll();
+    process.exit(code);
   });
 }
 
 // --- Fetching ----------------------------------------------------------------
 
-/** GET a path; returns the body Buffer, or null on 404 when `optional`. */
-async function get(path, { optional = false } = {}) {
-  const res = await fetch(`${base}${path}`, {
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  if (res.status === 404 && optional) {
-    return null;
-  }
-  if (!res.ok) {
-    errors.push(`${res.status} ${path}`);
-    return null;
-  }
-  return Buffer.from(await res.arrayBuffer());
-}
-
-async function mapLimit(items, limit, fn) {
-  const results = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next;
-      next += 1;
-      results[index] = await fn(items[index], index);
+/**
+ * GET `path` without following redirects. Records the status and kept
+ * headers for headers.txt. Returns the response with its body as a Buffer,
+ * or null when the status isn't in `expect`. That's an error, except for a
+ * 404 when `optional` (not recorded) and any outcome when `tolerant` (only
+ * recorded, for routes that are already broken on main). `record: false`
+ * keeps hashed URLs (CSS chunks) out of headers.txt.
+ */
+async function get(
+  path,
+  { expect = [200], optional = false, tolerant = false, record = true } = {}
+) {
+  let res;
+  try {
+    res = await fetch(`${base}${path}`, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch (error) {
+    if (tolerant) {
+      responses.push(`${path} fetch-failed`);
+    } else {
+      errors.push(`${path}: ${error.message}`);
     }
-  };
-  await Promise.all(Array.from({ length: limit }, worker));
-  return results;
+    return null;
+  }
+  if (optional && res.status === 404) {
+    return null;
+  }
+  const kept = KEPT_HEADERS.filter((name) => res.headers.has(name)).map(
+    (name) => `${name}=${res.headers.get(name).replaceAll(base, "")}`
+  );
+  if (record) {
+    responses.push(`${path} ${res.status} ${kept.join("; ")}`);
+  }
+  if (!expect.includes(res.status)) {
+    if (!tolerant) {
+      errors.push(`${res.status} ${path}`);
+    }
+    return null;
+  }
+  return { status: res.status, body: Buffer.from(await res.arrayBuffer()) };
 }
 
 /** Fetch `path` and save it under the same relative path. */
 async function mirror(path, options) {
-  const body = await get(path, options);
-  if (body) {
-    save(path.slice(1), body);
+  const res = await get(path, options);
+  if (res) {
+    save(path.slice(1), res.body);
   }
-  return body;
+  return res?.body ?? null;
 }
 
-// --- Registry ------------------------------------------------------------------
+// --- Registry and behaviors ----------------------------------------------------
 
 async function snapshotRegistry() {
   const index = await mirror("/r/registry.json");
+  if (!index) {
+    return;
+  }
   const names = JSON.parse(index.toString()).items.map((item) => item.name);
   await mapLimit(names, CONCURRENCY, (name) => mirror(`/r/${name}.json`));
 
-  // Radix versions and legacy aliases aren't listed in the index: probe every
-  // base name and keep what the server answers.
-  const baseNames = [
-    ...new Set(names.map((name) => name.replace(LEGACY_PREFIX, ""))),
-  ];
-  const probes = baseNames.flatMap((name) => [
-    `/r/radix/${name}.json`,
-    `/r/legacy-${name}.json`,
-  ]);
-  const unlisted = probes.filter(
-    (path) => !names.includes(path.slice(3, -".json".length))
-  );
-  await mapLimit(unlisted, CONCURRENCY, (path) =>
-    mirror(path, { optional: true })
+  // The index lists UI SDK items and `radix/<name>`. The `legacy-<name>`
+  // aliases aren't listed: probe one per base name.
+  const listed = new Set(names);
+  const probes = [
+    ...new Set(names.map((name) => name.replace(VARIANT_PREFIX, ""))),
+  ]
+    .flatMap((name) => [`radix/${name}`, `legacy-${name}`])
+    .filter((name) => !listed.has(name));
+  await mapLimit(probes, CONCURRENCY, (name) =>
+    mirror(`/r/${name}.json`, { optional: true })
   );
 }
 
 async function snapshotBehaviors() {
   const index = await mirror("/r/behaviors.json");
   await mirror("/r/behaviors.schema.json");
+  if (!index) {
+    return;
+  }
   const { items } = JSON.parse(index.toString());
   const names = (Array.isArray(items) ? items : Object.values(items)).map(
     (item) => item.item ?? item.name
@@ -239,189 +262,6 @@ async function snapshotBehaviors() {
 }
 
 // --- Pages ---------------------------------------------------------------------
-
-/** Concatenated RSC payload from the inline `self.__next_f.push` scripts. */
-function flightPayload(html) {
-  let payload = "";
-  for (const [, args] of html.matchAll(FLIGHT_SCRIPT)) {
-    const [kind, chunk] = JSON.parse(args);
-    if (kind === 1) {
-      payload += chunk;
-    }
-  }
-  return Buffer.from(payload);
-}
-
-/** RSC rows by id: text rows (`T<len>,`) as strings, others as raw lines. */
-function flightRows(buf) {
-  const rows = new Map();
-  let pos = 0;
-  while (pos < buf.length) {
-    const colon = buf.indexOf(":", pos);
-    if (colon === -1) {
-      break;
-    }
-    const id = buf.subarray(pos, colon).toString();
-    if (!HEX_ID.test(id)) {
-      // Not at a row start; skip to the next line.
-      const nl = buf.indexOf("\n", pos);
-      pos = nl === -1 ? buf.length : nl + 1;
-      continue;
-    }
-    if (buf[colon + 1] === "T".charCodeAt(0)) {
-      const comma = buf.indexOf(",", colon);
-      const length = Number.parseInt(
-        buf.subarray(colon + 2, comma).toString(),
-        16
-      );
-      rows.set(id, {
-        text: buf.subarray(comma + 1, comma + 1 + length).toString(),
-      });
-      pos = comma + 1 + length;
-      continue;
-    }
-    const nl = buf.indexOf("\n", colon);
-    const end = nl === -1 ? buf.length : nl;
-    rows.set(id, { line: buf.subarray(colon + 1, end).toString() });
-    pos = end + 1;
-  }
-  return rows;
-}
-
-function resolveFlightString(value, rows) {
-  if (value.startsWith("$$")) {
-    return value.slice(1);
-  }
-  if (value.startsWith("$")) {
-    const row = rows.get(value.slice(1));
-    if (row?.text !== undefined) {
-      return row.text;
-    }
-  }
-  return value;
-}
-
-/** Finds the DocsCopyPage props `{ page, url }` anywhere in a JSON value. */
-function findCopyPageProps(value) {
-  if (Array.isArray(value)) {
-    for (const entry of value) {
-      const found = findCopyPageProps(entry);
-      if (found) {
-        return found;
-      }
-    }
-    return null;
-  }
-  if (value && typeof value === "object") {
-    if (
-      typeof value.page === "string" &&
-      typeof value.url === "string" &&
-      HTTP_URL.test(value.url)
-    ) {
-      return value;
-    }
-    return findCopyPageProps(Object.values(value));
-  }
-  return null;
-}
-
-/** The markdown the Copy Page button copies, read from the page's RSC data. */
-function copyPageText(html) {
-  const rows = flightRows(flightPayload(html));
-  for (const row of rows.values()) {
-    if (row.line && JSON_ROW.test(row.line)) {
-      let parsed;
-      try {
-        parsed = JSON.parse(row.line);
-      } catch {
-        continue;
-      }
-      const props = findCopyPageProps(parsed);
-      if (props) {
-        return resolveFlightString(props.page, rows);
-      }
-    }
-  }
-  return null;
-}
-
-/** Stable placeholders for React useId values, numbered by first use. */
-function normalizeReactIds(html) {
-  const ids = new Map();
-  return html.replace(REACT_ID, (id) => {
-    if (!ids.has(id)) {
-      ids.set(id, `_R${ids.size}_`);
-    }
-    return ids.get(id);
-  });
-}
-
-/** Index just past the `</div>` that closes the div opened at `start`. */
-function closingDivEnd(html, start) {
-  DIV_TAG.lastIndex = start;
-  let depth = 0;
-  for (let match = DIV_TAG.exec(html); match; match = DIV_TAG.exec(html)) {
-    depth += match[1] === "/" ? -1 : 1;
-    if (depth === 0) {
-      // `</div>` matched with its `>`; `<div ` would need the rest of the tag.
-      return html.indexOf(">", match.index) + 1;
-    }
-  }
-  return html.length;
-}
-
-/**
- * Streamed Suspense content arrives as `<div hidden id="S:n">` segments in
- * whatever order the server finished them. Collect the top-level ones and put
- * them back, sorted by id, where the first one was.
- */
-function sortStreamedSegments(html) {
-  const segments = [];
-  let rest = "";
-  let firstAt = -1;
-  let cursor = 0;
-  SEGMENT_START.lastIndex = 0;
-  for (
-    let match = SEGMENT_START.exec(html);
-    match;
-    match = SEGMENT_START.exec(html)
-  ) {
-    const end = closingDivEnd(html, match.index);
-    rest += html.slice(cursor, match.index);
-    if (firstAt === -1) {
-      firstAt = rest.length;
-    }
-    segments.push({ id: Number(match[1]), text: html.slice(match.index, end) });
-    cursor = end;
-    SEGMENT_START.lastIndex = end;
-  }
-  if (segments.length === 0) {
-    return html;
-  }
-  rest += html.slice(cursor);
-  const sorted = segments
-    .toSorted((a, b) => a.id - b.id)
-    .map((segment) => segment.text)
-    .join("");
-  return rest.slice(0, firstAt) + sorted + rest.slice(firstAt);
-}
-
-function normalizeHtml(html) {
-  const stripped = sortStreamedSegments(html)
-    .replace(SCRIPT_TAG, (tag) =>
-      tag.includes("/_next/static/") || NEXT_SCRIPT_BODY.test(tag) ? "" : tag
-    )
-    .replace(PRELOAD_LINK, "")
-    .replace(STYLESHEET_LINK, "")
-    .replace(NONCE, "")
-    .replace(NEXT_STATIC, "/_next/static/*")
-    .replace(HASHED_QUERY, "?$1.*.$2");
-  return `${normalizeReactIds(stripped).replace(TAG_BOUNDARY, ">\n<").trim()}\n`;
-}
-
-function pagePath(pathname) {
-  return pathname === "/" ? "index" : pathname.slice(1);
-}
 
 /**
  * The sitemap lists docs pages in `source.getPages()` order, which changes
@@ -442,106 +282,257 @@ function sortSitemap(xml) {
   return xml.slice(0, start) + sorted.join("\n") + xml.slice(end);
 }
 
+const hash = (text) =>
+  createHash("sha256").update(text).digest("hex").slice(0, 12);
+
+/**
+ * Server HTML of every sitemap page and the extra routes, the Copy Page
+ * props of docs pages, and the site CSS. Returns the page paths and the
+ * stylesheet href → content hash map for the browser captures.
+ */
 async function snapshotPages() {
-  const body = await get("/sitemap.xml");
-  const sitemap = sortSitemap(body.toString());
+  const sitemapRes = await get("/sitemap.xml");
+  if (!sitemapRes) {
+    return { paths: [], cssHashes: new Map() };
+  }
+  const sitemap = sortSitemap(sitemapRes.body.toString());
   save("sitemap.xml", sitemap);
-  const paths = [...sitemap.matchAll(LOC)].map(
+  const sitemapPaths = [...sitemap.matchAll(LOC)].map(
     ([, loc]) => new URL(loc).pathname
   );
-  const stylesheets = [];
+  const paths = [...sitemapPaths, ...EXTRA_PAGES];
 
-  await mapLimit(paths, CONCURRENCY, async (path) => {
-    const body = await get(path);
-    if (!body) {
-      return;
-    }
-    const html = body.toString();
-    save(`html/${pagePath(path)}.html`, normalizeHtml(html));
-    for (const [, href] of html.matchAll(STYLESHEET_HREF)) {
-      stylesheets.push({ path, href });
-    }
-    if (path.startsWith("/docs")) {
-      const text = copyPageText(html);
-      if (text === null) {
-        errors.push(`no Copy Page text in ${path}`);
-      } else {
-        save(`copy-page/${pagePath(path)}.md`, text);
-      }
+  const pages = new Map();
+  await mapLimit([...paths, NOT_FOUND_PAGE], CONCURRENCY, async (path) => {
+    const expect = path === NOT_FOUND_PAGE ? [404] : [200];
+    const res = await get(path, { expect });
+    if (res) {
+      pages.set(path, res.body.toString());
     }
   });
 
-  // Every distinct stylesheet once, in the order of the sorted pages.
-  const ordered = stylesheets
-    .toSorted((a, b) => a.path.localeCompare(b.path))
-    .map(({ href }) => href);
-  const hrefs = [...new Set(ordered)];
-  const sheets = await mapLimit(hrefs, CONCURRENCY, (href) => get(href));
+  // Stylesheets: each page's links become content hashes in its HTML, and
+  // every distinct sheet goes into css/site.css once, in sorted-page order.
+  const hrefs = [];
+  for (const path of [...pages.keys()].sort()) {
+    for (const [, href] of pages.get(path).matchAll(STYLESHEET_HREF)) {
+      if (!hrefs.includes(href)) {
+        hrefs.push(href);
+      }
+    }
+  }
+  const sheets = await mapLimit(hrefs, CONCURRENCY, async (href) => {
+    const res = await get(href, { record: false });
+    return res ? res.body.toString().replace(SOURCE_MAP, "").trim() : "";
+  });
+  const cssHashes = new Map(hrefs.map((href, i) => [href, hash(sheets[i])]));
   const css = sheets
     .filter(Boolean)
-    .map((sheet) => sheet.toString().replace(SOURCE_MAP, "").trim())
+    .map((sheet, i) => `/* css:${hash(sheet)} (sheet ${i + 1}) */\n${sheet}`)
     .join("\n")
     .replace(CSS_RULE_END, "}\n");
   save("css/site.css", `${css.trim()}\n`);
-}
 
-// --- Agent CLI -----------------------------------------------------------------
-
-function runCli(args) {
-  const result = spawnSync(
-    process.execPath,
-    [join(root, "scripts/8bit-agent.mjs"), ...args],
-    {
-      cwd: root,
-      encoding: "utf8",
-      input: "",
-      timeout: CLI_TIMEOUT_MS,
-      env: { ...process.env, AGENT_URL: base, EIGHTBITCN_BEHAVIORS_URL: base },
+  const copyUrls = [];
+  for (const [path, html] of pages) {
+    const name = path === NOT_FOUND_PAGE ? "_not-found" : pagePath(path);
+    save(`html/${name}.html`, normalizeHtml(html, path, cssHashes));
+    if (path.startsWith("/docs")) {
+      const props = copyPageProps(html);
+      if (props) {
+        save(`copy-page/${name}.md`, props.page);
+        copyUrls.push(`${path} ${props.url}`);
+      } else {
+        errors.push(`no Copy Page props in ${path}`);
+      }
     }
-  );
-  if (result.status !== 0) {
-    errors.push(
-      `8bit-agent ${args.join(" ")} exited ${result.status}: ${(result.stderr ?? "").trim().slice(0, 300)}`
-    );
   }
-  return result.stdout ?? "";
+  save("copy-page/urls.txt", `${copyUrls.sort().join("\n")}\n`);
+  return { paths, cssHashes };
 }
 
-function snapshotCli() {
-  save("cli/help.txt", runCli(["--help"]));
-  save("cli/list-switch.txt", runCli(["list", CLI_REFERENCE_PAGE]));
-  save("cli/list-switch.json", runCli(["list", CLI_REFERENCE_PAGE, "--json"]));
+async function snapshotRoutes() {
+  for (const path of REDIRECTS) {
+    await get(path, { expect: [307, 308] });
+  }
+  // /og fails on main ("unsupported image format"): record what it does.
+  for (const [name, path] of Object.entries(OG_IMAGES)) {
+    const res = await get(path, { tolerant: true });
+    if (res) {
+      save(`og/${name}.png`, res.body);
+    }
+  }
+  for (const query of SEARCH_QUERIES) {
+    const path = `/api/search?query=${encodeURIComponent(query)}`;
+    const res = await get(path);
+    if (res) {
+      const body = JSON.parse(res.body.toString());
+      save(
+        `api/search/${query.replace(NON_WORD, "-")}.json`,
+        `${JSON.stringify(body, null, 2)}\n`
+      );
+    }
+  }
+}
+
+// --- Agent CLI and checks --------------------------------------------------------
+
+async function runTool(script, args) {
+  // The CLI reads these; the snapshot passes --url and --behaviors-url.
+  const env = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([name]) => name !== "AGENT_URL" && name !== "EIGHTBITCN_BEHAVIORS_URL"
+    )
+  );
+  const result = await run(process.execPath, [join(appDir, script), ...args], {
+    cwd: appDir,
+    env,
+    timeoutMs: TOOL_TIMEOUT_MS,
+  });
+  if (result.timedOut) {
+    errors.push(`${script} ${args.join(" ")} timed out`);
+  }
+  return result;
+}
+
+async function snapshotCli() {
+  const cli = async (file, args) => {
+    const remote =
+      args[0] === "--help" ? [] : ["--url", base, "--behaviors-url", base];
+    const result = await runTool("scripts/8bit-agent.mjs", [
+      ...args,
+      ...remote,
+    ]);
+    if (result.status !== 0) {
+      errors.push(
+        `8bit-agent ${args.join(" ")} exited ${result.status}: ${result.stderr.trim().slice(0, 300)}`
+      );
+    }
+    // The server origin (and so its port) differs between runs.
+    save(`cli/${file}`, result.stdout.replaceAll(base, "<server>"));
+  };
+  await cli("help.txt", ["--help"]);
+  await cli("list-switch.txt", ["list", CLI_REFERENCE_PAGE]);
+  await cli("list-switch.json", ["list", CLI_REFERENCE_PAGE, "--json"]);
+  await cli("snapshot-switch.txt", ["snapshot", CLI_REFERENCE_PAGE]);
+  await cli("snapshot-switch.json", ["snapshot", CLI_REFERENCE_PAGE, "--json"]);
+}
+
+async function snapshotChecks() {
+  const coverage = await runTool("scripts/behaviors-coverage.mjs", [
+    "--strict",
+  ]);
+  save(
+    "checks/behaviors-coverage.txt",
+    `exit ${coverage.status}\n${coverage.stdout}${coverage.stderr}`
+  );
+  const sizesFile = join(tmpdir(), `golden-sizes-${process.pid}.json`);
+  const sizes = await runTool("scripts/component-sizes.mjs", [
+    "--json",
+    sizesFile,
+  ]);
+  if (sizes.status === 0 && existsSync(sizesFile)) {
+    save("checks/component-sizes.json", readFileSync(sizesFile));
+  } else {
+    errors.push(`size:components exited ${sizes.status}`);
+  }
+  rmSync(sizesFile, { force: true });
+}
+
+/** True when any r/ file differs from, or is missing in, the base snapshot. */
+function registryDiffers(baseName) {
+  const baseDir = snapshotPath(baseName);
+  if (!existsSync(join(baseDir, "r"))) {
+    return true;
+  }
+  const list = (dir) =>
+    readdirSync(join(dir, "r"), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(dir, join(entry.parentPath, entry.name)))
+      .sort();
+  const mine = list(workDir);
+  const theirs = list(baseDir);
+  return (
+    mine.join("\n") !== theirs.join("\n") ||
+    mine.some(
+      (path) =>
+        !readFileSync(join(workDir, path)).equals(
+          readFileSync(join(baseDir, path))
+        )
+    )
+  );
 }
 
 // --- Main ----------------------------------------------------------------------
 
+async function capture() {
+  for (const path of [
+    "/llms.txt",
+    "/llms-full.txt",
+    "/design.md",
+    "/robots.txt",
+  ]) {
+    await mirror(path);
+  }
+  await snapshotRegistry();
+  await snapshotBehaviors();
+  const { paths, cssHashes } = await snapshotPages();
+  await snapshotRoutes();
+  await snapshotCli();
+  if (parts.checks) {
+    await snapshotChecks();
+  }
+  if (parts.dom || parts.screens) {
+    const themes = themeIds(
+      readFileSync(join(appDir, "lib/themes.ts"), "utf8")
+    );
+    await captureBrowser({
+      base,
+      paths,
+      themes,
+      parts,
+      cssHashes,
+      save,
+      errors,
+    });
+  }
+  if (!parts.install && installBase && registryDiffers(installBase)) {
+    console.log(
+      `registry output differs from ${installBase}: running the install smoke test`
+    );
+    parts.install = true;
+  }
+  if (parts.install) {
+    await captureInstall({
+      base,
+      save,
+      errors,
+      log: (text) => appendFileSync(join(workDir, INSTALL_LOG), `${text}\n`),
+    });
+  }
+  save("headers.txt", `${responses.sort().join("\n")}\n`);
+}
+
 async function main() {
   const started = Date.now();
-  if (!givenUrl) {
-    await startServer();
-  }
+  const server = givenUrl
+    ? null
+    : await startServer({ appDir, port, logFile: join(workDir, SERVER_LOG) });
   try {
-    for (const path of [
-      "/llms.txt",
-      "/llms-full.txt",
-      "/design.md",
-      "/robots.txt",
-    ]) {
-      await mirror(path);
-    }
-    await snapshotRegistry();
-    await snapshotBehaviors();
-    await snapshotPages();
-    snapshotCli();
+    await capture();
   } finally {
-    stopServer();
+    await server?.stop();
   }
 
-  const buildIdFile = join(root, ".next/BUILD_ID");
+  const buildIdFile = join(appDir, ".next/BUILD_ID");
   const meta = {
+    guard: GUARD_VERSION,
     name: label,
     sha: git("rev-parse", "HEAD"),
     dirty,
+    appDir,
+    parts: Object.keys(parts).filter((part) => parts[part]),
+    host: hostname(),
     url: base,
     buildId: existsSync(buildIdFile) ? readFileSync(buildIdFile, "utf8") : null,
     createdAt: new Date().toISOString(),
@@ -551,27 +542,27 @@ async function main() {
   };
   save(META_FILE, `${JSON.stringify(meta, null, 2)}\n`);
 
-  rmSync(outDir, { recursive: true, force: true });
-  renameSync(workDir, outDir);
-
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   const groups = Object.entries(counts)
     .map(([group, n]) => `${group} ${n}`)
     .join(", ");
-  console.log(
-    `golden snapshot ${label}: ${total} files (${groups}) in ${meta.seconds}s`
-  );
-  console.log(outDir);
   if (errors.length > 0) {
     console.error(
-      `${errors.length} error(s):\n  ${errors.slice(0, 20).join("\n  ")}`
+      `golden snapshot ${label} FAILED with ${errors.length} error(s); partial output kept at ${workDir}\n  ${errors.slice(0, 20).join("\n  ")}`
     );
     process.exit(1);
   }
+  rmSync(outDir, { recursive: true, force: true });
+  renameSync(workDir, outDir);
+  console.log(
+    `golden snapshot ${label} [${meta.parts.join(", ")}]: ${total} files (${groups}) in ${meta.seconds}s`
+  );
+  console.log(outDir);
 }
 
-main().catch((error) => {
-  stopServer();
-  console.error(error);
+main().catch(async (error) => {
+  await stopAll();
+  console.error(error.message ?? error);
+  console.error(`partial output kept at ${workDir}`);
   process.exit(1);
 });
