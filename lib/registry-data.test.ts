@@ -97,4 +97,17 @@ describe("registry.json items", () => {
       expect(guide, item.name).toEqual(expected ? [GUIDE] : []);
     }
   });
+
+  it("install every file a usage example imports, as its own item", () => {
+    const usage = components as Record<string, { also?: string[] }>;
+    for (const [name, entry] of Object.entries(usage)) {
+      for (const other of [name, ...(entry.also ?? [])]) {
+        const own = items.find((item) => item.name === other);
+        expect(
+          own?.files.some((file) => file.path === componentPath(other)),
+          `${name} → ${other}`
+        ).toBe(true);
+      }
+    }
+  });
 });
