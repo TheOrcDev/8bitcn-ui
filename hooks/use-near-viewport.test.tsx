@@ -2,75 +2,41 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetPageActivityForTests } from "@/lib/page-activity";
+import {
+  mockRect,
+  stubIdleCallback,
+  stubIntersectionObserver,
+} from "@/lib/test-fixtures/dom";
 
 import { useNearViewport } from "./use-near-viewport";
 
-let callback: IntersectionObserverCallback | undefined;
-const disconnectMock = vi.fn();
-const observeMock = vi.fn();
-let idleCallbacks: IdleRequestCallback[] = [];
+let io: ReturnType<typeof stubIntersectionObserver>;
+let idle: ReturnType<typeof stubIdleCallback>;
 
 function Probe() {
   const { isNearViewport, ref } = useNearViewport("800px 0px");
   return <div data-near={isNearViewport} ref={ref} />;
 }
 
-function enterMargin() {
-  act(() =>
-    callback?.(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver
-    )
-  );
-}
-
-function scrollPage() {
-  act(() => {
-    window.dispatchEvent(new Event("scroll"));
-  });
-}
-
-function runIdle() {
-  act(() => {
-    for (const idle of idleCallbacks.splice(0)) {
-      idle({ didTimeout: false, timeRemaining: () => 50 });
-    }
-  });
-}
+const enterMargin = () => act(() => io.triggerAll(true));
+const scrollPage = () => act(() => window.dispatchEvent(new Event("scroll")));
+const runIdle = () => act(() => idle.runAll());
 
 function placeElement(top: number) {
   const element = document.querySelector("[data-near]");
   if (!element) {
     throw new Error("Probe not rendered");
   }
-  element.getBoundingClientRect = () =>
-    ({ top, bottom: top + 100, left: 0, right: 100 }) as DOMRect;
+  mockRect(element, 0, top, 100, 100);
 }
 
 beforeEach(() => {
-  class Observer {
-    constructor(nextCallback: IntersectionObserverCallback) {
-      callback = nextCallback;
-    }
-    disconnect = disconnectMock;
-    observe = observeMock;
-    takeRecords = vi.fn();
-    unobserve = vi.fn();
-  }
-  vi.stubGlobal("IntersectionObserver", Observer);
-  vi.stubGlobal("requestIdleCallback", (idle: IdleRequestCallback) => {
-    idleCallbacks.push(idle);
-    return idleCallbacks.length;
-  });
-  vi.stubGlobal("cancelIdleCallback", vi.fn());
+  io = stubIntersectionObserver();
+  idle = stubIdleCallback();
 });
 
 afterEach(() => {
   cleanup();
-  disconnectMock.mockReset();
-  observeMock.mockReset();
-  callback = undefined;
-  idleCallbacks = [];
   resetPageActivityForTests();
   vi.unstubAllGlobals();
 });
@@ -79,7 +45,7 @@ describe("useNearViewport", () => {
   it("starts outside the near-viewport state", () => {
     render(<Probe />);
     expect(document.querySelector("[data-near='false']")).toBeTruthy();
-    expect(observeMock).toHaveBeenCalledOnce();
+    expect(io.observe).toHaveBeenCalledOnce();
   });
 
   it("ignores the margin until the visitor scrolls", () => {
@@ -111,7 +77,7 @@ describe("useNearViewport", () => {
     render(<Probe />);
     enterMargin();
     scrollPage();
-    expect(disconnectMock).toHaveBeenCalledOnce();
+    expect(io.disconnect).toHaveBeenCalledOnce();
   });
 
   it("activates immediately without IntersectionObserver", () => {
@@ -123,6 +89,6 @@ describe("useNearViewport", () => {
   it("disconnects when unmounted before intersection", () => {
     const view = render(<Probe />);
     view.unmount();
-    expect(disconnectMock).toHaveBeenCalledOnce();
+    expect(io.disconnect).toHaveBeenCalledOnce();
   });
 });

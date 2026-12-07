@@ -1,24 +1,12 @@
-import type { OptionsOf } from "@ui-sdk/core";
-import { checkPattern, checkServer, mount } from "@ui-sdk/core/testing";
-import { afterEach, describe, expect, test } from "vitest";
+import { checkPattern, checkServer } from "@ui-sdk/core/testing";
+import { describe, expect, test } from "vitest";
 
 import { hudBar } from "@/components/ui/8bit/primitives/hud-bar";
+import { createPrimitiveHarness } from "@/lib/test-fixtures/primitives";
 
 const MARKUP =
   '<frame><root aria-label="Health"><indicator></indicator></root></frame>';
-
-const mounted: { unmount: () => void }[] = [];
-function mountBar(options: OptionsOf<typeof hudBar>) {
-  const view = mount(hudBar, options, MARKUP);
-  mounted.push(view);
-  return view;
-}
-
-afterEach(() => {
-  for (const view of mounted.splice(0)) {
-    view.unmount();
-  }
-});
+const mountBar = createPrimitiveHarness(hudBar, MARKUP);
 
 describe("hud-bar", () => {
   test("reads value, max and percent from options", () => {
@@ -33,10 +21,14 @@ describe("hud-bar", () => {
       full: false,
     });
     const bar = view.part("root");
-    expect(bar?.getAttribute("role")).toBe("progressbar");
-    expect(bar?.getAttribute("aria-valuenow")).toBe("750");
-    expect(bar?.getAttribute("aria-valuemax")).toBe("1000");
-    expect(bar?.getAttribute("aria-valuetext")).toBe("75%");
+    for (const [attr, expected] of [
+      ["role", "progressbar"],
+      ["aria-valuenow", "750"],
+      ["aria-valuemax", "1000"],
+      ["aria-valuetext", "75%"],
+    ] as const) {
+      expect(bar?.getAttribute(attr)).toBe(expected);
+    }
   });
 
   test("damage to 30% turns the bar low, and heal refills it", async () => {
@@ -52,10 +44,7 @@ describe("hud-bar", () => {
     await view.settle();
     expect(view.state).toMatchObject({ value: 100, low: false, full: true });
     expect(view.part("frame")?.hasAttribute("data-full")).toBe(true);
-    expect(view.changes.map((change) => change.reason)).toEqual([
-      "damage",
-      "heal",
-    ]);
+    expect(view.changes.map((c) => c.reason)).toEqual(["damage", "heal"]);
   });
 
   test("clamps to 0…max and empties at 0", async () => {
@@ -75,9 +64,9 @@ describe("hud-bar", () => {
     const view = mountBar({ reading: 50 });
     expect(() => view.api.damage(-5)).toThrow("damage takes an amount");
     expect(() => view.api.heal(Number.NaN)).toThrow("heal takes an amount");
-    expect(() =>
-      view.api.setValue("lots" as unknown as number)
-    ).toThrow("setValue takes");
+    expect(() => view.api.setValue("lots" as unknown as number)).toThrow(
+      "setValue takes"
+    );
     expect(view.state.value).toBe(50);
   });
 
@@ -105,9 +94,6 @@ describe("hud-bar", () => {
 
   test("is a read-out, not an input: no slider pattern, no tab stop", async () => {
     const view = mountBar({ reading: 60 });
-    // checkPattern has no progressbar pattern. Checking against slider proves
-    // the id references are sound (no other problem is listed) and that the
-    // bar takes no keyboard input.
     await expect(checkPattern(view.root, "slider")).rejects.toThrow(
       /found 1 problem[\s\S]*isn't a slider/
     );
@@ -116,9 +102,13 @@ describe("hud-bar", () => {
 
   test("renders the same attributes on the server", () => {
     const html = checkServer(hudBar, { reading: 30 }, MARKUP);
-    expect(html).toContain('role="progressbar"');
-    expect(html).toContain('aria-valuenow="30"');
-    expect(html).toContain("data-low");
-    expect(html).toContain("--hud-bar-value:30%");
+    for (const snippet of [
+      'role="progressbar"',
+      'aria-valuenow="30"',
+      "data-low",
+      "--hud-bar-value:30%",
+    ]) {
+      expect(html).toContain(snippet);
+    }
   });
 });

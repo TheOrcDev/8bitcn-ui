@@ -1,4 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+
+import type { AgentStep } from "@/lib/behaviors/types";
+import { renderPreview } from "@/lib/test-fixtures/behaviors";
+import { installDataBoxRects } from "@/lib/test-fixtures/dom";
 
 import {
   clearVisualAttrs,
@@ -11,85 +15,93 @@ import {
 
 describe("mirrorRuleText", () => {
   it("copies :active, :hover and :focus-visible onto the player's attributes", () => {
-    expect(
-      mirrorRuleText(".active\\:translate-y-1:active { translate: 0 4px; }")
-    ).toBe(`.active\\:translate-y-1[${PRESS_ATTR}] { translate: 0 4px; }`);
-    expect(mirrorRuleText(".a { &:hover { color: red; } }")).toBe(
-      `.a { &[${HOVER_ATTR}] { color: red; } }`
-    );
-    expect(mirrorRuleText(".f:focus-visible { outline: 0; }")).toBe(
-      ".f[data-agent-focus] { outline: 0; }"
-    );
-    // Group variants keep their meaning: the ancestor carries the attribute.
-    expect(
-      mirrorRuleText(
-        ".group-hover\\:x:is(:where(.group):hover *) { color: red; }"
-      )
-    ).toBe(
-      `.group-hover\\:x:is(:where(.group)[${HOVER_ATTR}] *) { color: red; }`
-    );
+    for (const [input, expected] of [
+      [
+        ".active\\:translate-y-1:active { translate: 0 4px; }",
+        `.active\\:translate-y-1[${PRESS_ATTR}] { translate: 0 4px; }`,
+      ],
+      [
+        ".a { &:hover { color: red; } }",
+        `.a { &[${HOVER_ATTR}] { color: red; } }`,
+      ],
+      [
+        ".f:focus-visible { outline: 0; }",
+        ".f[data-agent-focus] { outline: 0; }",
+      ],
+      [
+        ".group-hover\\:x:is(:where(.group):hover *) { color: red; }",
+        `.group-hover\\:x:is(:where(.group)[${HOVER_ATTR}] *) { color: red; }`,
+      ],
+    ] as const) {
+      expect(mirrorRuleText(input)).toBe(expected);
+    }
   });
 
   it("leaves rules without interaction states, escaped names and :focus-within alone", () => {
-    expect(
-      mirrorRuleText(".active\\:translate-y-1 { color: red; }")
-    ).toBeNull();
-    expect(mirrorRuleText(".x:focus-within { color: red; }")).toBeNull();
-    expect(mirrorRuleText(".x[data-open] { color: red; }")).toBeNull();
+    for (const rule of [
+      ".active\\:translate-y-1 { color: red; }",
+      ".x:focus-within { color: red; }",
+      ".x[data-open] { color: red; }",
+    ]) {
+      expect(mirrorRuleText(rule)).toBeNull();
+    }
   });
 });
 
-/** jsdom lays nothing out: give every element a box so it counts as visible. */
-const realRect = Element.prototype.getBoundingClientRect;
-
-function render(html: string) {
-  document.body.innerHTML = `<section id="root">${html}</section>`;
-  const root = document.getElementById("root");
-  if (!root) {
-    throw new Error("no root");
-  }
-  return root;
-}
-
 describe("planStep", () => {
-  beforeEach(() => {
-    Element.prototype.getBoundingClientRect = () =>
-      ({
-        x: 0,
-        y: 0,
-        top: 0,
-        left: 0,
-        right: 80,
-        bottom: 30,
-        width: 80,
-        height: 30,
-      }) as DOMRect;
-  });
-  afterEach(() => {
-    Element.prototype.getBoundingClientRect = realRect;
-    document.body.innerHTML = "";
-  });
+  installDataBoxRects("0,0,80,30");
 
-  it("presses a button", () => {
-    const root = render("<button>Save</button>");
-    const button = root.querySelector("button");
-    expect(planStep({ ref: "c1", action: "press" }, button, root)).toEqual([
-      { kind: "press", element: button },
+  it.each<[string, string, string, AgentStep, string, string, number?]>([
+    [
+      "presses a button",
+      "<button>Save</button>",
+      "button",
+      { ref: "c1", action: "press" },
+      "press",
+      "button",
+    ],
+    [
+      "presses the control a <label for> names (switch, checkbox)",
+      '<label for="s">Airplane</label><button id="s" role="switch"></button>',
+      "label",
+      { ref: "c1", action: "setChecked", args: [true] },
+      "press",
+      "#s",
+    ],
+    [
+      "presses the named tab, not a field in a panel",
+      '<div id="tabs"><div role="tablist"><button role="tab">Account</button><button role="tab">Password</button></div><div role="tabpanel"><input /></div></div>',
+      "#tabs",
+      { ref: "c1", action: "setValue", args: ["Password"] },
+      "press",
+      "[role=tab]",
+      1,
+    ],
+    [
+      "only points when the named option doesn't exist",
+      '<div id="tabs"><button role="tab">Account</button></div>',
+      "#tabs",
+      { ref: "c1", action: "setValue", args: ["Inventory"] },
+      "point",
+      "[role=tab]",
+    ],
+    [
+      "closes an open popup with its Close button",
+      '<button aria-haspopup="dialog" aria-expanded="true" aria-controls="d">Open</button><div role="dialog" id="d"><button>Close</button></div>',
+      "[aria-haspopup]",
+      { ref: "c1", action: "setOpen", args: [false] },
+      "press",
+      "#d button",
+    ],
+  ])("%s", (_title, html, targetSel, step, kind, expectedSel, index = 0) => {
+    const root = renderPreview(html);
+    expect(planStep(step, root.querySelector(targetSel), root)).toEqual([
+      { kind, element: root.querySelectorAll(expectedSel)[index] },
     ]);
   });
 
-  it("presses the control a <label for> names (switch, checkbox)", () => {
-    const root = render(
-      '<label for="s">Airplane</label><button id="s" role="switch"></button>'
-    );
-    const label = root.querySelector("label");
-    expect(
-      planStep({ ref: "c1", action: "setChecked", args: [true] }, label, root)
-    ).toEqual([{ kind: "press", element: root.querySelector("#s") }]);
-  });
-
   it("focuses a text field for setValue and clear", () => {
-    const root = render('<input aria-label="Name" />');
+    const root = renderPreview('<input aria-label="Name" />');
     const input = root.querySelector("input");
     for (const action of ["setValue", "clear"]) {
       expect(
@@ -98,38 +110,8 @@ describe("planStep", () => {
     }
   });
 
-  it("presses the named tab, not a field in a panel", () => {
-    const root = render(
-      '<div id="tabs"><div role="tablist"><button role="tab">Account</button><button role="tab">Password</button></div><div role="tabpanel"><input /></div></div>'
-    );
-    const tabs = root.querySelector("#tabs");
-    expect(
-      planStep(
-        { ref: "c1", action: "setValue", args: ["Password"] },
-        tabs,
-        root
-      )
-    ).toEqual([
-      { kind: "press", element: root.querySelectorAll("[role=tab]")[1] },
-    ]);
-  });
-
-  it("only points when the named option doesn't exist", () => {
-    const root = render(
-      '<div id="tabs"><button role="tab">Account</button></div>'
-    );
-    const tabs = root.querySelector("#tabs");
-    expect(
-      planStep(
-        { ref: "c1", action: "setValue", args: ["Inventory"] },
-        tabs,
-        root
-      )
-    ).toEqual([{ kind: "point", element: root.querySelector("[role=tab]") }]);
-  });
-
   it("presses a closed select's trigger, and an open select's option", () => {
-    const root = render(
+    const root = renderPreview(
       '<button role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="list">Theme</button><div popover="manual"><div role="listbox" id="list"><div role="option">Light</div><div role="option">Dark</div></div></div>'
     );
     const trigger = root.querySelector("[role=combobox]");
@@ -143,25 +125,18 @@ describe("planStep", () => {
     ]);
   });
 
-  it("closes an open popup with its Close button", () => {
-    const root = render(
-      '<button aria-haspopup="dialog" aria-expanded="true" aria-controls="d">Open</button><div role="dialog" id="d"><button>Close</button></div>'
-    );
-    const trigger = root.querySelector("[aria-haspopup]");
-    expect(
-      planStep({ ref: "c1", action: "setOpen", args: [false] }, trigger, root)
-    ).toEqual([{ kind: "press", element: root.querySelector("#d button") }]);
-  });
-
   it("has nothing to show when the step's element isn't on the page", () => {
-    const root = render("");
-    expect(planStep({ ref: "Save", action: "press" }, null, root)).toEqual([]);
+    expect(
+      planStep({ ref: "Save", action: "press" }, null, renderPreview(""))
+    ).toEqual([]);
   });
 });
 
 describe("holdAttr", () => {
   it("marks the element and its ancestors inside the preview, then clears", () => {
-    const root = render('<div id="wrap"><button id="b">Go</button></div>');
+    const root = renderPreview(
+      '<div id="wrap"><button id="b">Go</button></div>'
+    );
     const button = root.querySelector("#b") as Element;
     const release = holdAttr(button, PRESS_ATTR, root);
     expect(button.hasAttribute(PRESS_ATTR)).toBe(true);

@@ -1,32 +1,13 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import { RADIX_PARTS_DIR, withRadixParts } from "@/lib/radix-item";
-import registry from "@/registry.json";
+import { legacyItems, loadRegistryItem } from "@/lib/test-fixtures/registry";
 
 const SHADCN_PART_IMPORT = /["']@\/components\/ui\/[a-z0-9-]+["']/;
 const RELATIVE_PART_IMPORT = /["']\.\.\/[a-z0-9-]+["']/;
 const BARE_NAME = /^[a-z0-9-]+$/;
 
-const legacyItems = registry.items.filter((item) =>
-  item.name.startsWith("legacy-")
-);
-
-function served(name: string) {
-  const item = registry.items.find((entry) => entry.name === name);
-  if (!item) {
-    throw new Error(`registry.json has no ${name}`);
-  }
-  return withRadixParts({
-    ...item,
-    files: (item.files ?? []).map((file) => ({
-      ...file,
-      content: readFileSync(join(process.cwd(), file.path), "utf8"),
-    })),
-  });
-}
+const served = (name: string) => withRadixParts(loadRegistryItem(name));
 
 describe("withRadixParts", () => {
   it("ships dialog with its own Radix dialog and button parts", () => {
@@ -85,16 +66,17 @@ describe("withRadixParts", () => {
   });
 
   it("adds the packages the Radix UI files import", () => {
-    expect(served("legacy-select").dependencies).toContain(
-      "@radix-ui/react-select"
-    );
-    expect(served("legacy-toast").dependencies).toContain("sonner");
-    expect(served("legacy-drawer").dependencies).toContain("vaul");
+    for (const [name, dep] of [
+      ["legacy-select", "@radix-ui/react-select"],
+      ["legacy-toast", "sonner"],
+      ["legacy-drawer", "vaul"],
+    ] as const) {
+      expect(served(name).dependencies).toContain(dep);
+    }
   });
 
   it("resolves toggle-group's relative import to its own part", () => {
     const item = served("legacy-toggle-group");
-
     expect(item.files[0].content).toContain(
       '"@/components/ui/8bit/radix/toggle-group"'
     );
