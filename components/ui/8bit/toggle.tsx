@@ -1,17 +1,4 @@
 "use client";
-
-/**
- * 8bitcn toggle. Usage (the install printed it too):
- *
- * import { Toggle } from "@/components/ui/8bit/toggle";
- *
- * <Toggle pressed={bold} onPressedChange={setBold} aria-label="Bold">B</Toggle>
- *
- * - pressed/defaultPressed/onPressedChange(pressed: boolean), disabled as with Radix. It is a button with aria-pressed; an icon-only toggle needs an aria-label.
- * - variant: default | outline. size: default | sm | lg. asChild renders your element.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/toggle)
- */
-
 import { Toggle as UiToggle } from "@ui-sdk/react/toggle";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";

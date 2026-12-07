@@ -1,26 +1,4 @@
 "use client";
-
-/**
- * 8bitcn navigation-menu. Usage (the install printed it too):
- *
- * import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/8bit/navigation-menu";
- *
- * <NavigationMenu>
- *   <NavigationMenuList>
- *     <NavigationMenuItem value="learn">
- *       <NavigationMenuTrigger>Learn</NavigationMenuTrigger>
- *       <NavigationMenuContent><NavigationMenuLink href="/docs">Docs</NavigationMenuLink></NavigationMenuContent>
- *     </NavigationMenuItem>
- *     <NavigationMenuItem><NavigationMenuLink href="/blog">Blog</NavigationMenuLink></NavigationMenuItem>
- *   </NavigationMenuList>
- * </NavigationMenu>
- *
- * Also exports: NavigationMenuIndicator, NavigationMenuViewport, navigationMenuTriggerStyle.
- * - value/defaultValue/onValueChange(value: string): the open item's value, "" when closed. orientation and delayDuration work; viewport={false} drops the shared viewport.
- * - NavigationMenuLink is an <a>: current (or active) marks the page, render={<Link href="..." />} (or asChild) swaps the element. It takes no onSelect: use onClick.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/navigation-menu)
- */
-
 import {
   NavigationMenuContent as UiNavigationMenuContent,
   NavigationMenuIndicator as UiNavigationMenuIndicator,

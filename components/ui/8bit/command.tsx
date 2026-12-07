@@ -1,26 +1,4 @@
 "use client";
-
-/**
- * 8bitcn command. Usage (the install printed it too):
- *
- * import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/8bit/command";
- *
- * <CommandDialog open={open} onOpenChange={setOpen}>
- *   <CommandInput placeholder="Search..." />
- *   <CommandList>
- *     <CommandEmpty>No results.</CommandEmpty>
- *     <CommandGroup heading="Go to">
- *       <CommandItem onSelect={() => go("Quests")}>Quests</CommandItem>
- *     </CommandGroup>
- *   </CommandList>
- * </CommandDialog>
- *
- * Also exports: Command, CommandShortcut, CommandSeparator.
- * - CommandInput filters the items as you type. CommandItem onSelect(value) gets its value (its text when it has none).
- * - Use <Command> instead of <CommandDialog> for an inline list. Open the dialog yourself for a shortcut: a keydown listener for Ctrl/Cmd+K that calls setOpen(true).
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/command)
- */
-
 import {
   CommandEmpty as UiCommandEmpty,
   CommandGroupLabel as UiCommandGroupLabel,

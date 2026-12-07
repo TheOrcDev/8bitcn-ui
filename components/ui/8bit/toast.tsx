@@ -1,18 +1,4 @@
 "use client";
-
-/**
- * 8bitcn toast. Usage (the install printed it too):
- *
- * import { toast } from "@/components/ui/8bit/toast";
- *
- * toast("Saved", { description: "Your settings are stored." });
- *
- * Also exports: Toaster.
- * - Call toast() from a client event handler. It mounts its own region the first time it runs: no Toaster needed in your layout. Render <Toaster side="top" align="center" /> yourself only to move it.
- * - toast.dismiss(id) closes one; toast() returns the id.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/toast)
- */
-
 import {
   ToastRegion as UiToastRegion,
   Toast as UiToast,

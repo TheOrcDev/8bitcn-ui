@@ -1,17 +1,4 @@
 "use client";
-
-/**
- * 8bitcn mana-bar. Usage (the install printed it too):
- *
- * import ManaBar from "@/components/ui/8bit/mana-bar";
- *
- * <ManaBar value={mp} max={50} variant="retro" />
- *
- * - Default export, same props as HealthBar with a blue fill: value is clamped to 0..max (default 100), variant retro | default (smooth, when left out).
- * - Without onValueChange the bar follows value; with onValueChange(value, details) it is controlled. A h-* class in className sets the height. Role progressbar, aria-label "Mana".
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/mana-bar)
- */
-
 import type { HudBarReason } from "@/components/ui/8bit/primitives/hud-bar";
 import {
   HudBarBorder,

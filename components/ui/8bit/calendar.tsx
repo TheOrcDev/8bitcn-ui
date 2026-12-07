@@ -1,18 +1,4 @@
 "use client";
-
-/**
- * 8bitcn calendar. Usage (the install printed it too):
- *
- * import { Calendar } from "@/components/ui/8bit/calendar";
- *
- * <Calendar mode="single" selected={date} onSelect={setDate} disabled={{ before: new Date() }} />
- *
- * Also exports: toISODate, fromISODate, CalendarMonths.
- * - mode: single | multiple | range. selected/onSelect take a Date, a Date[] or { from, to? }; onSelect gets undefined when cleared. Pass selected to control it, omit it to leave it uncontrolled.
- * - disabled takes react-day-picker matchers (a Date, a list, { before }, { after }, { from, to }, { dayOfWeek }, a function) or true. Also month/onMonthChange, numberOfMonths, captionLayout="dropdown".
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/calendar)
- */
-
 import {
   CalendarDay,
   type CalendarDayState,

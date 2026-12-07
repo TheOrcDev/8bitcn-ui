@@ -1,5 +1,5 @@
 {
-  "$comment": "One source for the usage header at the top of each components/ui/8bit/<name>.tsx and its registry item's docs (printed after install). Edit here, then run pnpm registry:patch. Keys: use (a short working example, JSX), also (other 8bit files the example imports from), imports (extra import lines), notes (one line each, props and gotchas an agent would otherwise read the source for).",
+  "$comment": "One source for the usage header the registry adds at the top of each served components/ui/8bit/<name>.tsx (lib/usage-header.ts). Its registry item's docs (printed after install) repeats the example on one line: change both; pnpm test checks them. Keys: use (a short working example, JSX), also (other 8bit files the example imports from), imports (extra import lines), notes (one line each, props and gotchas an agent would otherwise read the source for).",
   "components": {
     "accordion": {
       "use": "<Accordion type=\"single\" collapsible value={open} onValueChange={setOpen}>\n  <AccordionItem value=\"rules\">\n    <AccordionTrigger>Game rules</AccordionTrigger>\n    <AccordionContent>Three lives, no continues.</AccordionContent>\n  </AccordionItem>\n</Accordion>",

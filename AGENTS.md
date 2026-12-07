@@ -162,7 +162,7 @@ Components are registered in `registry.json` with specific patterns:
 - **Gaming categories**: Components marked with "gaming" category for game UI elements
 - **Dependencies**: Explicitly declare shadcn/ui dependencies via `registryDependencies`
 - **Edited by hand**: `registry.json` is the source. `lib/registry-data.test.ts` and `lib/registry-imports.test.ts` fail when an item misses a file or package its files import, the UI SDK setup, its `docs` or the agent guide
-- **Usage headers**: the comment at the top of each `components/ui/8bit/<name>.tsx`, the item's `docs` and the shipped `components/ui/8bit/AGENTS.md` (from `docs/agent-guide/AGENTS.md`) are generated from `docs/agent-guide/usage.json` by `pnpm registry:patch`. Edit the JSON, never the comment; `pnpm registry:patch --check` fails on a stale header.
+- **Usage headers**: the registry adds the comment at the top of each installed `components/ui/8bit/<name>.tsx` from `docs/agent-guide/usage.json` when it serves the file (`lib/usage-header.ts`); the repo's files have none. The item's `docs` holds the same example on one line, and every item that installs such a file ships `docs/agent-guide/AGENTS.md` as `components/ui/8bit/AGENTS.md`. Edit the JSON and the item's `docs` together; `pnpm test` fails when they disagree or an example names a part the file doesn't export.
 
 ## File Structure
 
