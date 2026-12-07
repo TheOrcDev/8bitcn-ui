@@ -12,10 +12,11 @@
 // exports, and every component tag in an example must be exported by the
 // file (or by the files in `also`, or named in `imports`), so a header can't
 // name a part that doesn't exist (lib/usage-header.test.ts builds them all).
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import usage from "@/docs/agent-guide/usage.json";
+import docsPages from "@/lib/component-docs-pages.json";
 
 export interface UsageEntry {
   also?: string[];
@@ -29,7 +30,6 @@ export const USAGE: Record<string, UsageEntry> = usage.components;
 const COMPONENT_DIR = "components/ui/8bit";
 const IMPORT_BASE = "@/components/ui/8bit";
 const GUIDE_TARGET = "components/ui/8bit/AGENTS.md";
-const DOCS_DIR = "content/docs/components";
 
 // The header block wherever it sits: at the start of a line, up to its close.
 const HEADER_BLOCK = /(?<=^|\n)\/\*\*\n \* 8bitcn [\s\S]*?\n \*\/\n/;
@@ -112,9 +112,11 @@ function importFrom(from: string, source: string, use: string) {
 const readComponent = (name: string) =>
   readFileSync(join(process.cwd(), COMPONENT_DIR, `${name}.tsx`), "utf8");
 
-/** Whether the component has a docs page to link to (icons has none). */
-const hasDocsPage = (name: string) =>
-  existsSync(join(process.cwd(), DOCS_DIR, `${name}.mdx`));
+/**
+ * Components with a docs page to link to (icons has none). A static list, so
+ * a header never depends on which files a deployment traced.
+ */
+export const DOCS_PAGES: ReadonlySet<string> = new Set(docsPages.pages);
 
 /**
  * The header for one component, given its source. Throws when the example
@@ -162,7 +164,7 @@ export function usageHeader(
     "",
     ...(rest.length > 0 ? [`Also exports: ${rest.join(", ")}.`] : []),
     ...(entry.notes ?? []).map((note) => `- ${note}`),
-    hasDocsPage(name)
+    DOCS_PAGES.has(name)
       ? `More: ${GUIDE_TARGET} (or https://8bitcn.com/docs/components/${name})`
       : `More: ${GUIDE_TARGET}`,
   ];

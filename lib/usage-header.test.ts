@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
 
 import { buildPackage } from "@/lib/package";
 import {
+  DOCS_PAGES,
   splitUsageHeader,
   USAGE,
   usageHeader,
@@ -67,6 +68,19 @@ describe("usage headers", () => {
     );
     expect(legacy).not.toBe("");
     expect(splitUsageHeader(legacy)[1]).toBe("");
+  });
+
+  it("know every component docs page, from a list that matches the folder", () => {
+    const folder = readdirSync(join(process.cwd(), "content/docs/components"))
+      .filter((file) => file.endsWith(".mdx"))
+      .map((file) => file.slice(0, -".mdx".length))
+      .sort();
+    expect(DOCS_PAGES.size).toBeGreaterThan(0);
+    expect(DOCS_PAGES.has("button")).toBe(true);
+    expect(
+      [...DOCS_PAGES].sort(),
+      "update lib/component-docs-pages.json"
+    ).toEqual(folder);
   });
 
   it("link the docs page only where one exists", () => {
