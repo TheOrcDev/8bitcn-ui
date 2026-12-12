@@ -87,7 +87,7 @@ export function InstallationCommandsBlock({
             })}
           </fieldset>
           {ui === "radix" ? (
-            <p className="text-muted-foreground text-xs">
+            <p className="min-w-0 flex-1 text-muted-foreground text-xs">
               <span className="text-destructive">Deprecated:</span> removed in
               the release after next.{" "}
               <a
