@@ -1,39 +1,10 @@
-import type {
-  AgentComponent,
-  Behavior,
-  BehaviorInput,
-  DomQuery,
-} from "./types";
+import { normalize } from "@/components/ui/8bit/lib/agent-runtime";
+import type { AgentComponent, DomQuery } from "./types";
 
 const PLACEHOLDER_PATTERN = /\{\{\s*([\w-]+)\s*\}\}/g;
 const WHOLE_PLACEHOLDER_PATTERN = /^\{\{\s*([\w-]+)\s*\}\}$/;
 const REF_PATTERN = /^c\d+$/;
-const DIACRITICS_PATTERN = /\p{Diacritic}/gu;
 const WORD_SPLIT_PATTERN = /[^\p{L}\p{N}]+/u;
-
-/* ------------------------------------------------------------------ inputs */
-
-export function inputValues(
-  behavior: Behavior,
-  overrides: Record<string, unknown> = {}
-): Record<string, unknown> {
-  const values: Record<string, unknown> = {};
-  for (const [name, input] of Object.entries(behavior.inputs ?? {})) {
-    values[name] = coerceInput(input, overrides[name] ?? input.default);
-  }
-  return values;
-}
-
-function coerceInput(input: BehaviorInput, value: unknown) {
-  if (input.type === "number" && typeof value === "string") {
-    const parsed = Number(value);
-    return Number.isNaN(parsed) ? value : parsed;
-  }
-  if (input.type === "boolean" && typeof value === "string") {
-    return value === "true";
-  }
-  return value;
-}
 
 /**
  * Replaces `{{name}}` placeholders. A string that is exactly one placeholder
@@ -134,10 +105,6 @@ function objectMatch(
 }
 
 /* ------------------------------------------------------------ name lookup */
-
-export function normalize(text: string) {
-  return text.normalize("NFD").replace(DIACRITICS_PATTERN, "").toLowerCase();
-}
 
 function words(text: string | undefined) {
   return text ? normalize(text).split(WORD_SPLIT_PATTERN).filter(Boolean) : [];

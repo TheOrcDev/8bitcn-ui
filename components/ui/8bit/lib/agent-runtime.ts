@@ -120,7 +120,7 @@ const specCache = new Map<string, Promise<PublishedBehaviorSpec | null>>();
 
 let sharedAgent: AgentInstance | undefined;
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text.normalize("NFD").replace(DIACRITICS, "").toLowerCase();
 }
 
@@ -165,8 +165,8 @@ function subsetMatch(expected: unknown, actual: unknown): boolean {
   return Object.is(expected, actual);
 }
 
-function resolveInputs(
-  behavior: PublishedBehavior,
+export function resolveInputs(
+  behavior: Pick<PublishedBehavior, "inputs">,
   overrides: Record<string, unknown> = {}
 ): Record<string, unknown> {
   const values: Record<string, unknown> = {};
@@ -337,7 +337,7 @@ function checkExpectation(
     : { ok: false, message: `dom matched ${matched.length}/${count}` };
 }
 
-function settle(): Promise<void> {
+export function settle(): Promise<void> {
   return new Promise((resolve) => {
     if (typeof requestAnimationFrame === "function") {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
