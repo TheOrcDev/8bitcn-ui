@@ -15,6 +15,7 @@ import {
 } from "@/lib/install-command";
 import {
   DEFAULT_UI_LIBRARY,
+  MIGRATION_DOC,
   UI_LIBRARIES,
   UI_LIBRARY_LABELS,
 } from "@/lib/registry-variants";
@@ -85,6 +86,18 @@ export function InstallationCommandsBlock({
               );
             })}
           </fieldset>
+          {ui === "radix" ? (
+            <p className="text-muted-foreground text-xs">
+              <span className="text-destructive">Deprecated:</span> removed in
+              the release after next.{" "}
+              <a
+                className="underline underline-offset-2 hover:text-foreground"
+                href={MIGRATION_DOC}
+              >
+                Migrate
+              </a>
+            </p>
+          ) : null}
         </div>
       ) : null}
 

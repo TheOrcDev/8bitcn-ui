@@ -38,6 +38,9 @@ Object.defineProperty(window, "localStorage", {
   value: new MemoryStorage(),
 });
 
+const DEPRECATED = /Deprecated/;
+const REMOVED = /removed in the release after next/;
+
 function shownCommand() {
   return screen.getByRole("tabpanel").textContent;
 }
@@ -90,6 +93,26 @@ describe("InstallationCommandsBlock", () => {
     );
   });
 
+  it("marks the Radix UI version deprecated, with a link to migrate", async () => {
+    const user = userEvent.setup();
+    render(<InstallationCommandsBlock hasRadix packageName="dialog" />);
+
+    expect(screen.queryByText(DEPRECATED)).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Radix UI" }));
+
+    const note = screen.getByText(REMOVED);
+    expect(note.textContent).toBe(
+      "Deprecated: removed in the release after next. Migrate"
+    );
+    expect(
+      screen.getByRole("link", { name: "Migrate" }).getAttribute("href")
+    ).toBe("/docs/migration-ui-sdk");
+
+    await user.click(screen.getByRole("button", { name: "UI SDK" }));
+    expect(screen.queryByText(DEPRECATED)).toBeNull();
+  });
+
   it("remembers the choice on the next page", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
@@ -136,6 +159,7 @@ describe("InstallationCommandsBlock", () => {
     render(<InstallationCommandsBlock hasRadix={false} packageName="card" />);
 
     expect(screen.queryByRole("button", { name: "Radix UI" })).toBeNull();
+    expect(screen.queryByText(DEPRECATED)).toBeNull();
     expect(shownCommand()).toBe("pnpm dlx shadcn@latest add @8bitcn/card");
   });
 

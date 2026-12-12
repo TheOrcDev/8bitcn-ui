@@ -16,7 +16,7 @@ pnpm dlx shadcn@latest add @8bitcn/button
 
 Replace \`button\` with any registry name, such as \`@8bitcn/card\` or \`@8bitcn/dialog\`. Every item works in any shadcn style, including the default Base UI style (\`base-nova\`). Keep the default \`@/\` import aliases: a few files install exactly as written.
 
-Components install on UI SDK by default. Most components also come in a Radix UI version: put \`radix/\` in front of the name. It uses the same \`@8bitcn\` registry, with no setup, and works in any shadcn style, including the default Base UI style (\`base-nova\`): it brings its own Radix shadcn parts in \`components/ui/8bit/radix/\` and leaves \`components/ui/*.tsx\` alone. Its files use the default \`@/\` import aliases:
+Components install on UI SDK by default. Most components also come in a Radix UI version, which is deprecated: it is removed in the release after next, and files you already installed keep working (guide: ${siteConfig.url}/docs/migration-ui-sdk). Put \`radix/\` in front of the name. It uses the same \`@8bitcn\` registry, with no setup, and works in any shadcn style, including the default Base UI style (\`base-nova\`): it brings its own Radix shadcn parts in \`components/ui/8bit/radix/\` and leaves \`components/ui/*.tsx\` alone. Its files use the default \`@/\` import aliases:
 
 \`\`\`bash
 pnpm dlx shadcn@latest add @8bitcn/radix/dialog
