@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import { getThemeCode, Theme } from "@/lib/themes";
 
 import {
+  classicCode,
   classicThemes,
   OUT,
+  RETRO_CSS,
   siteThemesCss,
   THEMES_TS,
   themesTs,
@@ -26,6 +28,35 @@ describe("site themes", () => {
     for (const theme of Object.values(Theme)) {
       expect(getThemeCode(theme)).toMatch(TWO_BLOCKS);
     }
+  });
+
+  it("reads a Windows (CRLF) checkout of retro-globals.css the same way", () => {
+    const retro = readFileSync(RETRO_CSS, "utf8").replaceAll("\r\n", "\n");
+    const crlf = retro.replaceAll("\n", "\r\n");
+    expect(themesTs(crlf)).toBe(themesTs(retro));
+    expect(siteThemesCss(crlf)).toBe(siteThemesCss(retro));
+  });
+
+  it("copies default from the top-level :root and .dark, which apply", () => {
+    // `.theme-default { :root {} }` compiles to `.theme-default :root`, which
+    // never matches, so its values must not reach the copy code.
+    const code = classicCode(`:root {
+  --chart-1: live;
+}
+
+.dark {
+  --chart-1: live-dark;
+}
+
+.theme-default {
+  :root {
+    --chart-1: dead;
+  }
+}
+`);
+    expect(code.default).toBe(
+      ":root {\n  --chart-1: live;\n}\n\n.dark {\n  --chart-1: live-dark;\n}\n"
+    );
   });
 
   it("has a class for every theme the picker offers", () => {

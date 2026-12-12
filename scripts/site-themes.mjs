@@ -111,6 +111,9 @@ const ANY_DECLARATION = /(--[\w-]+):([^;]*);/g;
 const THEME_BLOCK = /^\.theme-([\w-]+) \{\n([\s\S]*?)^\}/gm;
 const DARK_BLOCK = /^ {2}(?:\.dark|@variant dark) \{/m;
 const KEY_PART = /(?:^|-)(\w)/g;
+const CRLF = /\r\n/g;
+const TOP_ROOT = /^:root \{\n([\s\S]*?)^\}/m;
+const TOP_DARK = /^\.dark \{\n([\s\S]*?)^\}/m;
 const OVERRIDE_BLOCK = /^\.dark \.theme-([\w-]+) \{([^}]*)\}/gm;
 const THEME_START = /\n(?=\S)/;
 
@@ -163,13 +166,16 @@ function themeSection(retroCss) {
   return retroCss.slice(start).replace(COMMENT, "");
 }
 
+/** retro-globals.css with Unix line ends, as a Windows checkout may not have them. */
+const unix = (css) => css.replace(CRLF, "\n");
+
 /** The classic themes of app/retro-globals.css, with the site's values. */
 export function classicThemes(retroCss) {
   const out = [];
   const blocks = []; // each open block's properties, by index in `out`
   let theme = "";
   let pending = ""; // a declaration that spans lines
-  const css = themeSection(retroCss);
+  const css = themeSection(unix(retroCss));
   for (const raw of css.split("\n")) {
     const line = raw.trimEnd();
     const text = line.trim();
@@ -263,9 +269,13 @@ function themeCode(light, dark) {
 
 /**
  * Copy code of each classic theme in app/retro-globals.css, with the site's
- * dark overrides (CLASSIC_OVERRIDES).
+ * dark overrides (CLASSIC_OVERRIDES). `default` is the top-level `:root` and
+ * `.dark` pair: the `:root` and `.dark` nested in `.theme-default` compile to
+ * descendant selectors that never match, so neither the site nor an app
+ * renders them.
  */
 export function classicCode(retroCss) {
+  const css = unix(retroCss);
   const overrides = Object.fromEntries(
     [...CLASSIC_OVERRIDES.matchAll(OVERRIDE_BLOCK)].map(([, name, body]) => [
       name,
@@ -273,8 +283,7 @@ export function classicCode(retroCss) {
     ])
   );
   const code = {};
-  const css = themeSection(retroCss);
-  for (const [, name, body] of css.matchAll(THEME_BLOCK)) {
+  for (const [, name, body] of themeSection(css).matchAll(THEME_BLOCK)) {
     const dark = body.search(DARK_BLOCK);
     code[name] = themeCode(
       declarations(dark === -1 ? body : body.slice(0, dark)),
@@ -284,6 +293,14 @@ export function classicCode(retroCss) {
       ]
     );
   }
+  const top = css
+    .slice(0, css.indexOf(".theme-default {"))
+    .replace(COMMENT, "");
+  const [light, dark] = [TOP_ROOT, TOP_DARK].map((block) => top.match(block));
+  if (!(light && dark)) {
+    throw new Error("site-themes: no top-level :root and .dark blocks");
+  }
+  code.default = themeCode(declarations(light[1]), declarations(dark[1]));
   return code;
 }
 
