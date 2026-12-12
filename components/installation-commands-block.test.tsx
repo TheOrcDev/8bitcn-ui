@@ -101,7 +101,7 @@ describe("InstallationCommandsBlock", () => {
 
     await user.click(screen.getByRole("button", { name: "Radix UI" }));
 
-    const note = screen.getByText(REMOVED);
+    const note = screen.getByText(REMOVED, { selector: "p" });
     expect(note.textContent).toBe(
       "Deprecated: removed in the release after next. Migrate"
     );
@@ -111,6 +111,28 @@ describe("InstallationCommandsBlock", () => {
 
     await user.click(screen.getByRole("button", { name: "UI SDK" }));
     expect(screen.queryByText(DEPRECATED)).toBeNull();
+  });
+
+  it("announces the deprecation when Radix UI is picked, not on load", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(UI_LIBRARY_KEY, "radix");
+    render(<InstallationCommandsBlock hasRadix packageName="dialog" />);
+
+    const status = screen.getByRole("status");
+    expect(screen.getByText(REMOVED, { selector: "p" })).toBeTruthy();
+    expect(status.textContent).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "UI SDK" }));
+    expect(status.textContent).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Radix UI" }));
+    expect(screen.getByRole("status")).toBe(status);
+    expect(status.textContent).toBe(
+      "Radix UI version is deprecated: removed in the release after next."
+    );
+
+    await user.click(screen.getByRole("button", { name: "UI SDK" }));
+    expect(status.textContent).toBe("");
   });
 
   it("remembers the choice on the next page", async () => {
@@ -160,6 +182,7 @@ describe("InstallationCommandsBlock", () => {
 
     expect(screen.queryByRole("button", { name: "Radix UI" })).toBeNull();
     expect(screen.queryByText(DEPRECATED)).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
     expect(shownCommand()).toBe("pnpm dlx shadcn@latest add @8bitcn/card");
   });
 
