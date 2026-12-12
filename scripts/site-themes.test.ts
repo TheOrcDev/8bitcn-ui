@@ -1,13 +1,31 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { Theme } from "@/lib/themes";
+import { getThemeCode, Theme } from "@/lib/themes";
 
-import { classicThemes, OUT, siteThemesCss } from "./site-themes.mjs";
+import {
+  classicThemes,
+  OUT,
+  siteThemesCss,
+  THEMES_TS,
+  themesTs,
+} from "./site-themes.mjs";
+
+const TWO_BLOCKS = /^:root \{\n[^{}]+\}\n\n\.dark \{\n[^{}]+\}\n$/;
 
 describe("site themes", () => {
   it("app/site-themes.generated.css is up to date (run node scripts/site-themes.mjs)", () => {
     expect(readFileSync(OUT, "utf8")).toBe(siteThemesCss());
+  });
+
+  it("lib/themes.ts is up to date (run node scripts/site-themes.mjs)", () => {
+    expect(readFileSync(THEMES_TS, "utf8")).toBe(themesTs());
+  });
+
+  it("copies each theme as a closed :root block and a closed .dark block", () => {
+    for (const theme of Object.values(Theme)) {
+      expect(getThemeCode(theme)).toMatch(TWO_BLOCKS);
+    }
   });
 
   it("has a class for every theme the picker offers", () => {
