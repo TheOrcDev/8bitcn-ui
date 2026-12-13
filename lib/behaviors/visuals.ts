@@ -9,7 +9,8 @@
  * with no per-component code. Player only: `run()` and CI never load this.
  */
 
-import { accessibleName, namesMatch, normalize } from "./match";
+import { normalize } from "@/components/ui/8bit/lib/agent-runtime";
+import { accessibleName, namesMatch } from "./match";
 import type { AgentStep } from "./types";
 
 /** Set on the pressed control and its ancestors: mirrors `:active`. */

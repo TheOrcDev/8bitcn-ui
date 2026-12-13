@@ -1,13 +1,62 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { Theme } from "@/lib/themes";
+import { getThemeCode, Theme } from "@/lib/themes";
 
-import { classicThemes, OUT, siteThemesCss } from "./site-themes.mjs";
+import {
+  classicCode,
+  classicThemes,
+  OUT,
+  RETRO_CSS,
+  siteThemesCss,
+  THEMES_TS,
+  themesTs,
+} from "./site-themes.mjs";
+
+const TWO_BLOCKS = /^:root \{\n[^{}]+\}\n\n\.dark \{\n[^{}]+\}\n$/;
 
 describe("site themes", () => {
   it("app/site-themes.generated.css is up to date (run node scripts/site-themes.mjs)", () => {
     expect(readFileSync(OUT, "utf8")).toBe(siteThemesCss());
+  });
+
+  it("lib/themes.ts is up to date (run node scripts/site-themes.mjs)", () => {
+    expect(readFileSync(THEMES_TS, "utf8")).toBe(themesTs());
+  });
+
+  it("copies each theme as a closed :root block and a closed .dark block", () => {
+    for (const theme of Object.values(Theme)) {
+      expect(getThemeCode(theme)).toMatch(TWO_BLOCKS);
+    }
+  });
+
+  it("reads a Windows (CRLF) checkout of retro-globals.css the same way", () => {
+    const retro = readFileSync(RETRO_CSS, "utf8").replaceAll("\r\n", "\n");
+    const crlf = retro.replaceAll("\n", "\r\n");
+    expect(themesTs(crlf)).toBe(themesTs(retro));
+    expect(siteThemesCss(crlf)).toBe(siteThemesCss(retro));
+  });
+
+  it("copies default from the top-level :root and .dark, which apply", () => {
+    // `.theme-default { :root {} }` compiles to `.theme-default :root`, which
+    // never matches, so its values must not reach the copy code.
+    const code = classicCode(`:root {
+  --chart-1: live;
+}
+
+.dark {
+  --chart-1: live-dark;
+}
+
+.theme-default {
+  :root {
+    --chart-1: dead;
+  }
+}
+`);
+    expect(code.default).toBe(
+      ":root {\n  --chart-1: live;\n}\n\n.dark {\n  --chart-1: live-dark;\n}\n"
+    );
   });
 
   it("has a class for every theme the picker offers", () => {
