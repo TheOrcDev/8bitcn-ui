@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
     },
   ],
   // "View as Markdown" (components/docs-copy-page.tsx) links to `<page>.md`.
+  // `:path*` may be empty, so this also covers /docs.md.
   rewrites: async () => [
-    { source: "/docs.md", destination: "/llms.mdx" },
     { source: "/docs/:path*.md", destination: "/llms.mdx/:path*" },
   ],
   turbopack: {
