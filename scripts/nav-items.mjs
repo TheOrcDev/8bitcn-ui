@@ -1,11 +1,12 @@
 /**
- * Writes config/nav-items.generated.json, the mobile menu's component links,
- * from the title in each content/docs/components/*.mdx frontmatter. Run
+ * Writes config/nav-items.generated.json, the mobile menu's component links
+ * (and lib/usage-header.ts's list of docs pages), from the title in each
+ * content/docs/components/*.mdx frontmatter. Run
  * `node scripts/nav-items.mjs` after adding or renaming a component page;
  * scripts/nav-items.test.ts fails while the file is out of date.
  *
  * A JSON file, so the root layout's header doesn't load Fumadocs. The order
- * is the docs sidebar's: Fumadocs' default, by file path.
+ * is the docs sidebar's: by file path, with the "en" locale (lib/source.ts).
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

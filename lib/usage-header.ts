@@ -15,8 +15,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import navItems from "@/config/nav-items.generated.json";
 import usage from "@/docs/agent-guide/usage.json";
-import docsPages from "@/lib/component-docs-pages.json";
 
 export interface UsageEntry {
   also?: string[];
@@ -30,6 +30,7 @@ export const USAGE: Record<string, UsageEntry> = usage.components;
 const COMPONENT_DIR = "components/ui/8bit";
 const IMPORT_BASE = "@/components/ui/8bit";
 const GUIDE_TARGET = "components/ui/8bit/AGENTS.md";
+const DOCS_URL = "/docs/components/";
 
 // The header block wherever it sits: at the start of a line, up to its close.
 const HEADER_BLOCK = /(?<=^|\n)\/\*\*\n \* 8bitcn [\s\S]*?\n \*\/\n/;
@@ -113,10 +114,13 @@ const readComponent = (name: string) =>
   readFileSync(join(process.cwd(), COMPONENT_DIR, `${name}.tsx`), "utf8");
 
 /**
- * Components with a docs page to link to (icons has none). A static list, so
- * a header never depends on which files a deployment traced.
+ * Components with a docs page to link to (icons has none), from the mobile
+ * menu's generated list (scripts/nav-items.mjs). A static file, so a header
+ * never depends on which files a deployment traced.
  */
-export const DOCS_PAGES: ReadonlySet<string> = new Set(docsPages.pages);
+export const DOCS_PAGES: ReadonlySet<string> = new Set(
+  navItems.map((item) => item.url.slice(DOCS_URL.length))
+);
 
 /**
  * The header for one component, given its source. Throws when the example
