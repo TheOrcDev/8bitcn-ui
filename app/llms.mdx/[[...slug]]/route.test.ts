@@ -4,13 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 
 import { expandDocSource } from "@/lib/expand-doc-source";
 
-import { GET } from "./route";
+import { GET, generateStaticParams } from "./route";
 
 const DOCS_DIR = join(process.cwd(), "content/docs");
 const MDX_EXT = /\.mdx$/;
 
+vi.mock("next/cache", () => ({ cacheLife: vi.fn() }));
+
 // The real Fumadocs loader over the real content/docs files, so slugs
-// resolve the same way the site's `source` resolves them.
+// resolve the same way the site's `source` resolves them. Only the "raw"
+// text exists (source.config.ts has no processed Markdown).
 vi.mock("@/lib/source", async () => {
   const { loader } = await import("fumadocs-core/source");
   const dir = join(process.cwd(), "content/docs");
@@ -21,7 +24,10 @@ vi.mock("@/lib/source", async () => {
       path,
       data: {
         title: path,
-        getText: async () => readFileSync(join(dir, path), "utf8"),
+        getText: (type: string) =>
+          type === "raw"
+            ? Promise.resolve(readFileSync(join(dir, path), "utf8"))
+            : Promise.reject(new Error(`no ${type} text`)),
       },
     }));
   return { source: loader({ baseUrl: "/docs", source: { files } }) };
@@ -59,6 +65,18 @@ describe("GET /llms.mdx/[[...slug]] (View as Markdown)", () => {
     const body = await response.text();
     expect(body.length).toBeGreaterThan(0);
     expect(body).toBe(copyPageText(file));
+  });
+
+  it("serves every prerendered page, the docs index as slug []", async () => {
+    const params = generateStaticParams();
+    const files = readdirSync(DOCS_DIR, { recursive: true, encoding: "utf8" });
+
+    expect(params).toHaveLength(files.filter((f) => MDX_EXT.test(f)).length);
+    expect(params).toContainEqual({ slug: [] });
+    for (const { slug } of params) {
+      const response = await get(slug);
+      expect(response.status, slug.join("/")).toBe(200);
+    }
   });
 
   it("returns 404 for a missing page", async () => {
