@@ -1,25 +1,16 @@
-import { checkServer, mount } from "@ui-sdk/core/testing";
-import { afterEach, describe, expect, test } from "vitest";
+import { checkServer } from "@ui-sdk/core/testing";
+import { describe, expect, test } from "vitest";
 
 import {
   moveEntry,
   sortableRows,
 } from "@/components/ui/8bit/primitives/sortable-rows";
+import { createPrimitiveHarness } from "@/lib/test-fixtures/primitives";
 
 const MARKUP = `<root aria-label="Row order"></root>`;
 const ROWS = ["Cover page", "Table of contents", "Executive summary"];
-
-const mounted: { unmount: () => void }[] = [];
-function mountRows() {
-  const view = mount(sortableRows, { defaultOrder: ROWS }, MARKUP);
-  mounted.push(view);
-  return view;
-}
-
-afterEach(() => {
-  for (const view of mounted.splice(0)) {
-    view.unmount();
-  }
+const mountRows = createPrimitiveHarness(sortableRows, MARKUP, {
+  defaultOrder: ROWS,
 });
 
 describe("sortable-rows", () => {
@@ -37,7 +28,7 @@ describe("sortable-rows", () => {
       "Cover page",
       "Table of contents",
     ]);
-    expect(view.changes.map((change) => change.reason)).toEqual(["move"]);
+    expect(view.changes.map((c) => c.reason)).toEqual(["move"]);
   });
 
   test("drag reorders by index, as dnd-kit reports it", async () => {
@@ -49,7 +40,7 @@ describe("sortable-rows", () => {
       "Executive summary",
       "Cover page",
     ]);
-    expect(view.changes.map((change) => change.reason)).toEqual(["drag"]);
+    expect(view.changes.map((c) => c.reason)).toEqual(["drag"]);
   });
 
   test("refuses unknown rows and positions out of range", () => {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BlocksSidebar } from "@/components/blocks-sidebar";
 import { DocsSidebar } from "@/components/docs-sidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { createRect, stubMatchMedia } from "@/lib/test-fixtures/dom";
 
 const navigation = vi.hoisted(() => ({
   pathname: "/docs/components/radio-group",
@@ -14,6 +15,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
 }));
 
+const page = (name: string, url: string) => ({
+  type: "page" as const,
+  name,
+  url,
+});
+
 const tree = {
   name: "Docs",
   children: [
@@ -22,26 +29,10 @@ const tree = {
       type: "folder",
       name: "Components",
       children: [
-        {
-          type: "page",
-          name: "Accordion",
-          url: "/docs/components/accordion",
-        },
-        {
-          type: "page",
-          name: "Card",
-          url: "/docs/components/card",
-        },
-        {
-          type: "page",
-          name: "Radio Group",
-          url: "/docs/components/radio-group",
-        },
-        {
-          type: "page",
-          name: "XP Bar",
-          url: "/docs/components/xp-bar",
-        },
+        page("Accordion", "/docs/components/accordion"),
+        page("Card", "/docs/components/card"),
+        page("Radio Group", "/docs/components/radio-group"),
+        page("XP Bar", "/docs/components/xp-bar"),
       ],
     },
   ],
@@ -60,11 +51,7 @@ const blocksTree = {
           type: "folder",
           name: "gaming",
           children: [
-            {
-              type: "page",
-              name: "Loading Screen",
-              url: "/docs/blocks/gaming/loading-screen",
-            },
+            page("Loading Screen", "/docs/blocks/gaming/loading-screen"),
           ],
         },
       ],
@@ -84,17 +71,25 @@ const itemOffsets: Record<string, number> = {
 let resizeCallback: ResizeObserverCallback | undefined;
 let viewportHeight = 400;
 
-function createRect(top: number, height: number): DOMRect {
+const getViewport = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]');
+const linkAttr = (name: string, attr: string) =>
+  screen.getByRole("link", { name }).getAttribute(attr);
+
+function renderDocs(pathname = "/docs/components/radio-group") {
+  navigation.pathname = pathname;
+  const ui = () => (
+    <SidebarProvider>
+      <DocsSidebar tree={tree} />
+    </SidebarProvider>
+  );
+  const view = render(ui());
   return {
-    bottom: top + height,
-    height,
-    left: 0,
-    right: 220,
-    top,
-    width: 220,
-    x: 0,
-    y: top,
-    toJSON: () => ({}),
+    viewport: getViewport(view.container),
+    navigate(nextPath: string) {
+      navigation.pathname = nextPath;
+      view.rerender(ui());
+    },
   };
 }
 
@@ -107,62 +102,49 @@ beforeEach(() => {
     constructor(callback: ResizeObserverCallback) {
       resizeCallback = callback;
     }
-
     disconnect = vi.fn();
     observe = vi.fn();
     unobserve = vi.fn();
   }
-
   vi.stubGlobal("ResizeObserver", Observer);
-
-  vi.stubGlobal("matchMedia", () => ({
-    addEventListener: vi.fn(),
-    matches: false,
-    media: "",
-    onchange: null,
-    removeEventListener: vi.fn(),
-  }));
+  stubMatchMedia();
 
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function getBoundingClientRect(this: HTMLElement) {
       if (this.dataset.slot === "scroll-area-viewport") {
-        return createRect(100, viewportHeight);
+        return createRect(0, 100, 220, viewportHeight);
       }
-
       if (
         this.dataset.active === "true" &&
         this.getAttribute("href") === navigation.pathname
       ) {
-        const viewport = document.querySelector<HTMLElement>(
+        const vp = document.querySelector<HTMLElement>(
           '[data-slot="scroll-area-viewport"]'
         );
-        const viewportScrollTop = viewport
-          ? (scrollPositions.get(viewport) ?? 0)
-          : 0;
-
+        const scrollTop = vp ? (scrollPositions.get(vp) ?? 0) : 0;
         return createRect(
-          100 + itemOffsets[navigation.pathname] - viewportScrollTop,
+          0,
+          100 + itemOffsets[navigation.pathname] - scrollTop,
+          220,
           30
         );
       }
-
-      return createRect(0, 0);
+      return createRect(0, 0, 220, 0);
     }
   );
 
+  const isVp = (el: HTMLElement) => el.dataset.slot === "scroll-area-viewport";
   Object.defineProperties(HTMLElement.prototype, {
     clientHeight: {
       configurable: true,
       get(this: HTMLElement) {
-        return this.dataset.slot === "scroll-area-viewport"
-          ? viewportHeight
-          : 0;
+        return isVp(this) ? viewportHeight : 0;
       },
     },
     scrollHeight: {
       configurable: true,
       get(this: HTMLElement) {
-        return this.dataset.slot === "scroll-area-viewport" ? 1000 : 0;
+        return isVp(this) ? 1000 : 0;
       },
     },
     scrollTop: {
@@ -185,16 +167,7 @@ afterEach(() => {
 
 describe("DocsSidebar", () => {
   it("centers the current page in the sidebar without scrolling the document", () => {
-    const view = render(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-
-    const viewport = view.container.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-
+    const { viewport } = renderDocs();
     expect(screen.getByRole("link", { name: "Radio Group" })).toBeTruthy();
     expect(viewport?.scrollTop).toBe(415);
     expect(window.scrollY).toBe(0);
@@ -202,116 +175,52 @@ describe("DocsSidebar", () => {
   });
 
   it("marks the current documentation page for assistive technology", () => {
-    render(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-
-    expect(
-      screen
-        .getByRole("link", { name: "Radio Group" })
-        .getAttribute("aria-current")
-    ).toBe("page");
-    expect(
-      screen
-        .getByRole("link", { name: "Accordion" })
-        .getAttribute("aria-current")
-    ).toBeNull();
+    renderDocs();
+    expect(linkAttr("Radio Group", "aria-current")).toBe("page");
+    expect(linkAttr("Accordion", "aria-current")).toBeNull();
   });
 
-  it("centers the newly selected page after client navigation", () => {
-    const view = render(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-    const viewport = view.container.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-
+  it.each([
+    [
+      "centers the newly selected page after client navigation",
+      "/docs/components/card",
+      "Card",
+      115,
+      true,
+    ],
+    [
+      "returns to the current top-level section after leaving a component page",
+      "/docs/components",
+      "Components",
+      0,
+      false,
+    ],
+  ] as const)("%s", (_name, nextPath, linkName, expectedScroll, checkScrollY) => {
+    const { navigate, viewport } = renderDocs();
     expect(viewport?.scrollTop).toBe(415);
 
-    navigation.pathname = "/docs/components/card";
-    view.rerender(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-
-    expect(viewport?.scrollTop).toBe(115);
-    expect(
-      screen.getByRole("link", { name: "Card" }).getAttribute("aria-current")
-    ).toBe("page");
-    expect(window.scrollY).toBe(0);
-  });
-
-  it("returns to the current top-level section after leaving a component page", () => {
-    const view = render(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-    const viewport = view.container.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-
-    expect(viewport?.scrollTop).toBe(415);
-
-    navigation.pathname = "/docs/components";
-    view.rerender(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-
-    expect(viewport?.scrollTop).toBe(0);
-    expect(
-      screen
-        .getByRole("link", { name: "Components" })
-        .getAttribute("aria-current")
-    ).toBe("page");
+    navigate(nextPath);
+    expect(viewport?.scrollTop).toBe(expectedScroll);
+    expect(linkAttr(linkName, "aria-current")).toBe("page");
+    if (checkScrollY) {
+      expect(window.scrollY).toBe(0);
+    }
   });
 
   it("clamps the first and last pages to the sidebar scroll range", () => {
-    navigation.pathname = "/docs/components/accordion";
-    const view = render(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-    const viewport = view.container.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-
+    const { navigate, viewport } = renderDocs("/docs/components/accordion");
     expect(viewport?.scrollTop).toBe(0);
-
-    navigation.pathname = "/docs/components/xp-bar";
-    view.rerender(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-
+    navigate("/docs/components/xp-bar");
     expect(viewport?.scrollTop).toBe(600);
   });
 
   it("centers the current page when a hidden sidebar becomes visible", () => {
     viewportHeight = 0;
-    const view = render(
-      <SidebarProvider>
-        <DocsSidebar tree={tree} />
-      </SidebarProvider>
-    );
-    const viewport = view.container.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-
+    const { viewport } = renderDocs();
     expect(viewport?.scrollTop).toBe(0);
 
     viewportHeight = 400;
     act(() => resizeCallback?.([], {} as ResizeObserver));
-
     expect(viewport?.scrollTop).toBe(415);
   });
 });
@@ -324,13 +233,8 @@ describe("BlocksSidebar", () => {
         <BlocksSidebar tree={blocksTree} />
       </SidebarProvider>
     );
-    const viewport = view.container.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]'
-    );
-    const activeLink = screen.getByRole("link", { name: "Loading Screen" });
-
-    expect(viewport?.scrollTop).toBe(415);
-    expect(activeLink.getAttribute("aria-current")).toBe("page");
+    expect(getViewport(view.container)?.scrollTop).toBe(415);
+    expect(linkAttr("Loading Screen", "aria-current")).toBe("page");
     expect(window.scrollY).toBe(0);
   });
 });

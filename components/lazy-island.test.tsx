@@ -4,6 +4,11 @@ import { hydrateRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetPageActivityForTests } from "@/lib/page-activity";
+import {
+  mockRect,
+  stubIdleCallback,
+  stubIntersectionObserver,
+} from "@/lib/test-fixtures/dom";
 
 import { defineIsland, LazyIsland } from "./lazy-island";
 
@@ -19,13 +24,12 @@ function Demo() {
   );
 }
 
-// What the server renders for <LazyIsland name="demo"> around <Demo />.
 const SERVER_HTML =
   '<div class="contents" data-island="demo"><!--$--><div class="column"><input aria-label="Name"/><button type="button">Clicked <!-- -->0</button></div><!--/$--></div>';
 
 let container: HTMLDivElement;
 let root: Root | undefined;
-let idleCallbacks: IdleRequestCallback[] = [];
+let idle: ReturnType<typeof stubIdleCallback>;
 
 function hydrate(load: () => Promise<typeof Demo>) {
   const island = defineIsland(load);
@@ -40,18 +44,8 @@ function hydrate(load: () => Promise<typeof Demo>) {
 beforeEach(() => {
   container = document.createElement("div");
   document.body.append(container);
-  class Observer {
-    disconnect = vi.fn();
-    observe = vi.fn();
-    takeRecords = vi.fn();
-    unobserve = vi.fn();
-  }
-  vi.stubGlobal("IntersectionObserver", Observer);
-  vi.stubGlobal("requestIdleCallback", (idle: IdleRequestCallback) => {
-    idleCallbacks.push(idle);
-    return idleCallbacks.length;
-  });
-  vi.stubGlobal("cancelIdleCallback", vi.fn());
+  stubIntersectionObserver();
+  idle = stubIdleCallback();
 });
 
 afterEach(() => {
@@ -59,7 +53,6 @@ afterEach(() => {
   root = undefined;
   container.remove();
   cleanup();
-  idleCallbacks = [];
   resetPageActivityForTests();
   vi.unstubAllGlobals();
 });
@@ -106,15 +99,10 @@ describe("LazyIsland", () => {
     hydrate(load);
     const column = container.querySelector(".column");
     if (column) {
-      column.getBoundingClientRect = () =>
-        ({ top: 10, bottom: 300, left: 0, right: 300 }) as DOMRect;
+      mockRect(column, 0, 10, 300, 290);
     }
     expect(load).not.toHaveBeenCalled();
-    act(() => {
-      for (const idle of idleCallbacks.splice(0)) {
-        idle({ didTimeout: false, timeRemaining: () => 50 });
-      }
-    });
+    act(() => idle.runAll());
     expect(load).toHaveBeenCalledOnce();
     await waitFor(() =>
       expect(container.querySelector(".column")).not.toBe(column)
