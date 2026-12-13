@@ -5597,7 +5597,7 @@
       "name": "legacy-button",
       "type": "registry:component",
       "title": "8-bit Button (Radix UI)",
-      "description": "A simple 8-bit button component. Radix UI version; @8bitcn/button installs the UI SDK version.",
+      "description": "A simple 8-bit button component. Radix UI version; @8bitcn/button installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["button"],
       "files": [
         {
@@ -5618,7 +5618,7 @@
       "name": "legacy-dialog",
       "type": "registry:component",
       "title": "8-bit Dialog (Radix UI)",
-      "description": "A simple 8-bit dialog component. Radix UI version; @8bitcn/dialog installs the UI SDK version.",
+      "description": "A simple 8-bit dialog component. Radix UI version; @8bitcn/dialog installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["dialog"],
       "files": [
         {
@@ -5639,7 +5639,7 @@
       "name": "legacy-select",
       "type": "registry:component",
       "title": "8-bit Select (Radix UI)",
-      "description": "A simple 8-bit select component. Radix UI version; @8bitcn/select installs the UI SDK version.",
+      "description": "A simple 8-bit select component. Radix UI version; @8bitcn/select installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["select"],
       "files": [
         {
@@ -5660,7 +5660,7 @@
       "name": "legacy-slider",
       "type": "registry:component",
       "title": "8-bit Slider (Radix UI)",
-      "description": "A simple 8-bit slider component. Radix UI version; @8bitcn/slider installs the UI SDK version.",
+      "description": "A simple 8-bit slider component. Radix UI version; @8bitcn/slider installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["slider"],
       "files": [
         {
@@ -5681,7 +5681,7 @@
       "name": "legacy-switch",
       "type": "registry:component",
       "title": "8-bit Switch (Radix UI)",
-      "description": "A simple 8-bit switch component. Radix UI version; @8bitcn/switch installs the UI SDK version.",
+      "description": "A simple 8-bit switch component. Radix UI version; @8bitcn/switch installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["switch"],
       "files": [
         {
@@ -5702,7 +5702,7 @@
       "name": "legacy-enemy-health-display",
       "type": "registry:component",
       "title": "8-bit Enemy Health Display (Radix UI)",
-      "description": "A retro-styled enemy health display component with health bar, name, and level. Radix UI version; @8bitcn/enemy-health-display installs the UI SDK version.",
+      "description": "A retro-styled enemy health display component with health bar, name, and level. Radix UI version; @8bitcn/enemy-health-display installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["progress"],
       "files": [
         {
@@ -5733,7 +5733,7 @@
       "name": "legacy-health-bar",
       "type": "registry:component",
       "title": "8-bit Health Bar (Radix UI)",
-      "description": "A simple 8-bit health bar component. Radix UI version; @8bitcn/health-bar installs the UI SDK version.",
+      "description": "A simple 8-bit health bar component. Radix UI version; @8bitcn/health-bar installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["progress"],
       "files": [
         {
@@ -5759,7 +5759,7 @@
       "name": "legacy-mana-bar",
       "type": "registry:component",
       "title": "8-bit Mana Bar (Radix UI)",
-      "description": "A simple 8-bit mana bar component. Radix UI version; @8bitcn/mana-bar installs the UI SDK version.",
+      "description": "A simple 8-bit mana bar component. Radix UI version; @8bitcn/mana-bar installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": [],
       "files": [
         {
@@ -5785,7 +5785,7 @@
       "name": "legacy-xp-bar",
       "type": "registry:component",
       "title": "8-bit XP Bar (Radix UI)",
-      "description": "A simple 8-bit XP bar component with level up animation. Radix UI version; @8bitcn/xp-bar installs the UI SDK version.",
+      "description": "A simple 8-bit XP bar component with level up animation. Radix UI version; @8bitcn/xp-bar installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": [],
       "files": [
         {
@@ -5811,7 +5811,7 @@
       "name": "legacy-avatar",
       "type": "registry:component",
       "title": "8-bit Avatar (Radix UI)",
-      "description": "A simple 8-bit avatar component. Radix UI version; @8bitcn/avatar installs the UI SDK version.",
+      "description": "A simple 8-bit avatar component. Radix UI version; @8bitcn/avatar installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["avatar"],
       "files": [
         {
@@ -5832,7 +5832,7 @@
       "name": "legacy-item",
       "type": "registry:component",
       "title": "8-bit Item (Radix UI)",
-      "description": "Displays an 8-bit item component. Radix UI version; @8bitcn/item installs the UI SDK version.",
+      "description": "Displays an 8-bit item component. Radix UI version; @8bitcn/item installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["separator"],
       "files": [
         {
@@ -5862,7 +5862,7 @@
       "name": "legacy-progress",
       "type": "registry:component",
       "title": "8-bit Progress (Radix UI)",
-      "description": "A simple 8-bit progress component. Radix UI version; @8bitcn/progress installs the UI SDK version.",
+      "description": "A simple 8-bit progress component. Radix UI version; @8bitcn/progress installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "dependencies": ["@radix-ui/react-progress", "class-variance-authority"],
       "registryDependencies": [],
       "files": [
@@ -5883,7 +5883,7 @@
       "name": "legacy-separator",
       "type": "registry:component",
       "title": "8-bit Separator (Radix UI)",
-      "description": "A simple 8-bit separator component. Radix UI version; @8bitcn/separator installs the UI SDK version.",
+      "description": "A simple 8-bit separator component. Radix UI version; @8bitcn/separator installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "dependencies": ["@radix-ui/react-separator"],
       "registryDependencies": [],
       "files": [
@@ -5898,7 +5898,7 @@
       "name": "legacy-accordion",
       "type": "registry:component",
       "title": "8-bit Accordion (Radix UI)",
-      "description": "A simple 8-bit accordion component. Radix UI version; @8bitcn/accordion installs the UI SDK version.",
+      "description": "A simple 8-bit accordion component. Radix UI version; @8bitcn/accordion installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["accordion"],
       "files": [
         {
@@ -5919,7 +5919,7 @@
       "name": "legacy-breadcrumb",
       "type": "registry:component",
       "title": "8-bit Breadcrumb (Radix UI)",
-      "description": "A simple 8-bit breadcrumb component. Radix UI version; @8bitcn/breadcrumb installs the UI SDK version.",
+      "description": "A simple 8-bit breadcrumb component. Radix UI version; @8bitcn/breadcrumb installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["breadcrumb"],
       "files": [
         {
@@ -5944,7 +5944,7 @@
       "name": "legacy-carousel",
       "type": "registry:component",
       "title": "8-bit Carousel (Radix UI)",
-      "description": "A simple 8-bit carousel component. Radix UI version; @8bitcn/carousel installs the UI SDK version.",
+      "description": "A simple 8-bit carousel component. Radix UI version; @8bitcn/carousel installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["carousel", "button"],
       "files": [
         {
@@ -5974,7 +5974,7 @@
       "name": "legacy-collapsible",
       "type": "registry:component",
       "title": "8-bit Collapsible (Radix UI)",
-      "description": "A simple 8-bit collapsible component. Radix UI version; @8bitcn/collapsible installs the UI SDK version.",
+      "description": "A simple 8-bit collapsible component. Radix UI version; @8bitcn/collapsible installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["collapsible"],
       "files": [
         {
@@ -5995,7 +5995,7 @@
       "name": "legacy-pagination",
       "type": "registry:component",
       "title": "8-bit Pagination (Radix UI)",
-      "description": "A simple 8-bit pagination component. Radix UI version; @8bitcn/pagination installs the UI SDK version.",
+      "description": "A simple 8-bit pagination component. Radix UI version; @8bitcn/pagination installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["pagination"],
       "files": [
         {
@@ -6016,7 +6016,7 @@
       "name": "legacy-resizable",
       "type": "registry:component",
       "title": "8-bit Resizable Panel (Radix UI)",
-      "description": "Accessible resizable panel groups and layouts with keyboard support. Radix UI version; @8bitcn/resizable installs the UI SDK version.",
+      "description": "Accessible resizable panel groups and layouts with keyboard support. Radix UI version; @8bitcn/resizable installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": [],
       "files": [
         {
@@ -6037,7 +6037,7 @@
       "name": "legacy-scroll-area",
       "type": "registry:component",
       "title": "8-bit Scroll Area (Radix UI)",
-      "description": "A simple 8-bit Scroll Area component. Radix UI version; @8bitcn/scroll-area installs the UI SDK version.",
+      "description": "A simple 8-bit Scroll Area component. Radix UI version; @8bitcn/scroll-area installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "dependencies": ["@radix-ui/react-scroll-area"],
       "registryDependencies": [],
       "files": [
@@ -6058,7 +6058,7 @@
       "name": "legacy-tabs",
       "type": "registry:component",
       "title": "8-bit Tabs (Radix UI)",
-      "description": "A simple 8-bit tabs component. Radix UI version; @8bitcn/tabs installs the UI SDK version.",
+      "description": "A simple 8-bit tabs component. Radix UI version; @8bitcn/tabs installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["tabs"],
       "files": [
         {
@@ -6079,7 +6079,7 @@
       "name": "legacy-button-group",
       "type": "registry:component",
       "title": "8-bit Button Group (Radix UI)",
-      "description": "Groups multiple 8-bit buttons together inside a shared retro pixelated border. Radix UI version; @8bitcn/button-group installs the UI SDK version.",
+      "description": "Groups multiple 8-bit buttons together inside a shared retro pixelated border. Radix UI version; @8bitcn/button-group installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["button", "button-group", "separator"],
       "files": [
         {
@@ -6114,7 +6114,7 @@
       "name": "legacy-calendar",
       "type": "registry:component",
       "title": "8-bit Calendar (Radix UI, react-day-picker)",
-      "description": "A simple 8-bit calendar component. Radix UI version (react-day-picker); @8bitcn/calendar installs the UI SDK version.",
+      "description": "A simple 8-bit calendar component. Radix UI version (react-day-picker); @8bitcn/calendar installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["calendar", "button", "select"],
       "files": [
         {
@@ -6150,7 +6150,7 @@
       "name": "legacy-checkbox",
       "type": "registry:component",
       "title": "8-bit Checkbox (Radix UI)",
-      "description": "A simple 8-bit checkbox component. Radix UI version; @8bitcn/checkbox installs the UI SDK version.",
+      "description": "A simple 8-bit checkbox component. Radix UI version; @8bitcn/checkbox installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["checkbox"],
       "files": [
         {
@@ -6171,7 +6171,7 @@
       "name": "legacy-input-otp",
       "type": "registry:component",
       "title": "8-bit Input-OTP (Radix UI)",
-      "description": "A simple 8-bit input-otp component. Radix UI version; @8bitcn/input-otp installs the UI SDK version.",
+      "description": "A simple 8-bit input-otp component. Radix UI version; @8bitcn/input-otp installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["input-otp"],
       "files": [
         {
@@ -6192,7 +6192,7 @@
       "name": "legacy-input",
       "type": "registry:component",
       "title": "8-bit Input (Radix UI)",
-      "description": "A simple 8-bit input component. Radix UI version; @8bitcn/input installs the UI SDK version.",
+      "description": "A simple 8-bit input component. Radix UI version; @8bitcn/input installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["input"],
       "files": [
         {
@@ -6213,7 +6213,7 @@
       "name": "legacy-label",
       "type": "registry:component",
       "title": "8-bit Label (Radix UI)",
-      "description": "A simple 8-bit label component. Radix UI version; @8bitcn/label installs the UI SDK version.",
+      "description": "A simple 8-bit label component. Radix UI version; @8bitcn/label installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["label"],
       "files": [
         {
@@ -6234,7 +6234,7 @@
       "name": "legacy-radio-group",
       "type": "registry:component",
       "title": "8-bit Radio Group (Radix UI)",
-      "description": "A simple 8-bit radio group component. Radix UI version; @8bitcn/radio-group installs the UI SDK version.",
+      "description": "A simple 8-bit radio group component. Radix UI version; @8bitcn/radio-group installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["radio-group"],
       "files": [
         {
@@ -6258,7 +6258,7 @@
       "name": "legacy-textarea",
       "type": "registry:component",
       "title": "8-bit Textarea (Radix UI)",
-      "description": "A simple 8-bit textarea component. Radix UI version; @8bitcn/textarea installs the UI SDK version.",
+      "description": "A simple 8-bit textarea component. Radix UI version; @8bitcn/textarea installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["textarea"],
       "files": [
         {
@@ -6279,7 +6279,7 @@
       "name": "legacy-toggle-group",
       "type": "registry:component",
       "title": "8-bit Toggle Group (Radix UI)",
-      "description": "A simple 8-bit toggle group component. Radix UI version; @8bitcn/toggle-group installs the UI SDK version.",
+      "description": "A simple 8-bit toggle group component. Radix UI version; @8bitcn/toggle-group installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["toggle-group"],
       "files": [
         {
@@ -6303,7 +6303,7 @@
       "name": "legacy-toggle",
       "type": "registry:component",
       "title": "8-bit Toggle (Radix UI)",
-      "description": "A simple 8-bit toggle component. Radix UI version; @8bitcn/toggle installs the UI SDK version.",
+      "description": "A simple 8-bit toggle component. Radix UI version; @8bitcn/toggle installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["toggle"],
       "files": [
         {
@@ -6324,7 +6324,7 @@
       "name": "legacy-alert-dialog",
       "type": "registry:component",
       "title": "8-bit Alert Dialog (Radix UI)",
-      "description": "A simple 8-bit Alert Dialog component. Radix UI version; @8bitcn/alert-dialog installs the UI SDK version.",
+      "description": "A simple 8-bit Alert Dialog component. Radix UI version; @8bitcn/alert-dialog installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["alert-dialog"],
       "files": [
         {
@@ -6348,7 +6348,7 @@
       "name": "legacy-command",
       "type": "registry:component",
       "title": "8-bit Command (Radix UI)",
-      "description": "A simple 8-bit command component. Radix UI version; @8bitcn/command installs the UI SDK version.",
+      "description": "A simple 8-bit command component. Radix UI version; @8bitcn/command installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["command"],
       "files": [
         {
@@ -6374,7 +6374,7 @@
       "name": "legacy-context-menu",
       "type": "registry:component",
       "title": "8-bit Context Menu (Radix UI)",
-      "description": "A simple 8-bit context menu component. Radix UI version; @8bitcn/context-menu installs the UI SDK version.",
+      "description": "A simple 8-bit context menu component. Radix UI version; @8bitcn/context-menu installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": [],
       "files": [
         {
@@ -6395,7 +6395,7 @@
       "name": "legacy-drawer",
       "type": "registry:component",
       "title": "8-bit Drawer (Radix UI)",
-      "description": "A simple 8-bit drawer component. Radix UI version; @8bitcn/drawer installs the UI SDK version.",
+      "description": "A simple 8-bit drawer component. Radix UI version; @8bitcn/drawer installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["drawer"],
       "files": [
         {
@@ -6416,7 +6416,7 @@
       "name": "legacy-dropdown-menu",
       "type": "registry:component",
       "title": "8-bit Dropdown Menu (Radix UI)",
-      "description": "A simple 8-bit dropdown-menu component. Radix UI version; @8bitcn/dropdown-menu installs the UI SDK version.",
+      "description": "A simple 8-bit dropdown-menu component. Radix UI version; @8bitcn/dropdown-menu installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["dropdown-menu"],
       "files": [
         {
@@ -6440,7 +6440,7 @@
       "name": "legacy-hover-card",
       "type": "registry:component",
       "title": "8-bit Hover Card (Radix UI)",
-      "description": "A simple 8-bit hover card component. Radix UI version; @8bitcn/hover-card installs the UI SDK version.",
+      "description": "A simple 8-bit hover card component. Radix UI version; @8bitcn/hover-card installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["hover-card"],
       "files": [
         {
@@ -6464,7 +6464,7 @@
       "name": "legacy-menubar",
       "type": "registry:component",
       "title": "8-bit Menu Bar (Radix UI)",
-      "description": "A simple 8-bit menu bar component. Radix UI version; @8bitcn/menubar installs the UI SDK version.",
+      "description": "A simple 8-bit menu bar component. Radix UI version; @8bitcn/menubar installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": [],
       "files": [
         {
@@ -6489,7 +6489,7 @@
       "name": "legacy-navigation-menu",
       "type": "registry:component",
       "title": "8-bit Navigation Menu (Radix UI)",
-      "description": "A simple 8-bit navigation menu component. Radix UI version; @8bitcn/navigation-menu installs the UI SDK version.",
+      "description": "A simple 8-bit navigation menu component. Radix UI version; @8bitcn/navigation-menu installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["navigation-menu"],
       "files": [
         {
@@ -6513,7 +6513,7 @@
       "name": "legacy-popover",
       "type": "registry:component",
       "title": "8-bit Popover (Radix UI)",
-      "description": "A simple 8-bit popover component. Radix UI version; @8bitcn/popover installs the UI SDK version.",
+      "description": "A simple 8-bit popover component. Radix UI version; @8bitcn/popover installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["popover"],
       "files": [
         {
@@ -6534,7 +6534,7 @@
       "name": "legacy-sheet",
       "type": "registry:component",
       "title": "8-bit sheet (Radix UI)",
-      "description": "A simple 8-bit sheet component. Radix UI version; @8bitcn/sheet installs the UI SDK version.",
+      "description": "A simple 8-bit sheet component. Radix UI version; @8bitcn/sheet installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["sheet"],
       "files": [
         {
@@ -6555,7 +6555,7 @@
       "name": "legacy-tooltip",
       "type": "registry:component",
       "title": "8-bit Tooltip (Radix UI)",
-      "description": "A simple 8-bit tooltip component. Radix UI version; @8bitcn/tooltip installs the UI SDK version.",
+      "description": "A simple 8-bit tooltip component. Radix UI version; @8bitcn/tooltip installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["tooltip"],
       "files": [
         {
@@ -6576,7 +6576,7 @@
       "name": "legacy-toast",
       "type": "registry:component",
       "title": "8-bit Toast (Radix UI)",
-      "description": "A simple 8-bit toast component. Radix UI version; @8bitcn/toast installs the UI SDK version.",
+      "description": "A simple 8-bit toast component. Radix UI version; @8bitcn/toast installs the UI SDK version. Deprecated: removed in the release after next; installed files keep working.",
       "registryDependencies": ["sonner"],
       "files": [
         {

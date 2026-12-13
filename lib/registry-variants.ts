@@ -7,6 +7,11 @@
 // registry.json keeps those items as `legacy-<name>`, and
 // `@8bitcn/legacy-<name>` keeps working as an alias. Everything people see
 // says "Radix UI", not "legacy".
+//
+// The Radix UI versions are deprecated (Q30): they stay for one release cycle
+// and are removed in the release after next. Every legacy-<name> description
+// in registry.json ends with RADIX_DEPRECATION, and the install switch shows
+// it when Radix UI is picked.
 
 export const UI_LIBRARIES = ["ui-sdk", "radix"] as const;
 
@@ -20,6 +25,11 @@ export const UI_LIBRARY_LABELS: Record<UiLibrary, string> = {
 };
 
 export const RADIX_PATH = "radix";
+
+export const RADIX_DEPRECATION =
+  "Deprecated: removed in the release after next; installed files keep working.";
+
+export const MIGRATION_DOC = "/docs/migration-ui-sdk";
 
 const RADIX_PREFIX = `${RADIX_PATH}/`;
 const LEGACY_PREFIX = "legacy-";

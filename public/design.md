@@ -112,7 +112,7 @@ The outline is skipped for `ghost`, `link`, and `icon` buttons; `outline` keeps 
 
 ### Wrap the primitive
 
-8bitcn components are built on [UI SDK](https://ui-sdk.dev) (`@ui-sdk/react`) by default; Radix versions live in `components/ui/8bit/legacy/` and install as `@8bitcn/radix/<name>`. Either way, the 8bit file wraps a primitive and adds the skin:
+8bitcn components are built on [UI SDK](https://ui-sdk.dev) (`@ui-sdk/react`) by default; deprecated Radix versions live in `components/ui/8bit/legacy/` and install as `@8bitcn/radix/<name>` (scheduled for removal in the release after next). Either way, the 8bit file wraps a primitive and adds the skin:
 
 - Import the primitive under an alias (`Button as UiButton`, `Card as ShadcnCard`).
 - Add `rounded-none`, the `.retro` class unless `font="normal"`, and the pixel edges.
@@ -134,7 +134,7 @@ Use the pixel icons in `@/components/ui/8bit/icons` (`HomeIcon`, `SearchIcon`, â
 
 ### The registry
 
-- **Install.** `pnpm dlx shadcn@latest add @8bitcn/<name>` from `https://8bitcn.com/r/{name}.json`. Add `radix/` for the Radix version. Blocks are UI SDK only.
+- **Install.** `pnpm dlx shadcn@latest add @8bitcn/<name>` from `https://8bitcn.com/r/{name}.json`. Add `radix/` for the deprecated Radix version (stays for one release cycle, removed in the release after next). Blocks are UI SDK only.
 - **Edit `registry.json` directly.** An item lists every 8bit file, `lib/` or `primitives/` file and stylesheet its files import, every package they import, and, when a file imports UI SDK, `@ui-sdk/react` and `@ui-sdk/core` at the repo's version plus the `ui-sdk` layer `css`. A Radix copy in `legacy/` is its own `legacy-<name>` item. `pnpm test` fails when an item misses one.
 - **Usage headers are added when the registry serves a component.** The comment at the top of each installed component comes from `docs/agent-guide/usage.json`, and the item's registry `docs` repeats its example on one line. Edit the JSON and the `docs` together; `pnpm test` fails when they disagree. Don't write the comment into the component file.
 - **Behaviors.** `behaviors/<name>.behaviors.ts` lists what a person can do with the item as UI SDK `act()` steps plus expected results. It drives the docs Test button, CI, and the published `/r/behaviors/<name>.json` for agents. `pnpm test` validates it.

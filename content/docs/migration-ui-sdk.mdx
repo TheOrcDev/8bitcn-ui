@@ -1,6 +1,6 @@
 ---
 title: Migrate to UI SDK
-description: 8bitcn components are moving from Radix UI to UI SDK. What changes, the one CSS line and React 19 requirement, a per-component prop table, and how to install the Radix UI version instead.
+description: 8bitcn components are moving from Radix UI to UI SDK. What changes, the one CSS line and React 19 requirement, a per-component prop table, and how to install the deprecated Radix UI version.
 ---
 
 8bitcn components are being rebased from Radix UI onto [UI SDK](https://ui-sdk.dev) (`@ui-sdk/react` and `@ui-sdk/core`). Same file paths, same exported names, same pixel borders. What you gain: components an [agent can read and drive](/docs/agents), popups that render in place, and change callbacks that tell you who made the change.
@@ -9,7 +9,7 @@ This is a minor release. Your call sites keep working: 8bitcn keeps today's prop
 
 ## Requirements
 
-- **React 19** and React DOM 19 or newer. UI SDK's peer dependencies are `react >= 19`, `react-dom >= 19` and, for TypeScript, `@types/react >= 19.2.10`. On React 18, install the [Radix UI versions](#install-the-radix-ui-version) until you upgrade.
+- **React 19** and React DOM 19 or newer. UI SDK's peer dependencies are `react >= 19`, `react-dom >= 19` and, for TypeScript, `@types/react >= 19.2.10`. On React 18, install the deprecated [Radix UI versions](#install-the-radix-ui-version) until you upgrade; they are removed in the release after next.
 - **The `ui-sdk` CSS layer.** The install adds it to your global stylesheet: `@layer ui-sdk;` on the first line and `@import "@ui-sdk/core/layer.css";` with your other imports.
 
 ```css title="app/globals.css"
@@ -31,7 +31,7 @@ Declaring the `ui-sdk` cascade layer first means your own styles and the 8bit cl
 6. Give every control a name with a `<Label>` or `aria-label`. Screen readers and agents both find components by it.
 7. Optional: turn on the [agent bridge](/docs/agents) with `createAgent()`.
 
-Stuck on one component? Install its [Radix UI version](#install-the-radix-ui-version) and migrate it later.
+Stuck on one component? You can temporarily install its deprecated [Radix UI version](#install-the-radix-ui-version) and migrate it before the Radix registry items are removed in the release after next.
 
 ## What stays the same
 
@@ -129,7 +129,9 @@ UI SDK sets plain data attributes instead of Radix's `data-state`. Update the se
 
 ## Install the Radix UI version
 
-Every rebased component also installs its Radix UI version: put `radix/` in front of its name. It installs the Radix-era file at the same path, so imports don't change:
+> **Deprecated:** 8bitcn's 43 Radix UI registry items (`@8bitcn/radix/<name>` and the older `@8bitcn/legacy-<name>` alias) are deprecated. They stay available for one release cycle and will be removed in the release after next. Upstream Radix UI packages (`radix-ui` and `@radix-ui/react-*`) are not deprecated, and component files already copied into your project keep working: only 8bitcn's Radix registry items are being retired.
+
+Every rebased component still installs its Radix UI version during the deprecation window: put `radix/` in front of its name. It installs the Radix-era file at the same path, so imports don't change:
 
 ```bash
 pnpm dlx shadcn@latest add @8bitcn/radix/dialog --overwrite
@@ -146,4 +148,4 @@ pnpm dlx shadcn@latest add @8bitcn/radix/dialog --overwrite
 
 Each component's docs page has a **UI SDK | Radix UI** switch on its install command. It remembers your pick across pages.
 
-The Radix UI versions stay for one release cycle and are removed in the release after next, so plan the move.
+Plan your move to `@8bitcn/<name>` before the Radix UI registry items are removed in the release after next.

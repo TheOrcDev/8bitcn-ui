@@ -15,12 +15,16 @@ import {
 } from "@/lib/install-command";
 import {
   DEFAULT_UI_LIBRARY,
+  MIGRATION_DOC,
   UI_LIBRARIES,
   UI_LIBRARY_LABELS,
 } from "@/lib/registry-variants";
 import { cn } from "@/lib/utils";
 
 const COPIED_RESET_MS = 3000;
+
+const RADIX_ANNOUNCEMENT =
+  "Radix UI version is deprecated: removed in the release after next.";
 
 const TRIGGER_CLASS =
   "rounded-none px-2 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none";
@@ -41,6 +45,9 @@ export function InstallationCommandsBlock({
   const [packageManager, setPackageManager] = usePackageManager();
   const [storedUi, setUi] = useUiLibrary();
   const [copied, setCopied] = useState(false);
+  // Only a pick made in this block is announced, not a Radix UI pick restored
+  // from storage when the page loads.
+  const [picked, setPicked] = useState(false);
 
   // Items without a Radix UI version always install the UI SDK one, whatever
   // the reader picked on another page.
@@ -77,7 +84,10 @@ export function InstallationCommandsBlock({
                       : "text-muted-foreground hover:bg-primary/20 hover:text-foreground"
                   )}
                   key={library}
-                  onClick={() => setUi(library)}
+                  onClick={() => {
+                    setUi(library);
+                    setPicked(true);
+                  }}
                   type="button"
                 >
                   {UI_LIBRARY_LABELS[library]}
@@ -85,6 +95,21 @@ export function InstallationCommandsBlock({
               );
             })}
           </fieldset>
+          <span className="sr-only" role="status">
+            {picked && ui === "radix" ? RADIX_ANNOUNCEMENT : ""}
+          </span>
+          {ui === "radix" ? (
+            <p className="min-w-0 flex-1 text-muted-foreground text-xs">
+              <span className="text-destructive">Deprecated:</span> removed in
+              the release after next.{" "}
+              <a
+                className="underline underline-offset-2 hover:text-foreground"
+                href={MIGRATION_DOC}
+              >
+                Migrate
+              </a>
+            </p>
+          ) : null}
         </div>
       ) : null}
 
