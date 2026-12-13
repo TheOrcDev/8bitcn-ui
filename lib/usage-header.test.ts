@@ -72,15 +72,14 @@ describe("usage headers", () => {
 
   it("know every component docs page, from a list that matches the folder", () => {
     const folder = readdirSync(join(process.cwd(), "content/docs/components"))
-      .filter((file) => file.endsWith(".mdx"))
+      .filter((file) => file.endsWith(".mdx") && file !== "index.mdx")
       .map((file) => file.slice(0, -".mdx".length))
       .sort();
     expect(DOCS_PAGES.size).toBeGreaterThan(0);
     expect(DOCS_PAGES.has("button")).toBe(true);
-    expect(
-      [...DOCS_PAGES].sort(),
-      "update lib/component-docs-pages.json"
-    ).toEqual(folder);
+    expect([...DOCS_PAGES].sort(), "run node scripts/nav-items.mjs").toEqual(
+      folder
+    );
   });
 
   it("link the docs page only where one exists", () => {
