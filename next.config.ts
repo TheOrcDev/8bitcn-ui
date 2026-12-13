@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: false,
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
+    "/llms.mdx/**/*": ["./content/docs/**/*"],
   },
   // Self-hosted font files carry their version in the name (v16-latin.woff2).
   headers: async () => [
@@ -22,6 +23,11 @@ const nextConfig: NextConfig = {
         },
       ],
     },
+  ],
+  // "View as Markdown" (components/docs-copy-page.tsx) links to `<page>.md`.
+  rewrites: async () => [
+    { source: "/docs.md", destination: "/llms.mdx" },
+    { source: "/docs/:path*.md", destination: "/llms.mdx/:path*" },
   ],
   turbopack: {
     resolveAlias: {
