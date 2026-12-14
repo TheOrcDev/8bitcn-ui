@@ -1,13 +1,12 @@
 "use client";
 
+import type { DragEndEvent, UniqueIdentifier } from "@dnd-kit/core";
 import {
   closestCenter,
   DndContext,
-  type DragEndEvent,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
-  type UniqueIdentifier,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -28,34 +27,38 @@ import {
   IconGripVertical,
   IconTrendingUp,
 } from "@tabler/icons-react";
-import {
-  type ColumnDef,
-  type ColumnFiltersState,
-  flexRender,
-  getCoreRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  type Row,
-  type SortingState,
-  useReactTable,
-  type VisibilityState,
+import type {
+  ColumnDef,
+  ColumnFiltersState,
+  ColumnVisibilityState,
+  Row,
+  SortingState,
 } from "@tanstack/react-table";
 import {
-  type PartProps,
-  type PrimitiveHandle,
-  usePart,
-  usePrimitive,
-} from "@ui-sdk/react/primitive";
+  columnFacetingFeature,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  flexRender,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  tableFeatures,
+  useTable,
+} from "@tanstack/react-table";
+import type { PartProps, PrimitiveHandle } from "@ui-sdk/react/primitive";
+import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { useCallback, useId, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { z } from "zod";
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
+import type { ChartConfig } from "@/components/ui/8bit/chart";
 import {
-  type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
@@ -109,6 +112,22 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const SAVE_DELAY_MS = 600;
 
+const dataTableFeatures = tableFeatures({
+  columnFacetingFeature,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+});
+
+type DataTableFeatures = typeof dataTableFeatures;
+
 const nonNegativeIntegerStringSchema = z
   .string()
   .trim()
@@ -116,13 +135,13 @@ const nonNegativeIntegerStringSchema = z
   .regex(/^\d+$/, "Enter a whole number of 0 or greater.");
 
 export const schema = z.object({
-  id: z.number(),
   header: z.string().trim().min(1, "Header is required."),
-  type: z.string(),
-  status: z.string(),
-  target: nonNegativeIntegerStringSchema,
+  id: z.number(),
   limit: nonNegativeIntegerStringSchema,
   reviewer: z.string(),
+  status: z.string(),
+  target: nonNegativeIntegerStringSchema,
+  type: z.string(),
 });
 
 type DataTableItem = z.infer<typeof schema>;
@@ -267,15 +286,25 @@ function createColumns({
   copy,
   remove,
   update: onUpdate,
-}: RowActions): ColumnDef<DataTableItem>[] {
+}: RowActions): ColumnDef<DataTableFeatures, DataTableItem>[] {
   return [
     {
-      id: "drag",
-      header: () => null,
       cell: ({ row }) => <DragHandle id={row.original.id} />,
+      header: () => null,
+      id: "drag",
     },
     {
-      id: "select",
+      cell: ({ row }) => (
+        <div className="flex items-center justify-center pr-2">
+          <Checkbox
+            aria-label={`Select ${row.original.header}`}
+            checked={row.getIsSelected()}
+            onCheckedChange={(value) => row.toggleSelected(!!value)}
+          />
+        </div>
+      ),
+      enableHiding: false,
+      enableSorting: false,
       header: ({ table }) => (
         <div className="flex items-center">
           <Checkbox
@@ -290,43 +319,32 @@ function createColumns({
           />
         </div>
       ),
-      cell: ({ row }) => (
-        <div className="flex items-center justify-center pr-2">
-          <Checkbox
-            aria-label={`Select ${row.original.header}`}
-            checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
-          />
-        </div>
-      ),
-      enableSorting: false,
-      enableHiding: false,
+      id: "select",
     },
     {
       accessorKey: "header",
-      header: "Header",
       cell: ({ row }) => (
         <TableCellViewer item={row.original} onUpdate={onUpdate} />
       ),
       enableHiding: false,
+      header: "Header",
     },
     {
       accessorKey: "type",
-      header: "Section Type",
       cell: ({ row }) => (
         <div className="min-w-32">
           <Badge>{row.original.type}</Badge>
         </div>
       ),
+      header: "Section Type",
     },
     {
       accessorKey: "status",
-      header: "Status",
       cell: ({ row }) => <Badge>{row.original.status}</Badge>,
+      header: "Status",
     },
     {
       accessorKey: "target",
-      header: () => <div className="w-full text-right">Target</div>,
       cell: ({ row }) => (
         <InlineNumberForm
           field="target"
@@ -335,10 +353,10 @@ function createColumns({
           onUpdate={onUpdate}
         />
       ),
+      header: () => <div className="w-full text-right">Target</div>,
     },
     {
       accessorKey: "limit",
-      header: () => <div className="w-full text-right">Limit</div>,
       cell: ({ row }) => (
         <InlineNumberForm
           field="limit"
@@ -347,10 +365,10 @@ function createColumns({
           onUpdate={onUpdate}
         />
       ),
+      header: () => <div className="w-full text-right">Limit</div>,
     },
     {
       accessorKey: "reviewer",
-      header: "Reviewer",
       cell: ({ row }) => {
         const isAssigned = row.original.reviewer !== "Assign reviewer";
 
@@ -384,9 +402,9 @@ function createColumns({
           </>
         );
       },
+      header: "Reviewer",
     },
     {
-      id: "actions",
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -419,11 +437,12 @@ function createColumns({
           </DropdownMenuContent>
         </DropdownMenu>
       ),
+      id: "actions",
     },
   ];
 }
 
-function DraggableRow({ row }: { row: Row<DataTableItem> }) {
+function DraggableRow({ row }: { row: Row<DataTableFeatures, DataTableItem> }) {
   const { transform, transition, setNodeRef, isDragging } = useSortable({
     id: row.original.id,
   });
@@ -471,7 +490,8 @@ function RowOrder({
 export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
   const [data, setData] = useState(() => initialData);
   const [rowSelection, setRowSelection] = useState({});
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] =
+    useState<ColumnVisibilityState>({});
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState({
@@ -510,7 +530,7 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
         return currentData;
       }
       const nextId = Math.max(...currentData.map((item) => item.id)) + 1;
-      const copy = { ...source, id: nextId, header: `${source.header} (copy)` };
+      const copy = { ...source, header: `${source.header} (copy)`, id: nextId };
       return currentData.toSpliced(index + 1, 0, copy);
     });
   }, []);
@@ -523,39 +543,33 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
     [copyItem, removeItem, updateItem]
   );
 
-  // eslint-disable-next-line react-hooks/incompatible-library
-  const table = useReactTable({
-    data,
+  const table = useTable({
     columns,
-    state: {
-      sorting,
-      columnVisibility,
-      rowSelection,
-      columnFilters,
-      pagination,
-    },
-    getRowId: (row) => row.id.toString(),
+    data,
     enableRowSelection: true,
-    onRowSelectionChange: setRowSelection,
-    onSortingChange: setSorting,
+    features: dataTableFeatures,
+    getRowId: (row) => row.id.toString(),
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onPaginationChange: setPagination,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
+    onRowSelectionChange: setRowSelection,
+    onSortingChange: setSorting,
+    state: {
+      columnFilters,
+      columnVisibility,
+      pagination,
+      rowSelection,
+      sorting,
+    },
   });
 
   const rowLabels = useMemo(() => data.map((item) => item.header), [data]);
   // Agents reorder through `move(row, position)`; drags go through `drag`.
   const rowOrder = usePrimitive(sortableRows, {
-    order: rowLabels,
     onOrderChange: (order) => {
       setData((currentData) => reorderByLabels(currentData, order));
     },
+    order: rowLabels,
   });
 
   function handleDragEnd(event: DragEndEvent) {
@@ -716,12 +730,10 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
                 onValueChange={(value) => {
                   table.setPageSize(Number(value));
                 }}
-                value={`${table.getState().pagination.pageSize}`}
+                value={`${table.state.pagination.pageSize}`}
               >
                 <SelectTrigger className="w-20" id="rows-per-page">
-                  <SelectValue
-                    placeholder={table.getState().pagination.pageSize}
-                  />
+                  <SelectValue placeholder={table.state.pagination.pageSize} />
                 </SelectTrigger>
                 <SelectContent side="top">
                   {[10, 20, 30, 40, 50].map((pageSize) => (
@@ -733,7 +745,7 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
               </Select>
             </div>
             <div className="flex w-fit items-center justify-center font-medium text-sm">
-              Page {table.getState().pagination.pageIndex + 1} of{" "}
+              Page {table.state.pagination.pageIndex + 1} of{" "}
               {table.getPageCount()}
             </div>
             <div className="ml-auto flex items-center gap-3 lg:ml-0">
@@ -801,22 +813,22 @@ export function DataTable({ data: initialData }: { data: DataTableItem[] }) {
 }
 
 const chartData = [
-  { month: "January", desktop: 186, mobile: 80 },
-  { month: "February", desktop: 305, mobile: 200 },
-  { month: "March", desktop: 237, mobile: 120 },
-  { month: "April", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "June", desktop: 214, mobile: 140 },
+  { desktop: 186, mobile: 80, month: "January" },
+  { desktop: 305, mobile: 200, month: "February" },
+  { desktop: 237, mobile: 120, month: "March" },
+  { desktop: 73, mobile: 190, month: "April" },
+  { desktop: 209, mobile: 130, month: "May" },
+  { desktop: 214, mobile: 140, month: "June" },
 ];
 
 const chartConfig = {
   desktop: {
-    label: "Desktop",
     color: "var(--chart-1)",
+    label: "Desktop",
   },
   mobile: {
-    label: "Mobile",
     color: "var(--chart-2)",
+    label: "Mobile",
   },
 } satisfies ChartConfig;
 

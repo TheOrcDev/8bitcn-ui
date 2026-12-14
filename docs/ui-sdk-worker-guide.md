@@ -17,7 +17,7 @@ that plays the item's behaviors live. Decisions that apply to your work:
 | Behaviors | Live in `behaviors/`, never installed into user projects (Q5 A). |
 | Third-party | Switch to the UI SDK equivalent where one exists (calendar, date-picker, carousel, toast, resizable, scroll-area, OTP). Wrap recharts, dnd-kit and the games in custom primitives (Q7 A). |
 
-UI SDK is pinned at **`@ui-sdk/react` and `@ui-sdk/core` `0.1.0-beta.24`**
+UI SDK is pinned at **`@ui-sdk/react` and `@ui-sdk/core` `0.1.0-beta.25`**
 (exact). Its docs ship in the package; read them, not your memory:
 
 - `node_modules/@ui-sdk/react/docs/components/<entry>.md`: one page per
@@ -257,7 +257,7 @@ integrator edits `registry.json` directly. Each item must have:
    rebased file (combo-box ships `8bit/button.tsx`).
 2. **Every npm package a shipped file imports** in `dependencies` (faq1 ships
    `accordion.tsx`, which imports `lucide-react`), with a version only to pin
-   one (`@tanstack/react-table@^8.21.3`). Drop the `@radix-ui/*` (or `vaul`,
+   one (`@tanstack/react-table@^9.3.1`). Drop the `@radix-ui/*` (or `vaul`,
    `sonner`, `cmdk`, `embla-carousel-react`, `react-day-picker`,
    `react-resizable-panels`) packages no shipped file imports any more, and
    the shadcn `registryDependencies` the wrapper no longer imports

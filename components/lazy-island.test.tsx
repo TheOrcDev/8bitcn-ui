@@ -1,6 +1,7 @@
 import { act, cleanup, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { hydrateRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { hydrateRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetPageActivityForTests } from "@/lib/page-activity";
@@ -88,10 +89,10 @@ describe("LazyIsland", () => {
     hydrate(() => Promise.resolve(Demo));
     const serverInput = container.querySelector("input");
     serverInput?.focus();
-    await waitFor(() =>
-      expect(container.querySelector("input")).not.toBe(serverInput)
-    );
-    expect(document.activeElement).toBe(container.querySelector("input"));
+    await waitFor(() => {
+      expect(container.querySelector("input")).not.toBe(serverInput);
+      expect(document.activeElement).toBe(container.querySelector("input"));
+    });
   });
 
   it("activates an on-screen island once the page is idle", async () => {

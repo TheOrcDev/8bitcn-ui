@@ -65,8 +65,8 @@
       ],
       "docs": "@/components/ui/8bit/button: <Button onClick={save}>Save</Button> <Button variant=\"outline\" size=\"sm\" type=\"button\">Cancel</Button> <Button asChild><Link href=\"/play\">Play</Link></Button>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -108,8 +108,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -143,8 +143,8 @@
       ],
       "docs": "@/components/ui/8bit/input: <Label htmlFor=\"name\">Display name</Label> <Input id=\"name\" value={name} onChange={(e) => setName(e.target.value)} placeholder=\"Player One\" />",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -177,8 +177,8 @@
       ],
       "docs": "@/components/ui/8bit/toast: toast(\"Saved\", { description: \"Your settings are stored.\" });",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -209,8 +209,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -270,8 +270,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -319,8 +319,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -337,8 +337,8 @@
       "description": "A simple 8-bit date picker component",
       "dependencies": [
         "date-fns",
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -446,8 +446,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -486,8 +486,8 @@
       ],
       "docs": "@/components/ui/8bit/dialog: <Dialog open={open} onOpenChange={setOpen}> <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Settings</DialogTitle> <DialogDescription>Change your profile.</DialogDescription> </DialogHeader> <DialogFooter><Button onClick={() => setOpen(false)}>Save</Button></DialogFooter> </DialogContent> </Dialog>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -525,8 +525,8 @@
       ],
       "docs": "@/components/ui/8bit/dropdown-menu: <DropdownMenu> <DropdownMenuTrigger asChild><Button>Account</Button></DropdownMenuTrigger> <DropdownMenuContent> <DropdownMenuLabel>My account</DropdownMenuLabel> <DropdownMenuItem onSelect={() => setAction(\"Profile\")}>Profile</DropdownMenuItem> <DropdownMenuSeparator /> <DropdownMenuItem variant=\"destructive\" onSelect={signOut}>Sign out</DropdownMenuItem> </DropdownMenuContent> </DropdownMenu>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -564,8 +564,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -603,8 +603,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -637,8 +637,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -671,8 +671,8 @@
       ],
       "docs": "@/components/ui/8bit/select: <Label htmlFor=\"theme\">Theme</Label> <Select value={theme} onValueChange={setTheme}> <SelectTrigger id=\"theme\"><SelectValue placeholder=\"Pick a theme\" /></SelectTrigger> <SelectContent> <SelectItem value=\"Light\">Light</SelectItem> <SelectItem value=\"Dark\">Dark</SelectItem> </SelectContent> </Select>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -710,8 +710,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -750,8 +750,8 @@
       ],
       "docs": "@/components/ui/8bit/label: <Label htmlFor=\"email\">Email</Label> <Input id=\"email\" type=\"email\" />",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -784,8 +784,8 @@
       ],
       "docs": "@/components/ui/8bit/checkbox: <Checkbox id=\"terms\" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} /> <Label htmlFor=\"terms\">I accept the terms</Label>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -800,8 +800,8 @@
       "title": "8-bit Scroll Area",
       "description": "A simple 8-bit Scroll Area component",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "registryDependencies": [],
       "files": [
@@ -852,8 +852,8 @@
       ],
       "docs": "@/components/ui/8bit/switch: <Switch id=\"email-notifications\" checked={on} onCheckedChange={setOn} /> <Label htmlFor=\"email-notifications\">Email notifications</Label>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -915,8 +915,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -955,8 +955,8 @@
       ],
       "docs": "@/components/ui/8bit/tooltip: <Tooltip> <TooltipTrigger><Button size=\"icon\" type=\"button\" aria-label=\"Username help\">?</Button></TooltipTrigger> <TooltipContent>3 to 16 letters or digits</TooltipContent> </Tooltip>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -993,8 +993,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -1057,8 +1057,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -1097,8 +1097,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -1112,8 +1112,8 @@
       "title": "8-bit Progress",
       "description": "A simple 8-bit progress component",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "registryDependencies": [],
@@ -1179,8 +1179,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -1223,8 +1223,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -1266,8 +1266,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -1309,8 +1309,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -1324,8 +1324,8 @@
       "title": "8-bit Game Progress",
       "description": "A simple 8-bit game progress component",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "categories": ["gaming"],
@@ -1388,8 +1388,8 @@
       "title": "8-bit Dialogue",
       "description": "A simple 8-bit dialogue component",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "registryDependencies": ["alert"],
@@ -1439,8 +1439,8 @@
       "description": "A simple 8-bit profile card component",
       "registryDependencies": ["card", "button", "badge"],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "files": [
@@ -1510,8 +1510,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -1548,8 +1548,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react"
       ],
       "css": {
@@ -1587,8 +1587,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -1627,8 +1627,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -1693,8 +1693,8 @@
       ],
       "docs": "@/components/ui/8bit/tabs: <Tabs defaultValue=\"profile\"> <TabsList> <TabsTrigger value=\"profile\">Profile</TabsTrigger> <TabsTrigger value=\"preferences\">Preferences</TabsTrigger> </TabsList> <TabsContent value=\"profile\">...</TabsContent> <TabsContent value=\"preferences\">...</TabsContent> </Tabs>",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -1736,8 +1736,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react",
         "class-variance-authority"
       ],
@@ -1781,8 +1781,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "docs": "@/components/ui/8bit/command: <CommandDialog open={open} onOpenChange={setOpen}> <CommandInput placeholder=\"Search...\" /> <CommandList> <CommandEmpty>No results.</CommandEmpty> <CommandGroup heading=\"Go to\"> <CommandItem onSelect={() => go(\"Quests\")}>Quests</CommandItem> </CommandGroup> </CommandList> </CommandDialog>",
       "css": {
@@ -1796,8 +1796,8 @@
       "title": "8-bit Separator",
       "description": "A simple 8-bit separator component",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "registryDependencies": [],
       "files": [
@@ -1847,8 +1847,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -1881,8 +1881,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -1936,8 +1936,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -1996,8 +1996,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2056,8 +2056,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2116,8 +2116,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2181,8 +2181,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -2227,8 +2227,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "recharts"
       ],
       "css": {
@@ -2272,8 +2272,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "recharts"
       ],
       "css": {
@@ -2317,8 +2317,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react",
         "recharts"
       ],
@@ -2378,8 +2378,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2438,8 +2438,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react",
         "class-variance-authority"
       ],
@@ -2499,8 +2499,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2515,8 +2515,8 @@
       "title": "8-bit Audio Settings",
       "description": "A simple 8-bit audio settings component",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "registryDependencies": ["card", "label"],
@@ -2597,8 +2597,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2632,8 +2632,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react"
       ],
       "css": {
@@ -2671,8 +2671,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react"
       ],
       "css": {
@@ -2710,8 +2710,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2749,8 +2749,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -2815,8 +2815,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2875,8 +2875,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -2955,8 +2955,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3015,8 +3015,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react",
         "class-variance-authority"
       ],
@@ -3076,8 +3076,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3099,10 +3099,10 @@
         "@dnd-kit/modifiers",
         "@dnd-kit/utilities",
         "@tabler/icons-react",
-        "@tanstack/react-table@^8.21.3",
+        "@tanstack/react-table@^9.3.1",
         "zod",
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react",
         "recharts"
@@ -3253,8 +3253,8 @@
       "registryDependencies": [],
       "dependencies": [
         "nuqs",
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -3354,8 +3354,8 @@
       "registryDependencies": [],
       "dependencies": [
         "next-themes",
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "files": [
         {
@@ -3459,8 +3459,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3544,8 +3544,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3604,8 +3604,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3644,8 +3644,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3692,8 +3692,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3740,8 +3740,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3827,8 +3827,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3875,8 +3875,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3932,8 +3932,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -3988,8 +3988,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4044,8 +4044,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4088,8 +4088,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "lucide-react"
       ],
       "css": {
@@ -4167,8 +4167,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -4212,8 +4212,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
@@ -4303,8 +4303,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4473,8 +4473,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4517,8 +4517,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4569,8 +4569,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4621,8 +4621,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4673,8 +4673,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4751,8 +4751,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4807,8 +4807,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4859,8 +4859,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4946,8 +4946,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -4998,8 +4998,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5045,8 +5045,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5126,8 +5126,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5174,8 +5174,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority",
         "lucide-react"
       ],
@@ -5219,8 +5219,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5263,8 +5263,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5313,8 +5313,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5388,8 +5388,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5458,8 +5458,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5513,8 +5513,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -5583,8 +5583,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25",
         "class-variance-authority"
       ],
       "css": {
@@ -6632,8 +6632,8 @@
       "registryDependencies": [],
       "docs": "Render <AgentBridge /> from \"@/components/ui/8bit/agent\" in your root layout. In development it exposes window.__8bitcn.agent and window.__8bitcn.behaviors; in production it is a no-op and adds zero bytes to your bundle. Check pages from the terminal with: node scripts/8bit-agent.mjs snapshot /",
       "dependencies": [
-        "@ui-sdk/react@0.1.0-beta.24",
-        "@ui-sdk/core@0.1.0-beta.24"
+        "@ui-sdk/react@0.1.0-beta.25",
+        "@ui-sdk/core@0.1.0-beta.25"
       ],
       "css": {
         "@layer ui-sdk": {},
