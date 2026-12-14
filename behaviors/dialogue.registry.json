@@ -1,5 +1,0 @@
-{
-  "item": "dialogue",
-  "removeDependencies": ["@radix-ui/react-avatar"],
-  "removeRegistryDependencies": ["avatar"]
-}

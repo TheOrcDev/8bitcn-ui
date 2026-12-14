@@ -1,19 +1,11 @@
 ---
 title: Login Page
 description: Displays an 8-bit two column login page with cover image.
+imports: top
+card: Two column login with cover image
 ---
 
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
 import LoginPage from "@/app/login/page";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/login-page"
-    command="pnpm dlx shadcn@latest add @8bitcn/login-page"
-  />
-</div>
 
 A complete two-column login page layout with a retro cover image on one side and the login form on the other. Perfect for full-page authentication flows.
 
@@ -22,12 +14,6 @@ A complete two-column login page layout with a retro cover image on one side and
     <LoginPage />
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="login-page" />
 
 ## Usage
 

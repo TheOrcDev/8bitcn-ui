@@ -12,6 +12,7 @@ import {
   type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
 import { useI18n } from "fumadocs-ui/contexts/i18n";
+import { PixelRects } from "@/components/pixel-rects";
 import { Kbd } from "./ui/8bit/kbd";
 
 const searchDialogItems = [
@@ -60,25 +61,7 @@ export default function DefaultSearchDialog(props: SharedProps) {
             xmlns="http://www.w3.org/2000/svg"
           >
             <title>Search</title>
-            <rect height="14" rx="1" width="14" x="88" y="56" />
-            <rect height="14" rx="1" width="14" x="72" y="72" />
-            <rect height="14" rx="1" width="14" x="56" y="88" />
-            <rect height="14" rx="1" width="14" x="56" y="104" />
-            <rect height="14" rx="1" width="14" x="56" y="120" />
-            <rect height="14" rx="1" width="14" x="72" y="136" />
-            <rect height="14" rx="1" width="14" x="88" y="152" />
-            <rect height="14" rx="1" width="14" x="104" y="152" />
-            <rect height="14" rx="1" width="14" x="120" y="152" />
-            <rect height="14" rx="1" width="14" x="136" y="136" />
-            <rect height="14" rx="1" width="14" x="152" y="120" />
-            <rect height="14" rx="1" width="14" x="152" y="104" />
-            <rect height="14" rx="1" width="14" x="152" y="88" />
-            <rect height="14" rx="1" width="14" x="136" y="72" />
-            <rect height="14" rx="1" width="14" x="120" y="56" />
-            <rect height="14" rx="1" width="14" x="104" y="56" />
-            <rect height="14" rx="1" width="14" x="152" y="152" />
-            <rect height="14" rx="1" width="14" x="168" y="168" />
-            <rect height="14" rx="1" width="14" x="184" y="184" />
+            <PixelRects pixels="88,56 72,72 56,88 56,104 56,120 72,136 88,152 104,152 120,152 136,136 152,120 152,104 152,88 136,72 120,56 104,56 152,152 168,168 184,184" />
           </svg>
           <SearchDialogInput />
           <SearchDialogClose>

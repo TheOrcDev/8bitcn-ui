@@ -1,6 +1,7 @@
 ---
 title: Date Picker
 description: Displays an 8-bit date picker component.
+card: Date selection interface
 ---
 
 import CopyCommandButton from "@/components/copy-command-button";
@@ -8,22 +9,9 @@ import ComponentPreview from "@/components/component-preview";
 import InstallationCommands from "@/components/installation-commands";
 import { DatePicker } from "@/components/examples/date-picker";
 
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/date-picker"
-    command="pnpm dlx shadcn@latest add @8bitcn/date-picker"
-  />
-</div>
-
 <ComponentPreview title="8-bit Date Picker component" name="date-picker">
   <DatePicker />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="date-picker" />
 
 ## Usage
 

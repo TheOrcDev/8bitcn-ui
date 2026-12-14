@@ -1,19 +1,10 @@
 ---
 title: Quest Log
 description: Displays an 8-bit mission and task tracking system.
+card: Mission and task tracking system
 ---
 
 import { QuestLog } from "@/components/ui/8bit/blocks/quest-log";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/quest-log"
-    command="pnpm dlx shadcn@latest add @8bitcn/quest-log"
-  />
-</div>
 
 <ComponentPreview title="8-bit Quest Log block" name="quest-log">
   <QuestLog
@@ -58,12 +49,6 @@ import ComponentPreview from "@/components/component-preview";
     className="w-full max-w-[500px]"
   />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="quest-log" />
 
 ## Usage
 

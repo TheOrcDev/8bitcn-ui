@@ -1,29 +1,15 @@
 ---
 title: Combo Box
 description: Displays an 8-bit combo box component.
+imports: top
+card: Searchable select inputs
 ---
 
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
 import { ComboBoxExample } from "@/components/examples/combobox";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/combo-box"
-    command="pnpm dlx shadcn@latest add @8bitcn/combo-box"
-  />
-</div>
 
 <ComponentPreview title="8-bit Combo Box component" name="combo-box">
   <ComboBoxExample />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="combo-box" />
 
 ## Usage
 

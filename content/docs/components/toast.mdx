@@ -1,19 +1,11 @@
 ---
 title: Toast
 description: Displays an 8-bit toast component.
+imports: top
+card: Brief notification messages
 ---
 
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
 import { ToastExample } from "@/components/examples/toast";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/toast"
-    command="pnpm dlx shadcn@latest add @8bitcn/toast"
-  />
-</div>
 
 <ComponentPreview title="8-bit Toast component" name="toast">
   <ToastExample />
@@ -42,7 +34,7 @@ export default function RootLayout({ children }) {
 }
 ```
 
-The Radix UI version uses Sonner: pick **Radix UI** on the install command above, or run `pnpm dlx shadcn@latest add @8bitcn/radix/toast`. It still needs Sonner's `Toaster` in your layout.
+The deprecated Radix UI version (scheduled for removal in the release after next) uses Sonner: pick **Radix UI** on the install command above, or run `pnpm dlx shadcn@latest add @8bitcn/radix/toast`. It still needs Sonner's `Toaster` in your layout.
 
 ## Usage
 

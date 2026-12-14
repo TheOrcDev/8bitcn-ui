@@ -2,6 +2,13 @@
 
 ## Unreleased (minor)
 
+### Deprecated: Radix UI registry versions
+
+8bitcn's 43 Radix UI registry items (`@8bitcn/radix/<name>` and the `@8bitcn/legacy-<name>` alias) are deprecated. They stay available for one release cycle and will be removed in the release after next, after which `@8bitcn/<name>` (UI SDK) will be the only registry variant.
+
+- **Already-installed files keep working.** 8bitcn copies component files into your repository, and upstream Radix UI (`radix-ui` and the `@radix-ui/react-*` packages the Radix UI items use) is not deprecated. Only 8bitcn's Radix registry items are being retired.
+- **Migration guide:** see `/docs/migration-ui-sdk` for the per-component prop differences, state selectors, and React 19 + `@layer ui-sdk` setup.
+
 ### Pixel borders drawn with CSS
 
 Button, Alert and the Carousel step buttons now draw their pixel borders with CSS on the component itself, no longer with extra elements. It looks the same: a screenshot diff (`node scripts/pixel-border-diff/run.mjs`) compares every variant, size, theme, light and dark mode, phone and desktop width, at 1× and 2× pixel density, and every pixel matches. Fewer DOM nodes makes pages with many buttons mount and update faster: a Button is 1 element instead of 15.

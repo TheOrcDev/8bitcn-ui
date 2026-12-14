@@ -1,29 +1,16 @@
 ---
 title: Calendar Block
 description: Displays an 8-bit calendar block for date selection.
+registry: calendar
+imports: top
+card: "Simple Calendar | Basic date selection calendar"
 ---
 
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
 import { CalendarExample } from "@/components/examples/calendar";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/calendar"
-    command="pnpm dlx shadcn@latest add @8bitcn/calendar"
-  />
-</div>
 
 <ComponentPreview title="8-bit Calendar block" name="calendar">
   <CalendarExample />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="calendar" />
 
 ## Usage
 

@@ -1,19 +1,4 @@
 import { Separator as UiSeparator } from "@ui-sdk/react/separator";
-
-/**
- * 8bitcn separator. Usage (the install printed it too):
- *
- * import { Separator } from "@/components/ui/8bit/separator";
- *
- * <p>Quests</p>
- * <Separator className="my-4" />
- * <p>Inventory</p>
- *
- * - orientation: horizontal (default) | vertical; a vertical one fills its parent's height, so the parent needs one.
- * - decorative defaults to true (no role). Pass decorative={false} for a semantic separator (role separator).
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/separator)
- */
-
 import type { ComponentProps, ReactNode } from "react";
 
 import { asChildProps } from "@/components/ui/8bit/lib/compat";

@@ -178,6 +178,5 @@ overlay).
 | File | Owner | Purpose |
 | --- | --- | --- |
 | `<item>.behaviors.ts` | The worker for that item | The behaviors. |
-| `<item>.registry.json` | The worker for that item | The item's `registry.json` change, applied by the integrator. See `docs/ui-sdk-worker-guide.md`. |
 | `coverage-allowlist.json` | Integrator | Items without behaviors yet. It only shrinks; the integrator prunes it when a batch merges (`pnpm behaviors:coverage --strict`). |
 | `index.ts` | Generated, git-ignored | Name → lazy import map. Rebuilt by `pnpm dev`, `pnpm build`, `pnpm test` and `pnpm install`. |

@@ -13,6 +13,7 @@ import {
   sourceItemName,
 } from "@/lib/registry-variants";
 import { styleSafeItem } from "@/lib/style-safe-item";
+import { withUsageHeader } from "@/lib/usage-header";
 
 const readRegistry = async (): Promise<Registry> => {
   const registryPath = join(process.cwd(), "registry.json");
@@ -24,7 +25,8 @@ const readRegistry = async (): Promise<Registry> => {
  * One registry item with its files' contents, as the shadcn CLI expects, or
  * `null` when registry.json has no such item. `radix/<name>` serves the
  * item's Radix UI version (`legacy-<name>`), with its own Radix shadcn parts
- * so it installs in any shadcn style. Every item then gets the fixes in
+ * so it installs in any shadcn style. 8bit component files get their usage
+ * header (lib/usage-header.ts). Every item then gets the fixes in
  * lib/style-safe-item.ts for the same reason, and so its `registry:file`
  * files work with any import alias.
  */
@@ -48,7 +50,7 @@ export const buildPackage = async (packageName: string) => {
 
       return {
         ...file,
-        content,
+        content: withUsageHeader(file.path, content),
       };
     })
   );

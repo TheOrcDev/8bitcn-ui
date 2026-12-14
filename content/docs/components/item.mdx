@@ -1,6 +1,7 @@
 ---
 title: Item
 description: An 8-bit item row for lists, menus, and settings with a title, description, and actions.
+card: Inventory item slots
 ---
 
 import { Button } from "@/components/ui/8bit/button";
@@ -13,16 +14,6 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/components/ui/8bit/item";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/item"
-    command="pnpm dlx shadcn@latest add @8bitcn/item"
-  />
-</div>
 
 <ComponentPreview title="8-bit Item component" name="item">
   <ItemGroup>
@@ -57,12 +48,6 @@ import ComponentPreview from "@/components/component-preview";
     </Item>
   </ItemGroup>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="item" />
 
 ## Usage
 

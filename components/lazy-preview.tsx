@@ -6,9 +6,9 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 
+import { KEEP_SERVER_HTML, useIsHydrating } from "@/hooks/use-server-html";
 import { type PreviewModule, previewLoaders } from "@/previews";
 
 // The stage of a ComponentPreview whose body (previews/<id>.js) loads on
@@ -96,20 +96,6 @@ export function loadPreview(id: string): Promise<void> {
   entry.load();
   return entry.ready;
 }
-
-const subscribe = () => () => undefined;
-
-/** True while React hydrates server HTML, false in a client render. */
-function useIsHydrating() {
-  return useSyncExternalStore(
-    subscribe,
-    () => false,
-    () => true
-  );
-}
-
-// The same object every render, so React leaves the server HTML alone.
-const KEEP_SERVER_HTML = { __html: "" };
 
 interface LazyStageProps
   extends Omit<

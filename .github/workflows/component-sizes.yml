@@ -8,6 +8,7 @@ on:
       - "pnpm-lock.yaml"
       - "scripts/component-size*"
       - ".github/workflows/component-sizes.yml"
+      - ".github/actions/setup/**"
   workflow_dispatch:
 
 concurrency:
@@ -17,9 +18,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  NODE_VERSION: 24
-
 jobs:
   sizes:
     name: Component client JS budgets
@@ -27,12 +25,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       # The table also goes to the job summary; `shell: bash` sets pipefail, so
       # an over-budget exit still fails the step.
       - name: Every component within its gzip budget

@@ -1,24 +1,4 @@
 "use client";
-
-/**
- * 8bitcn sheet. Usage (the install printed it too):
- *
- * import { Sheet, SheetTrigger, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/8bit/sheet";
- * import { Button } from "@/components/ui/8bit/button";
- *
- * <Sheet open={open} onOpenChange={setOpen}>
- *   <SheetTrigger asChild><Button>Open menu</Button></SheetTrigger>
- *   <SheetContent side="left">
- *     <SheetHeader><SheetTitle>Menu</SheetTitle><SheetDescription>Pick a destination.</SheetDescription></SheetHeader>
- *     <SheetFooter><SheetClose asChild><Button>Close</Button></SheetClose></SheetFooter>
- *   </SheetContent>
- * </Sheet>
- *
- * - open/defaultOpen/onOpenChange(open) and modal. side="top" | "right" | "bottom" | "left" goes on SheetContent (default right) or on Sheet.
- * - SheetContent has its own backdrop and a close button labelled "Close"; SheetClose adds another.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/sheet)
- */
-
 import {
   DrawerBackdrop as UiDrawerBackdrop,
   DrawerClose as UiDrawerClose,

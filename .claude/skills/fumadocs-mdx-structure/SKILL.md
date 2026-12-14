@@ -13,31 +13,31 @@ Create well-structured MDX documentation files for 8-bit components following th
 ---
 title: Component Name
 description: Brief description of the 8-bit component.
+card: Short card blurb for the index grid
 ---
 ```
 
+Internal frontmatter keys (stripped automatically from Copy Page and `/llms-full.txt`):
+- `card` — **required** for every non-excluded leaf under a `<BlockGrid>` directory (`Blurb`, `Custom Title | Blurb`, or `xs:Blurb` for `text-xs`). Missing `card:` throws loudly at build/test time.
+- `registry` — optional; set when the `@8bitcn/<name>` package differs from the file slug.
+- `install: false` — optional; suppress auto-injected `## Installation` on a page with `## Usage`.
+- `imports: top` — optional; place injected boilerplate imports before page imports.
+
+### Auto-Injected Boilerplate (`lib/expand-doc-source.ts`)
+
+Do **not** hand-write the boilerplate copy header, `## Installation` section, or imports for `CopyCommandButton`, `InstallationCommands`, and `ComponentPreview` on standard leaf pages under `content/docs/components/` or `content/docs/blocks/`. `source.config.ts` (`expandLeafBody`) injects them at build time, and Copy Page / `/llms-full.txt` / behavior e2e scanners call `expandDocSource()` to materialize them:
+- Copy-command `<CopyCommandButton>` wrapper is injected after the top import block.
+- `## Installation` + `<InstallationCommands packageName="..." />` is injected before `## Usage` (unless `install: false`).
+- `CopyCommandButton`, `InstallationCommands`, and `ComponentPreview` imports are injected automatically.
+
+Only write these blocks inline when a page needs custom layout (e.g., an extra action link next to `CopyCommandButton` or a non-standard `## Installation` placement).
+
 ### Import Pattern
 
-All documentation files require these imports:
+Only import the component(s) and helpers actually rendered in previews:
 
 ```mdx
 import { ComponentName } from "@/components/ui/8bit/component-name";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-```
-
-### Copy Command Button
-
-Place immediately after frontmatter:
-
-```mdx
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/component-name"
-    command="pnpm dlx shadcn@latest add @8bitcn/component-name"
-  />
-</div>
 ```
 
 ### Component Preview
@@ -50,17 +50,9 @@ Wrap component examples:
 </ComponentPreview>
 ```
 
-### Installation Section
-
-```mdx
-## Installation
-
----
-
-<InstallationCommands packageName="component-name" />
-```
-
 ### Usage Section
+
+Place `## Usage` after the previews; `## Installation` is inserted automatically right above it:
 
 ```mdx
 ## Usage
@@ -76,35 +68,25 @@ import { ComponentName } from "@/components/ui/8bit/component-name"
 ```
 ```
 
+### Index Pages (`<BlockGrid>` and `<CategoryShowcase>`)
+
+- Card-grid index pages use `<BlockGrid dir="..." [slugs="..."] [exclude="..."] [format="default|inline|multiline"] />`, reading `card:` frontmatter from naturally sorted leaf pages.
+- Live-preview category index pages use `<CategoryShowcase dir="..." [slugs="..."] [importOrder="..."] />`, reusing each leaf's `#0` preview module (`previewId`) instead of duplicating preview JSX. Pass `importOrder` only if raw markdown import order must differ from display order.
+
 ### Complete Example
 
 ```mdx
 ---
 title: Button
 description: Displays an 8-bit button component.
+card: Clickable buttons with pixel borders
 ---
 
 import { Button } from "@/components/ui/8bit/button";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/button"
-    command="pnpm dlx shadcn@latest add @8bitcn/button"
-  />
-</div>
 
 <ComponentPreview title="8-bit button component" name="button">
   <Button>Button</Button>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="button" />
 
 ## Usage
 
@@ -121,9 +103,9 @@ import { Button } from "@/components/ui/8bit/button"
 
 ### Key Principles
 
-1. **Frontmatter required** - title and description are mandatory
-2. **Import order** - Component → utilities → UI components
-3. **Copy button** - Place before ComponentPreview
+1. **Frontmatter required** - `title`, `description`, and `card` (for indexed leaf pages) are mandatory
+2. **Minimal imports** - Import only previewed components; `CopyCommandButton`, `InstallationCommands`, and `ComponentPreview` are auto-injected
+3. **No boilerplate duplication** - Let `expandDocSource` inject the copy-command header and `## Installation`
 4. **ComponentPreview** - Use for all component examples
 5. **Code blocks** - Use ```tsx for TypeScript examples
 6. **Section separators** - Use `---` after headings

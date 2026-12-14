@@ -1,20 +1,4 @@
 "use client";
-
-/**
- * 8bitcn collapsible. Usage (the install printed it too):
- *
- * import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/8bit/collapsible";
- * import { Button } from "@/components/ui/8bit/button";
- *
- * <Collapsible open={open} onOpenChange={setOpen}>
- *   <CollapsibleTrigger asChild><Button>Toggle inventory</Button></CollapsibleTrigger>
- *   <CollapsibleContent>Potion x3, Sword x1</CollapsibleContent>
- * </Collapsible>
- *
- * - open/defaultOpen/onOpenChange(open) and disabled. A closed CollapsibleContent unmounts unless keepMounted (or forceMount).
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/collapsible)
- */
-
 import {
   CollapsiblePanel as UiCollapsiblePanel,
   CollapsibleTrigger as UiCollapsibleTrigger,

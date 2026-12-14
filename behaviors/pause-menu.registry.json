@@ -1,5 +1,0 @@
-{
-  "item": "pause-menu",
-  "addDependencies": ["lucide-react"],
-  "removeRegistryDependencies": ["button"]
-}

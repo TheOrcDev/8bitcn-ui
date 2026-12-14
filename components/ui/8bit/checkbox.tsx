@@ -1,18 +1,4 @@
 "use client";
-
-/**
- * 8bitcn checkbox. Usage (the install printed it too):
- *
- * import { Checkbox } from "@/components/ui/8bit/checkbox";
- * import { Label } from "@/components/ui/8bit/label";
- *
- * <Checkbox id="terms" checked={accepted} onCheckedChange={(checked) => setAccepted(checked === true)} />
- * <Label htmlFor="terms">I accept the terms</Label>
- *
- * - checked: true | false | "indeterminate". Also defaultChecked, disabled, required, name, value.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/checkbox)
- */
-
 import {
   CheckboxIndicator,
   Checkbox as UiCheckbox,

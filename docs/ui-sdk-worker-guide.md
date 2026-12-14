@@ -43,7 +43,7 @@ pnpm exec playwright install chromium
 
 The pilot items are the reference rebases to copy from: `button`, `switch`,
 `slider`, `dialog`, `select` and the `audio-settings` block, each with its
-behaviors file and registry patch in `behaviors/`.
+behaviors file in `behaviors/` and its `registry.json` entry.
 
 ## 2. Which files you may touch
 
@@ -55,14 +55,13 @@ You own a closed set of files: only the items assigned to you.
 | Its Radix copy (components only) | `components/ui/8bit/legacy/<name>.tsx` |
 | Its custom primitive, if any | `components/ui/8bit/primitives/<name>.ts` |
 | Its behaviors | `behaviors/<name>.behaviors.ts` |
-| Its registry patch | `behaviors/<name>.registry.json` |
 | Its docs page, **preview labels only** | `content/docs/components/<name>.mdx` or `content/docs/blocks/**/<name>.mdx` |
 | Its existing unit tests | `components/ui/8bit/**/<name>.test.tsx` |
 
 **Never edit these. They belong to the integrator** (ask in your report
 instead):
 
-- `registry.json` (write a patch file, see step 6)
+- `registry.json` (describe the change in your report, see step 6)
 - `package.json`, `pnpm-lock.yaml` (every dependency was added in Phase 0;
   if you need another one, ask)
 - `components/component-preview.tsx`, `components/behaviors/*`
@@ -241,105 +240,65 @@ Select preview with only `placeholder="Theme"` got
 Change nothing else in the MDX. The ▶ Test button appears on its own: no MDX
 edit is needed for it.
 
-## 6. Write the behaviors and the registry patch
+## 6. Write the behaviors and the registry entry
 
 Write `behaviors/<name>.behaviors.ts` following `behaviors/README.md`. Aim
 for the behaviors the plan lists for your item: the happy path, one refusal,
 and closing or resetting.
 
-Then describe your `registry.json` change in `behaviors/<name>.registry.json`.
-The integrator applies every patch with `pnpm registry:patch` in one commit
-per batch. A rebased component's patch usually looks like this:
+Then describe your item's change to `registry.json` in your report; the
+integrator edits `registry.json` directly. Each item must have:
 
-```json
-{
-  "item": "dialog",
-  "addDependencies": [
-    "@ui-sdk/react@0.1.0-beta.24",
-    "@ui-sdk/core@0.1.0-beta.24",
-    "class-variance-authority"
-  ],
-  "removeRegistryDependencies": ["dialog"],
-  "addFiles": [
-    {
-      "path": "components/ui/8bit/lib/compat.ts",
-      "type": "registry:lib",
-      "target": "components/ui/8bit/lib/compat.ts"
-    }
-  ],
-  "legacy": true
-}
-```
-
-The per-item rule:
-
-1. **Automatic, don't hand-write unless you want it explicit:**
-   `pnpm registry:patch` adds `@ui-sdk/react` and `@ui-sdk/core` at the
-   pinned version and the layer `css` (rule 5) to **every** item whose shipped
-   files import UI SDK, and every 8bit file a shipped file imports,
+1. **Every file it ships**, including every 8bit file a shipped file imports,
    transitively: other 8bit components, `lib/*`, `primitives/*` and
-   stylesheets (`styles/retro.css`), by `@/` alias or relative path, side-effect
-   imports included (victory-screen ships `item.tsx`, which imports
-   `./separator`). It also adds every npm package a shipped file imports that
-   the item doesn't list yet (faq1 ships `accordion.tsx`, which imports
-   `lucide-react`); `lib/registry-imports.test.ts` fails if a served item
-   misses a package or a file. That includes items that only bundle a copy of a rebased
-   file (combo-box ships `8bit/button.tsx`). A `legacy-<name>` patch that
-   swaps a file for its `legacy/` copy (same `target`) is respected, and the
-   layer `css` is dropped once no shipped file imports UI SDK. Legacy items
-   whose Radix file imports another rebased 8bit file need a patch pointing
-   at that file's `legacy/` copy too (see `legacy-health-bar` and
-   `legacy-item`).
-2. `addDependencies`: only to pin a version (`@tanstack/react-table@^8.21.3`);
-   the script adds imported packages by name itself.
-   `removeDependencies`: the `@radix-ui/*` (or `vaul`, `sonner`, `cmdk`,
-   `embla-carousel-react`, `react-day-picker`, `react-resizable-panels`)
-   packages the item no longer imports.
-3. `removeRegistryDependencies`: the shadcn item the wrapper no longer
-   imports (`"dialog"`). Keep ones still imported (8bit `card` and `label`
-   wrap shadcn's until B4 and B1 rebase them).
-4. Components with `components/ui/8bit/<name>.tsx`: `"legacy": true` (with the
-   Radix copy in `components/ui/8bit/legacy/<name>.tsx`). Don't set `docs`:
-   the script writes it from `docs/agent-guide/usage.json` (rule 6). Items
-   without their own 8bit file (date-picker, combo-box, theme-selector,
-   retro-mode-switcher, profile-card) and blocks get no legacy item.
-5. **The layer `css`, automatic**: every UI SDK item gets
+   stylesheets (`styles/retro.css`), by `@/` alias or relative path,
+   side-effect imports included (victory-screen ships `item.tsx`, which
+   imports `./separator`). That includes items that only bundle a copy of a
+   rebased file (combo-box ships `8bit/button.tsx`).
+2. **Every npm package a shipped file imports** in `dependencies` (faq1 ships
+   `accordion.tsx`, which imports `lucide-react`), with a version only to pin
+   one (`@tanstack/react-table@^8.21.3`). Drop the `@radix-ui/*` (or `vaul`,
+   `sonner`, `cmdk`, `embla-carousel-react`, `react-day-picker`,
+   `react-resizable-panels`) packages no shipped file imports any more, and
+   the shadcn `registryDependencies` the wrapper no longer imports
+   (`"dialog"`).
+3. **UI SDK setup**, when a shipped file imports UI SDK: `@ui-sdk/react` and
+   `@ui-sdk/core` at the version in `package.json`, and
    `"css": { "@layer ui-sdk": {}, "@import \"@ui-sdk/core/layer.css\"": {} }`.
    The shadcn CLI writes the `@import` *below* `@import "tailwindcss"`, but it
    prepends `@layer ui-sdk;` to the file, which declares the layer before
-   Tailwind's, so its popover reset still loses to your classes. Nobody adds
-   the line by hand.
-6. **Usage for agents, automatic**: `docs/agent-guide/usage.json` holds one
-   short example and a few notes per component. `pnpm registry:patch` writes
-   them as the header comment at the top of `components/ui/8bit/<name>.tsx`
-   (with the import line and the other exports, read from the file), as the
-   item's `docs` (printed after install), and ships
-   `docs/agent-guide/AGENTS.md` as `components/ui/8bit/AGENTS.md` with every
-   item that installs a headed file. Change a component's API, change its
-   entry; `pnpm registry:patch --check` fails on a stale header.
+   Tailwind's, so its popover reset still loses to your classes.
+4. **A Radix UI version**, for components with
+   `components/ui/8bit/<name>.tsx`: a `legacy-<name>` item copied from the
+   Radix-era item, titled "(Radix UI)", that ships
+   `components/ui/8bit/legacy/<name>.tsx` with `target`
+   `components/ui/8bit/<name>.tsx`. Its Radix file that imports another
+   rebased 8bit file ships that file's `legacy/` copy too (see
+   `legacy-health-bar` and `legacy-item`). Items without their own 8bit file
+   (date-picker, combo-box, theme-selector, retro-mode-switcher,
+   profile-card) and blocks get no legacy item.
+5. **Usage for agents**: `docs/agent-guide/usage.json` holds one short
+   example and a few notes per component. The item's `docs` is that example
+   on one line (printed after install), and every item that installs a
+   listed component also ships `docs/agent-guide/AGENTS.md` as
+   `components/ui/8bit/AGENTS.md`. The header comment an installed component
+   file starts with is added when the registry serves it (`lib/package.ts`).
+   Change a component's API, change its entry. Any other item that ships
+   `retro.css` carries the font note in `docs`.
 
-| Key | Effect |
-| --- | --- |
-| `item` | Registry name. Must match the file name. |
-| `set` | Object merged over the item: `title`, `description`, `css`, `cssVars`, `meta`, … |
-| `addDependencies` / `removeDependencies` | npm deps (`name@version`); an add replaces the same package's old version. |
-| `addDevDependencies` | npm dev deps. |
-| `addRegistryDependencies` / `removeRegistryDependencies` | shadcn registry deps, such as dropping the shadcn `"dialog"`. |
-| `addFiles` / `removeFiles` | `{ path, type, target }` entries to add; paths to remove. |
-| `legacy` | `true` creates `legacy-<name>` from the item as it is before the patch, pointing at `components/ui/8bit/legacy/<name>.tsx`. Components only. |
+`lib/registry-data.test.ts` and `lib/registry-imports.test.ts` fail when an
+item breaks one of these.
 
 ### How the Radix UI version is served
 
 `legacy-<name>` in `registry.json` is the Radix UI version. Nothing else to
 write: the registry serves it two ways, built at request time by
-`lib/package.ts`, so `pnpm registry:patch` can't undo either.
+`lib/package.ts`.
 
 - `pnpm dlx shadcn@latest add @8bitcn/radix/<name>` fetches
   `/r/radix/<name>.json` through the default `@8bitcn` URL template, with no
   `components.json` setup. `@8bitcn/legacy-<name>` serves the same item.
-- The served item says "Radix UI", not "legacy", and points the UI SDK
-  item's `docs` sentence at `@8bitcn/radix/<name>`
-  (`lib/registry-variants.ts`).
+- `/r/radix/<name>.json` serves it under that name (`lib/registry-variants.ts`).
 - It ships its own Radix shadcn parts at `components/ui/8bit/radix/<part>.tsx`
   and rewrites the Radix copy's `@/components/ui/<part>` (or `../<part>`)
   imports to them, with every file as `registry:file`
@@ -377,12 +336,6 @@ with any import alias:
 - Never ship a shadcn part (`components/ui/<name>.tsx`) that the item also
   lists in `registryDependencies`: it overwrites the project's own part, in
   the wrong style.
-
-Check your patch locally without committing the result:
-
-```sh
-pnpm registry:patch <name> && git diff registry.json && git checkout registry.json
-```
 
 ## 7. Verify
 

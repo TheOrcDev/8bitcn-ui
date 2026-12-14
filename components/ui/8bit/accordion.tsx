@@ -1,22 +1,4 @@
 "use client";
-
-/**
- * 8bitcn accordion. Usage (the install printed it too):
- *
- * import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/8bit/accordion";
- *
- * <Accordion type="single" collapsible value={open} onValueChange={setOpen}>
- *   <AccordionItem value="rules">
- *     <AccordionTrigger>Game rules</AccordionTrigger>
- *     <AccordionContent>Three lives, no continues.</AccordionContent>
- *   </AccordionItem>
- * </Accordion>
- *
- * - type="single": value/onValueChange(value: string), "" when all are closed; collapsible (lets the open item close) defaults to false. type="multiple": string[]. defaultValue and disabled work too.
- * - Without type it is UI SDK style: values are string[], set multiple. A closed AccordionContent unmounts unless keepMounted (or forceMount).
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/accordion)
- */
-
 import {
   AccordionHeader as UiAccordionHeader,
   AccordionItem as UiAccordionItem,

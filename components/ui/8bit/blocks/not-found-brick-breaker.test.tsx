@@ -11,8 +11,25 @@ import { type ComponentProps, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NotFoundBrickBreaker } from "@/components/ui/8bit/blocks/not-found-brick-breaker";
+import {
+  createCanvasContext,
+  mockRect,
+  type RafHarness,
+  stubCanvasContext,
+  stubMatchMedia,
+  stubRaf,
+} from "@/lib/test-fixtures/dom";
 
 const ERROR_HEADING_PATTERN = /ERROR 404\s*BREAK OUT OF HERE/;
+const PALETTE_TOKENS = [
+  "--accent",
+  "--background",
+  "--border",
+  "--foreground",
+  "--muted",
+  "--primary",
+  "--secondary",
+] as const;
 
 vi.mock("next/link", () => ({
   default: ({ children, ...props }: ComponentProps<"a">) => (
@@ -20,60 +37,46 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-function createCanvasContext(): CanvasRenderingContext2D {
-  return {
-    arc: vi.fn(),
-    beginPath: vi.fn(),
-    clearRect: vi.fn(),
-    fill: vi.fn(),
-    fillRect: vi.fn(),
-    imageSmoothingEnabled: true,
-    lineWidth: 1,
-    restore: vi.fn(),
-    save: vi.fn(),
-    setTransform: vi.fn(),
-    strokeRect: vi.fn(),
-  } as unknown as CanvasRenderingContext2D;
-}
-
 let canvasContext: CanvasRenderingContext2D;
-let frameCallbacks: Map<number, FrameRequestCallback>;
-let nextFrameId: number;
+let raf: RafHarness;
 
-function runNextFrame(timestamp: number): void {
-  const nextFrame = frameCallbacks.entries().next().value as
-    | [number, FrameRequestCallback]
-    | undefined;
-  if (!nextFrame) {
-    throw new Error("Expected a scheduled animation frame");
+const btn = (name: string) => screen.getByRole("button", { name });
+const paletteOf = (prefix: string) =>
+  Object.fromEntries(PALETTE_TOKENS.map((t) => [t, `${prefix}-${t.slice(2)}`]));
+
+function mountGame(mode: "idle" | "ready" | "playing" = "idle") {
+  const view = render(<NotFoundBrickBreaker />);
+  const playfield = screen.getByTestId("brick-breaker-playfield");
+  if (mode !== "idle") {
+    fireEvent.click(btn("START GAME"));
   }
-
-  frameCallbacks.delete(nextFrame[0]);
-  nextFrame[1](timestamp);
+  if (mode === "playing") {
+    fireEvent.click(btn("LAUNCH"));
+  }
+  return { playfield, view };
 }
+
+const movePointer = (el: Element, clientX: number, pointerId = 1) =>
+  fireEvent.pointerMove(el, { clientX, pointerId, pointerType: "mouse" });
+
+function stepTwoFrames() {
+  raf.runNextFrame(0);
+  raf.runNextFrame(50);
+}
+
+const lastPaddleX = () =>
+  vi
+    .mocked(canvasContext.fillRect)
+    .mock.calls.filter((c) => c[2] === 72 && c[3] === 8)
+    .at(-1)?.[0];
+
+const lastBallX = () =>
+  Number(vi.mocked(canvasContext.arc).mock.calls.at(-1)?.[0] ?? 240);
 
 beforeEach(() => {
   canvasContext = createCanvasContext();
-  frameCallbacks = new Map();
-  nextFrameId = 0;
-  Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-    configurable: true,
-    value: vi.fn(() => canvasContext),
-  });
-  vi.stubGlobal(
-    "requestAnimationFrame",
-    vi.fn((callback: FrameRequestCallback) => {
-      nextFrameId += 1;
-      frameCallbacks.set(nextFrameId, callback);
-      return nextFrameId;
-    })
-  );
-  vi.stubGlobal(
-    "cancelAnimationFrame",
-    vi.fn((frameId: number) => {
-      frameCallbacks.delete(frameId);
-    })
-  );
+  stubCanvasContext(canvasContext);
+  raf = stubRaf();
 });
 
 afterEach(() => {
@@ -84,62 +87,43 @@ afterEach(() => {
 
 describe("NotFoundBrickBreaker", () => {
   it("paints from the playfield palette instead of document-level colors", () => {
-    const rootPalette: Readonly<Record<string, string>> = {
-      "--accent": "root-accent",
-      "--background": "root-background",
-      "--border": "root-border",
-      "--foreground": "root-foreground",
-      "--muted": "root-muted",
-      "--primary": "root-primary",
-      "--secondary": "root-secondary",
-    };
-    const playfieldPalette: Readonly<Record<string, string>> = {
-      "--accent": "playfield-accent",
-      "--background": "playfield-background",
-      "--border": "playfield-border",
-      "--foreground": "playfield-foreground",
-      "--muted": "playfield-muted",
-      "--primary": "playfield-primary",
-      "--secondary": "playfield-secondary",
-    };
-    const paintedRects: Array<{ fillStyle: string }> = [];
+    const rootPalette = paletteOf("root");
+    const playfieldPalette = paletteOf("playfield");
+    const paintedRects: string[] = [];
 
-    vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el) => {
       const palette =
-        element instanceof HTMLCanvasElement ? playfieldPalette : rootPalette;
-
+        el instanceof HTMLCanvasElement ? playfieldPalette : rootPalette;
       return {
         getPropertyValue: (token: string) => palette[token] ?? "",
       } as CSSStyleDeclaration;
     });
     vi.mocked(canvasContext.fillRect).mockImplementation(() => {
-      paintedRects.push({ fillStyle: String(canvasContext.fillStyle) });
+      paintedRects.push(String(canvasContext.fillStyle));
     });
 
     render(<NotFoundBrickBreaker />);
 
-    expect(paintedRects[0]?.fillStyle).toBe("playfield-background");
-    expect(
-      paintedRects.some(({ fillStyle }) => fillStyle === "root-background")
-    ).toBe(false);
+    expect(paintedRects[0]).toBe("playfield-background");
+    expect(paintedRects.includes("root-background")).toBe(false);
   });
 
   it("renders the complete non-canvas 404 experience before play", () => {
-    const view = render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
+    const { playfield, view } = mountGame();
 
     expect(
-      screen.getByRole("heading", {
-        level: 1,
-        name: ERROR_HEADING_PATTERN,
-      })
+      screen.getByRole("heading", { level: 1, name: ERROR_HEADING_PATTERN })
     ).toBeTruthy();
-    expect(screen.getByText("ERROR 404")).toBeTruthy();
-    expect(screen.getByText("LOST ROUTE")).toBeTruthy();
-    expect(screen.getByText("SCORE 000")).toBeTruthy();
-    expect(screen.getByText("LIVES 3")).toBeTruthy();
-    expect(screen.getByText("WAITING")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "START GAME" })).toBeTruthy();
+    for (const text of [
+      "ERROR 404",
+      "LOST ROUTE",
+      "SCORE 000",
+      "LIVES 3",
+      "WAITING",
+    ]) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
+    expect(btn("START GAME")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "RETURN HOME" }).getAttribute("href")
     ).toBe("/");
@@ -152,50 +136,44 @@ describe("NotFoundBrickBreaker", () => {
   it("focuses the playfield on start and scopes keyboard handling to it", () => {
     const outsideInput = document.createElement("input");
     document.body.append(outsideInput);
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
+    const { playfield } = mountGame();
 
     expect(fireEvent.keyDown(outsideInput, { key: "ArrowLeft" })).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
+    fireEvent.click(btn("START GAME"));
 
     expect(document.activeElement).toBe(playfield);
     expect(screen.getByText("READY")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "LAUNCH" })).toBeTruthy();
+    expect(btn("LAUNCH")).toBeTruthy();
   });
 
-  it("advances one pre-play phase per native playfield activation", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-
-    fireEvent.click(playfield);
+  it.each([
+    [
+      "native playfield activation",
+      async (el: HTMLElement) => {
+        fireEvent.click(el);
+      },
+    ],
+    [
+      "each Space activation",
+      async (el: HTMLElement) => {
+        const user = userEvent.setup();
+        el.focus();
+        await user.keyboard(" ");
+      },
+    ],
+  ])("advances one pre-play phase per %s", async (_label, trigger) => {
+    const { playfield } = mountGame();
+    await trigger(playfield);
     expect(screen.getByText("READY")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(0);
+    expect(raf.frames.size).toBe(0);
 
-    fireEvent.click(playfield);
+    await trigger(playfield);
     expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
-  });
-
-  it("advances exactly one phase for each Space activation", async () => {
-    const user = userEvent.setup();
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    playfield.focus();
-
-    await user.keyboard(" ");
-    expect(screen.getByText("READY")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(0);
-
-    await user.keyboard(" ");
-    expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
   });
 
   it("does not pause after a ready-state pointer launch clicks", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-
+    const { playfield } = mountGame("ready");
     fireEvent.pointerDown(playfield, {
       button: 0,
       clientX: 240,
@@ -203,19 +181,15 @@ describe("NotFoundBrickBreaker", () => {
       pointerType: "mouse",
     });
     expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
 
     fireEvent.click(playfield);
     expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
   });
 
   it("suppresses repeated phase actions without toggling twice", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    fireEvent.click(screen.getByRole("button", { name: "LAUNCH" }));
-
+    const { playfield } = mountGame("playing");
     expect(fireEvent.keyDown(playfield, { key: "p", repeat: true })).toBe(
       false
     );
@@ -223,17 +197,13 @@ describe("NotFoundBrickBreaker", () => {
   });
 
   it("leaves modified movement shortcuts to the browser", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    const modifiers = [
+    const { playfield } = mountGame("ready");
+    for (const modifier of [
       { altKey: true },
       { ctrlKey: true },
       { metaKey: true },
       { shiftKey: true },
-    ];
-
-    for (const modifier of modifiers) {
+    ]) {
       expect(
         fireEvent.keyDown(playfield, { key: "ArrowLeft", ...modifier })
       ).toBe(true);
@@ -244,154 +214,61 @@ describe("NotFoundBrickBreaker", () => {
   });
 
   it("starts one loop, pauses it, and resumes with a fresh frame", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
+    const { playfield } = mountGame("ready");
     fireEvent.keyDown(playfield, { key: " " });
-
     expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
 
     fireEvent.keyDown(playfield, { key: "p" });
     expect(screen.getByText("PAUSED")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(0);
+    expect(raf.frames.size).toBe(0);
 
     fireEvent.keyDown(playfield, { key: "p" });
     expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
   });
 
   it("maps pointer positions into logical board coordinates at any width", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    Object.defineProperty(playfield, "getBoundingClientRect", {
-      configurable: true,
-      value: () =>
-        ({
-          bottom: 260,
-          height: 160,
-          left: 100,
-          right: 340,
-          top: 100,
-          width: 240,
-          x: 100,
-          y: 100,
-        }) as DOMRect,
-    });
-
-    fireEvent.pointerMove(playfield, {
-      clientX: 220,
-      pointerId: 1,
-      pointerType: "mouse",
-    });
-    let paddleCalls = vi
-      .mocked(canvasContext.fillRect)
-      .mock.calls.filter((call) => call[2] === 72 && call[3] === 8);
-    expect(paddleCalls.at(-1)?.[0]).toBe(204);
-
-    Object.defineProperty(playfield, "getBoundingClientRect", {
-      configurable: true,
-      value: () =>
-        ({
-          bottom: 640,
-          height: 640,
-          left: 0,
-          right: 960,
-          top: 0,
-          width: 960,
-          x: 0,
-          y: 0,
-        }) as DOMRect,
-    });
-    fireEvent.pointerMove(playfield, {
-      clientX: 960,
-      pointerId: 1,
-      pointerType: "mouse",
-    });
-    paddleCalls = vi
-      .mocked(canvasContext.fillRect)
-      .mock.calls.filter((call) => call[2] === 72 && call[3] === 8);
-    expect(paddleCalls.at(-1)?.[0]).toBe(408);
+    const { playfield } = mountGame("ready");
+    for (const [[x, y, w, h], clientX, expectedX] of [
+      [[100, 100, 240, 160], 220, 204],
+      [[0, 0, 960, 640], 960, 408],
+    ] as const) {
+      mockRect(playfield, x, y, w, h);
+      movePointer(playfield, clientX);
+      expect(lastPaddleX()).toBe(expectedX);
+    }
   });
 
   it("clears uncaptured pointer hover when the pointer leaves", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    fireEvent.click(screen.getByRole("button", { name: "LAUNCH" }));
-    Object.defineProperty(playfield, "getBoundingClientRect", {
-      configurable: true,
-      value: () =>
-        ({
-          bottom: 320,
-          height: 320,
-          left: 0,
-          right: 480,
-          top: 0,
-          width: 480,
-          x: 0,
-          y: 0,
-        }) as DOMRect,
-    });
-    fireEvent.pointerMove(playfield, {
-      clientX: 0,
-      pointerId: 1,
-      pointerType: "mouse",
-    });
-    fireEvent.pointerLeave(playfield, {
-      pointerId: 1,
-      pointerType: "mouse",
-    });
+    const { playfield } = mountGame("playing");
+    mockRect(playfield, 0, 0, 480, 320);
+    movePointer(playfield, 0);
+    fireEvent.pointerLeave(playfield, { pointerId: 1, pointerType: "mouse" });
     vi.mocked(canvasContext.fillRect).mockClear();
 
-    runNextFrame(0);
-    runNextFrame(50);
-
-    const paddleCalls = vi
-      .mocked(canvasContext.fillRect)
-      .mock.calls.filter((call) => call[2] === 72 && call[3] === 8);
-    expect(paddleCalls.at(-1)?.[0]).toBe(204);
+    stepTwoFrames();
+    expect(lastPaddleX()).toBe(204);
   });
 
   it("starts, launches, and keeps captured thumb drag control", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    const capturedPointers = new Set<number>();
-    const setPointerCapture = vi.fn((pointerId: number) => {
-      capturedPointers.add(pointerId);
-    });
-    const releasePointerCapture = vi.fn((pointerId: number) => {
-      capturedPointers.delete(pointerId);
-    });
+    const { playfield } = mountGame();
+    const captured = new Set<number>();
+    const setPointerCapture = vi.fn((id: number) => captured.add(id));
+    const releasePointerCapture = vi.fn((id: number) => captured.delete(id));
+    mockRect(playfield, 0, 0, 480, 320);
     Object.defineProperties(playfield, {
-      getBoundingClientRect: {
-        configurable: true,
-        value: () =>
-          ({
-            bottom: 320,
-            height: 320,
-            left: 0,
-            right: 480,
-            top: 0,
-            width: 480,
-            x: 0,
-            y: 0,
-          }) as DOMRect,
-      },
       hasPointerCapture: {
         configurable: true,
-        value: (pointerId: number) => capturedPointers.has(pointerId),
+        value: (id: number) => captured.has(id),
       },
       releasePointerCapture: {
         configurable: true,
         value: releasePointerCapture,
       },
-      setPointerCapture: {
-        configurable: true,
-        value: setPointerCapture,
-      },
+      setPointerCapture: { configurable: true, value: setPointerCapture },
     });
+
     fireEvent.pointerDown(playfield, {
       button: 0,
       clientX: 0,
@@ -399,22 +276,15 @@ describe("NotFoundBrickBreaker", () => {
       pointerType: "touch",
     });
     expect(screen.getByText("PLAYING")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "PAUSE" })).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(btn("PAUSE")).toBeTruthy();
+    expect(raf.frames.size).toBe(1);
 
-    fireEvent.pointerLeave(playfield, {
-      pointerId: 7,
-      pointerType: "touch",
-    });
+    fireEvent.pointerLeave(playfield, { pointerId: 7, pointerType: "touch" });
     vi.mocked(canvasContext.fillRect).mockClear();
-    runNextFrame(0);
-    runNextFrame(50);
+    stepTwoFrames();
 
-    const paddleCalls = vi
-      .mocked(canvasContext.fillRect)
-      .mock.calls.filter((call) => call[2] === 72 && call[3] === 8);
     expect(setPointerCapture).toHaveBeenCalledWith(7);
-    expect(paddleCalls.at(-1)?.[0]).toBe(0);
+    expect(lastPaddleX()).toBe(0);
 
     fireEvent.pointerUp(playfield, {
       button: 0,
@@ -425,45 +295,19 @@ describe("NotFoundBrickBreaker", () => {
   });
 
   it("hands control from pointer hover to the keyboard immediately", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    fireEvent.click(screen.getByRole("button", { name: "LAUNCH" }));
-    Object.defineProperty(playfield, "getBoundingClientRect", {
-      configurable: true,
-      value: () =>
-        ({
-          bottom: 320,
-          height: 320,
-          left: 0,
-          right: 480,
-          top: 0,
-          width: 480,
-          x: 0,
-          y: 0,
-        }) as DOMRect,
-    });
-    fireEvent.pointerMove(playfield, {
-      clientX: 0,
-      pointerId: 1,
-      pointerType: "mouse",
-    });
+    const { playfield } = mountGame("playing");
+    mockRect(playfield, 0, 0, 480, 320);
+    movePointer(playfield, 0);
     vi.mocked(canvasContext.fillRect).mockClear();
 
     fireEvent.keyDown(playfield, { key: "ArrowRight" });
-    runNextFrame(0);
-    runNextFrame(50);
+    stepTwoFrames();
     fireEvent.keyUp(playfield, { key: "ArrowRight" });
-
-    const paddleCalls = vi
-      .mocked(canvasContext.fillRect)
-      .mock.calls.filter((call) => call[2] === 72 && call[3] === 8);
-    expect(paddleCalls.at(-1)?.[0]).toBeGreaterThan(204);
+    expect(lastPaddleX()).toBeGreaterThan(204);
   });
 
   it("does not render explicit direction buttons", () => {
     render(<NotFoundBrickBreaker />);
-
     expect(
       screen.queryByRole("button", { name: "Move paddle left" })
     ).toBeNull();
@@ -473,29 +317,19 @@ describe("NotFoundBrickBreaker", () => {
   });
 
   it("keeps held keyboard movement after removing direction buttons", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    fireEvent.click(screen.getByRole("button", { name: "LAUNCH" }));
+    const { playfield } = mountGame("playing");
     vi.mocked(canvasContext.fillRect).mockClear();
 
     fireEvent.keyDown(playfield, { key: "ArrowLeft" });
-    runNextFrame(0);
-    runNextFrame(50);
+    stepTwoFrames();
     fireEvent.keyUp(playfield, { key: "ArrowLeft" });
-    const paddleCalls = vi
-      .mocked(canvasContext.fillRect)
-      .mock.calls.filter((call) => call[2] === 72 && call[3] === 8);
-    const keyboardPaddleX = paddleCalls.at(-1)?.[0];
 
-    expect(keyboardPaddleX).toBeLessThan(204);
+    expect(lastPaddleX()).toBeLessThan(204);
     expect(document.activeElement).toBe(playfield);
   });
 
   it("pauses and clears the loop when the tab becomes hidden", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
+    const { playfield } = mountGame("ready");
     fireEvent.keyDown(playfield, { key: " " });
 
     Object.defineProperty(document, "visibilityState", {
@@ -505,7 +339,7 @@ describe("NotFoundBrickBreaker", () => {
     fireEvent(document, new Event("visibilitychange"));
 
     expect(screen.getByText("PAUSED")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(0);
+    expect(raf.frames.size).toBe(0);
     expect(
       screen.getByText("Game paused because this tab is hidden.")
     ).toBeTruthy();
@@ -526,15 +360,11 @@ describe("NotFoundBrickBreaker", () => {
     const firstGame = screen.getByTestId("first-game");
     const secondGame = screen.getByTestId("second-game");
 
-    fireEvent.click(
-      within(firstGame).getByRole("button", { name: "START GAME" })
-    );
-    fireEvent.click(
-      within(secondGame).getByRole("button", { name: "START GAME" })
-    );
-    fireEvent.click(within(firstGame).getByRole("button", { name: "LAUNCH" }));
-    fireEvent.click(within(secondGame).getByRole("button", { name: "LAUNCH" }));
-    expect(frameCallbacks.size).toBe(2);
+    for (const game of [firstGame, secondGame]) {
+      fireEvent.click(within(game).getByRole("button", { name: "START GAME" }));
+      fireEvent.click(within(game).getByRole("button", { name: "LAUNCH" }));
+    }
+    expect(raf.frames.size).toBe(2);
 
     fireEvent.keyDown(
       within(firstGame).getByTestId("brick-breaker-playfield"),
@@ -543,7 +373,7 @@ describe("NotFoundBrickBreaker", () => {
 
     expect(within(firstGame).getByText("PAUSED")).toBeTruthy();
     expect(within(secondGame).getByText("PLAYING")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
   });
 
   it("never retains duplicate loops through Strict Mode cleanup", () => {
@@ -553,29 +383,16 @@ describe("NotFoundBrickBreaker", () => {
       </StrictMode>
     );
     const playfield = screen.getByTestId("brick-breaker-playfield");
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
+    fireEvent.click(btn("START GAME"));
     fireEvent.keyDown(playfield, { key: " " });
 
-    expect(frameCallbacks.size).toBe(1);
+    expect(raf.frames.size).toBe(1);
     view.unmount();
-    expect(frameCallbacks.size).toBe(0);
+    expect(raf.frames.size).toBe(0);
   });
 
   it("keeps reduced-motion mode free of automatic or decorative motion", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(
-        () =>
-          ({
-            addEventListener: vi.fn(),
-            dispatchEvent: vi.fn(),
-            matches: true,
-            media: "(prefers-reduced-motion: reduce)",
-            onchange: null,
-            removeEventListener: vi.fn(),
-          }) as unknown as MediaQueryList
-      )
-    );
+    stubMatchMedia(true, "(prefers-reduced-motion: reduce)");
     const view = render(<NotFoundBrickBreaker />);
 
     expect(requestAnimationFrame).not.toHaveBeenCalled();
@@ -587,102 +404,56 @@ describe("NotFoundBrickBreaker", () => {
   });
 
   it("offers Play Again and Home after all three balls are lost", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    Object.defineProperty(playfield, "getBoundingClientRect", {
-      configurable: true,
-      value: () =>
-        ({
-          bottom: 320,
-          height: 320,
-          left: 0,
-          right: 480,
-          top: 0,
-          width: 480,
-          x: 0,
-          y: 0,
-        }) as DOMRect,
-    });
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
+    const { playfield } = mountGame("ready");
+    mockRect(playfield, 0, 0, 480, 320);
     let timestamp = 0;
 
     for (let life = 3; life > 0; life -= 1) {
-      fireEvent.click(screen.getByRole("button", { name: "LAUNCH" }));
+      fireEvent.click(btn("LAUNCH"));
       let frames = 0;
-
-      while (frameCallbacks.size > 0 && frames < 300) {
+      while (raf.frames.size > 0 && frames < 300) {
         timestamp += 50;
-        act(() => runNextFrame(timestamp));
-        const arcCalls = vi.mocked(canvasContext.arc).mock.calls;
-        const ballX = Number(arcCalls.at(-1)?.[0] ?? 240);
-        fireEvent.pointerMove(playfield, {
-          clientX: ballX < 240 ? 480 : 0,
-          pointerId: 12,
-          pointerType: "mouse",
-        });
+        act(() => raf.runNextFrame(timestamp));
+        movePointer(playfield, lastBallX() < 240 ? 480 : 0, 12);
         frames += 1;
       }
-
       expect(frames).toBeLessThan(300);
     }
 
     expect(screen.getByText("NO SIGNAL")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "PLAY AGAIN" })).toBeTruthy();
+    expect(btn("PLAY AGAIN")).toBeTruthy();
     expect(screen.getByRole("link", { name: "RETURN HOME" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "PLAY AGAIN" }));
-    expect(screen.getByText("READY")).toBeTruthy();
-    expect(screen.getByText("LIVES 3")).toBeTruthy();
-    expect(screen.getByText("SCORE 000")).toBeTruthy();
+    fireEvent.click(btn("PLAY AGAIN"));
+    for (const text of ["READY", "LIVES 3", "SCORE 000"]) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
   });
 
   it("reaches ROUTE RESTORED and score 404 through the live loop", () => {
-    render(<NotFoundBrickBreaker />);
-    const playfield = screen.getByTestId("brick-breaker-playfield");
-    Object.defineProperty(playfield, "getBoundingClientRect", {
-      configurable: true,
-      value: () =>
-        ({
-          bottom: 320,
-          height: 320,
-          left: 0,
-          right: 480,
-          top: 0,
-          width: 480,
-          x: 0,
-          y: 0,
-        }) as DOMRect,
-    });
-    fireEvent.click(screen.getByRole("button", { name: "START GAME" }));
-    fireEvent.click(screen.getByRole("button", { name: "LAUNCH" }));
+    const { playfield } = mountGame("playing");
+    mockRect(playfield, 0, 0, 480, 320);
     let frames = 0;
     let timestamp = 0;
 
     while (!screen.queryByText("ROUTE RESTORED") && frames < 5000) {
-      if (frameCallbacks.size === 0) {
+      if (raf.frames.size === 0) {
         const relaunch = screen.queryByRole("button", { name: "LAUNCH" });
         if (!relaunch) {
           break;
         }
         fireEvent.click(relaunch);
       }
-
       timestamp += 50;
-      act(() => runNextFrame(timestamp));
-      const arcCalls = vi.mocked(canvasContext.arc).mock.calls;
-      const ballX = Number(arcCalls.at(-1)?.[0] ?? 240);
-      fireEvent.pointerMove(playfield, {
-        clientX: ballX + Math.sin(frames / 3) * 32,
-        pointerId: 14,
-        pointerType: "mouse",
-      });
+      act(() => raf.runNextFrame(timestamp));
+      movePointer(playfield, lastBallX() + Math.sin(frames / 3) * 32, 14);
       frames += 1;
     }
 
     expect(frames).toBeLessThan(2400);
     expect(screen.getByText("ROUTE RESTORED")).toBeTruthy();
     expect(screen.getByText("SCORE 404")).toBeTruthy();
-    expect(frameCallbacks.size).toBe(0);
-    expect(screen.getByRole("button", { name: "PLAY AGAIN" })).toBeTruthy();
+    expect(raf.frames.size).toBe(0);
+    expect(btn("PLAY AGAIN")).toBeTruthy();
   });
 });

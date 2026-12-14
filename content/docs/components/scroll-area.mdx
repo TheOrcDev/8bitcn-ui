@@ -1,19 +1,10 @@
 ---
 title: Scroll Area
 description: Displays an 8-bit scroll area component.
+card: Custom scrollable regions
 ---
 
 import { ScrollArea } from "@/components/ui/8bit/scroll-area";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/scroll-area"
-    command="pnpm dlx shadcn@latest add @8bitcn/scroll-area"
-  />
-</div>
 
 <ComponentPreview title="8-bit Scroll Area component" name="scroll-area">
   <ScrollArea className="h-[200px] w-[350px] rounded-md border p-4" aria-label="Jokester story">
@@ -25,12 +16,6 @@ import ComponentPreview from "@/components/component-preview";
     started laughing, they couldn&apos;t stop.
   </ScrollArea>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="scroll-area" />
 
 ## Usage
 

@@ -14,28 +14,18 @@
 // The behaviors files are TypeScript. Node strips the types itself (Node 22.18+
 // / 23.6+); the hook below only resolves the `@/` alias and extensionless
 // imports the way tsconfig does.
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { registerHooks } from "node:module";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SUFFIX = ".behaviors.ts";
+import {
+  loadBehaviorSpecs,
+  ROOT,
+  registerTsHooks,
+  scanDocPreviews,
+} from "./lib/helpers.mjs";
+
 const SCHEMA_VERSION = 1;
-const EXTENSIONS = [".ts", ".tsx", "/index.ts", "/index.tsx"];
-const MDX_EXTENSION = /\.mdx$/;
-const INDEX_SEGMENT = /(^|\/)index$/;
-const PREVIEW_TAG_PATTERN = /<ComponentPreview\b([^>]*)>/g;
-const NAME_ATTRIBUTE = /\bname=["']([^"']+)["']/;
-const TITLE_ATTRIBUTE = /\btitle=["']([^"']+)["']/;
 const COMPONENT_TYPES = new Set(["registry:component", "registry:ui"]);
 
 function argValue(flag) {
@@ -43,105 +33,28 @@ function argValue(flag) {
   return index === -1 ? undefined : process.argv[index + 1];
 }
 
-const outDir = resolve(root, argValue("--out") ?? "public/r");
+const outDir = resolve(ROOT, argValue("--out") ?? "public/r");
 
-// --- Load TypeScript the way the app does --------------------------------
-
-const isFile = (path) => existsSync(path) && statSync(path).isFile();
-
-/** `@/lib/x` or `./x` → the file tsconfig would pick, or undefined. */
-function resolveLocal(base) {
-  if (isFile(base)) {
-    return base;
-  }
-  return EXTENSIONS.map((ext) => base + ext).find(isFile);
-}
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    const fromLocal =
-      context.parentURL?.startsWith("file:") &&
-      !context.parentURL.includes("/node_modules/");
-    let base;
-    if (specifier.startsWith("@/")) {
-      base = join(root, specifier.slice(2));
-    } else if (fromLocal && specifier.startsWith(".")) {
-      base = resolve(dirname(fileURLToPath(context.parentURL)), specifier);
-    }
-    const file = base ? resolveLocal(base) : undefined;
-    if (file) {
-      return { shortCircuit: true, url: pathToFileURL(file).href };
-    }
-    return nextResolve(specifier, context);
-  },
-  load(url, context, nextLoad) {
-    // Without package.json "type", Node guesses the module type and warns.
-    const isLocalTs =
-      url.startsWith("file:") &&
-      url.endsWith(".ts") &&
-      !url.includes("/node_modules/");
-    return nextLoad(
-      url,
-      isLocalTs ? { ...context, format: "module-typescript" } : context
-    );
-  },
-});
-
-// Node prints an ExperimentalWarning for type stripping on some versions.
-process.removeAllListeners("warning");
-process.on("warning", (warning) => {
-  if (!String(warning.message).includes("Type Stripping")) {
-    console.warn(warning);
-  }
-});
+registerTsHooks(ROOT);
 
 const { behaviorFlags, describeExpectation, describeInput, describeStep } =
-  await import(pathToFileURL(join(root, "lib/behaviors-describe.ts")).href);
+  await import(pathToFileURL(join(ROOT, "lib/behaviors-describe.ts")).href);
 
 // --- Where each item is documented ----------------------------------------
-
-function mdxFiles(dir) {
-  const found = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      found.push(...mdxFiles(path));
-    } else if (entry.name.endsWith(".mdx")) {
-      found.push(path);
-    }
-  }
-  return found.sort();
-}
 
 /**
  * ComponentPreview name → every docs page that previews it: its URL, its
  * section (`components`, `blocks`, …), whether it's a section index, and the
  * titles of its previews of that name.
  */
-function docsPages() {
-  const docsDir = join(root, "content/docs");
+async function docsPages() {
   const pages = new Map();
-  for (const file of mdxFiles(docsDir)) {
-    const path = relative(docsDir, file).replace(MDX_EXTENSION, "");
-    const slug = path.replace(INDEX_SEGMENT, "");
-    const page = {
-      url: slug ? `/docs/${slug}` : "/docs",
-      section: path.split("/")[0],
-      leaf: path.split("/").at(-1),
-      isIndex: slug !== path,
-    };
+  for (const { previews, ...doc } of await scanDocPreviews(ROOT)) {
     const titles = new Map();
-    for (const [, attributes] of readFileSync(file, "utf8").matchAll(
-      PREVIEW_TAG_PATTERN
-    )) {
-      const name = NAME_ATTRIBUTE.exec(attributes)?.[1];
-      if (!name) {
-        continue;
-      }
+    for (const { name, title } of previews) {
       if (!titles.has(name)) {
         titles.set(name, new Set());
       }
-      const title = TITLE_ATTRIBUTE.exec(attributes)?.[1];
       if (title) {
         titles.get(name).add(title);
       }
@@ -150,7 +63,7 @@ function docsPages() {
       if (!pages.has(name)) {
         pages.set(name, []);
       }
-      pages.get(name).push({ ...page, titles: previewTitles });
+      pages.get(name).push({ ...doc, titles: previewTitles });
     }
   }
   return pages;
@@ -190,17 +103,11 @@ function docsPageFor(spec, preview, type, pages) {
   return best?.url ?? null;
 }
 
-function registryItems() {
-  const registry = JSON.parse(
-    readFileSync(join(root, "registry.json"), "utf8")
-  );
-  return new Map(registry.items.map((item) => [item.name, item]));
-}
-
-function uiSdkVersion() {
-  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  return pkg.dependencies?.["@ui-sdk/react"] ?? null;
-}
+const readJson = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
+const registry = new Map(
+  readJson("registry.json").items.map((item) => [item.name, item])
+);
+const uiSdk = readJson("package.json").dependencies?.["@ui-sdk/react"] ?? null;
 
 // --- Build the JSON --------------------------------------------------------
 
@@ -251,31 +158,12 @@ function replayFor(preview) {
   };
 }
 
-const dir = join(root, "behaviors");
-const files = readdirSync(dir)
-  .filter((file) => file.endsWith(SUFFIX))
-  // By item name, like Array#sort: "chart" before "chart-bar" (the file
-  // names sort the other way, since "-" comes before ".").
-  .map((file) => file.slice(0, -SUFFIX.length))
-  .sort()
-  .map((name) => `${name}${SUFFIX}`);
-
-const registry = registryItems();
-const pages = docsPages();
-const uiSdk = uiSdkVersion();
+const specs = await loadBehaviorSpecs(ROOT, { sortBy: "item" });
+const pages = await docsPages();
 const items = [];
 const published = [];
 
-for (const file of files) {
-  const name = file.slice(0, -SUFFIX.length);
-  const module = await import(pathToFileURL(join(dir, file)).href);
-  const spec = module.default;
-  if (spec?.item !== name) {
-    throw new Error(
-      `behaviors/${file}: default export must be defineBehaviors({ item: "${name}", ... })`
-    );
-  }
-  const preview = spec.preview ?? spec.item;
+for (const { preview, spec } of specs) {
   const entry = registry.get(spec.item);
   const docs = docsPageFor(spec, preview, entry?.type ?? null, pages);
   const meta = {
@@ -518,5 +406,5 @@ writeFileSync(join(outDir, "behaviors.json"), json(index));
 writeFileSync(join(outDir, "behaviors.schema.json"), json(schema));
 
 console.log(
-  `behaviors: published ${published.length} item(s) to ${relative(root, outDir)}/behaviors.json`
+  `behaviors: published ${published.length} item(s) to ${relative(ROOT, outDir)}/behaviors.json`
 );

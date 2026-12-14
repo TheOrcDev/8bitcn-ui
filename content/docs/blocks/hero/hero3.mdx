@@ -1,19 +1,10 @@
 ---
 title: Game Title
 description: A game-style title screen hero with stat cards and blinking "Press Start" text.
+card: Game-style title screen with stats
 ---
 
 import Hero3 from "@/components/ui/8bit/blocks/hero3";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/hero3"
-    command="pnpm dlx shadcn@latest add @8bitcn/hero3"
-  />
-</div>
 
 <ComponentPreview title="Hero 3 — Game Title Screen" name="hero3">
   <Hero3
@@ -46,12 +37,6 @@ import ComponentPreview from "@/components/component-preview";
     ]}
   />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="hero3" />
 
 ## Usage
 

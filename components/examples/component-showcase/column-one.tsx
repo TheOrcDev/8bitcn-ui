@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { DrawerExample } from "@/components/examples/drawer";
 import ThemeSelectorShowcase from "@/components/examples/theme-selector-showcase";
+import { PixelRects } from "@/components/pixel-rects";
 import {
   Alert,
   AlertDescription,
@@ -120,29 +121,7 @@ export function ColumnOne({ onReady }: ColumnOneProps = {}) {
             xmlns="http://www.w3.org/2000/svg"
           >
             <title>Activity</title>
-            <rect height="14" rx="1" width="14" x="160" y="192" />
-            <rect height="14" rx="1" width="14" x="164" y="176" />
-            <rect height="14" rx="1" width="14" x="168" y="160" />
-            <rect height="14" rx="1" width="14" x="172" y="144" />
-            <rect height="14" rx="1" width="14" x="176" y="128" />
-            <rect height="14" rx="1" width="14" x="192" y="128" />
-            <rect height="14" rx="1" width="14" x="64" y="128" />
-            <rect height="14" rx="1" width="14" x="152" y="208" />
-            <rect height="14" rx="1" width="14" x="84" y="112" />
-            <rect height="14" rx="1" width="14" x="88" y="96" />
-            <rect height="14" rx="1" width="14" x="92" y="80" />
-            <rect height="14" rx="1" width="14" x="96" y="64" />
-            <rect height="14" rx="1" width="14" x="104" y="48" />
-            <rect height="14" rx="1" width="14" x="80" y="128" />
-            <rect height="14" rx="1" width="14" x="120" y="96" />
-            <rect height="14" rx="1" width="14" x="116" y="80" />
-            <rect height="14" rx="1" width="14" x="112" y="64" />
-            <rect height="14" rx="1" width="14" x="136" y="160" />
-            <rect height="14" rx="1" width="14" x="140" y="176" />
-            <rect height="14" rx="1" width="14" x="124" y="112" />
-            <rect height="14" rx="1" width="14" x="128" y="128" />
-            <rect height="14" rx="1" width="14" x="132" y="144" />
-            <rect height="14" rx="1" width="14" x="144" y="192" />
+            <PixelRects pixels="160,192 164,176 168,160 172,144 176,128 192,128 64,128 152,208 84,112 88,96 92,80 96,64 104,48 80,128 120,96 116,80 112,64 136,160 140,176 124,112 128,128 132,144 144,192" />
           </svg>
         </CardHeader>
         <CardContent>
@@ -165,37 +144,7 @@ export function ColumnOne({ onReady }: ColumnOneProps = {}) {
             xmlns="http://www.w3.org/2000/svg"
           >
             <title>User</title>
-            <rect height="14" rx="1" width="14" x="64" y="144" />
-            <rect height="14" rx="1" width="14" x="96" y="80" />
-            <rect height="14" rx="1" width="14" x="144" y="80" />
-            <rect height="14" rx="1" width="14" x="192" y="192" />
-            <rect height="14" rx="1" width="14" x="176" y="192" />
-            <rect height="14" rx="1" width="14" x="64" y="192" />
-            <rect height="14" rx="1" width="14" x="48" y="176" />
-            <rect height="14" rx="1" width="14" x="48" y="192" />
-            <rect height="14" rx="1" width="14" x="192" y="160" />
-            <rect height="14" rx="1" width="14" x="176" y="144" />
-            <rect height="14" rx="1" width="14" x="192" y="176" />
-            <rect height="14" rx="1" width="14" x="48" y="160" />
-            <rect height="14" rx="1" width="14" x="96" y="64" />
-            <rect height="14" rx="1" width="14" x="112" y="48" />
-            <rect height="14" rx="1" width="14" x="128" y="48" />
-            <rect height="14" rx="1" width="14" x="144" y="64" />
-            <rect height="14" rx="1" width="14" x="144" y="64" />
-            <rect height="14" rx="1" width="14" x="112" y="96" />
-            <rect height="14" rx="1" width="14" x="128" y="96" />
-            <rect height="14" rx="1" width="14" x="80" y="144" />
-            <rect height="14" rx="1" width="14" x="96" y="144" />
-            <rect height="14" rx="1" width="14" x="112" y="144" />
-            <rect height="14" rx="1" width="14" x="128" y="144" />
-            <rect height="14" rx="1" width="14" x="144" y="144" />
-            <rect height="14" rx="1" width="14" x="160" y="144" />
-            <rect height="14" rx="1" width="14" x="80" y="192" />
-            <rect height="14" rx="1" width="14" x="96" y="192" />
-            <rect height="14" rx="1" width="14" x="112" y="192" />
-            <rect height="14" rx="1" width="14" x="128" y="192" />
-            <rect height="14" rx="1" width="14" x="144" y="192" />
-            <rect height="14" rx="1" width="14" x="160" y="192" />
+            <PixelRects pixels="64,144 96,80 144,80 192,192 176,192 64,192 48,176 48,192 192,160 176,144 192,176 48,160 96,64 112,48 128,48 144,64 144,64 112,96 128,96 80,144 96,144 112,144 128,144 144,144 160,144 80,192 96,192 112,192 128,192 144,192 160,192" />
           </svg>
         </CardHeader>
         <CardContent>

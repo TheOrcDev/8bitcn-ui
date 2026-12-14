@@ -1,17 +1,4 @@
 "use client";
-
-/**
- * 8bitcn progress. Usage (the install printed it too):
- *
- * import { Progress } from "@/components/ui/8bit/progress";
- *
- * <Progress value={60} variant="retro" />
- *
- * - value from min (0) to max (100); null or no value shows an empty indeterminate bar. variant: default (smooth) | retro (20 squares). progressBg sets the fill class, e.g. "bg-green-500".
- * - A h-* class in className sets the height (default h-2).
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/progress)
- */
-
 import { Progress as UiProgress, ProgressIndicator } from "@ui-sdk/react/progress";
 import { type VariantProps, cva } from "class-variance-authority";
 import type { ComponentProps } from "react";

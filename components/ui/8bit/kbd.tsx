@@ -1,19 +1,4 @@
 import { cn } from "@/lib/utils";
-
-/**
- * 8bitcn kbd. Usage (the install printed it too):
- *
- * import { Kbd, KbdGroup } from "@/components/ui/8bit/kbd";
- *
- * <KbdGroup>
- *   <Kbd>Ctrl</Kbd>
- *   <Kbd>K</Kbd>
- * </KbdGroup>
- *
- * - Kbd renders a <kbd> with pixel font; KbdGroup lays several keys in a row. Inside a TooltipContent the keys restyle themselves.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/kbd)
- */
-
 import "@/components/ui/8bit/styles/retro.css";
 
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {

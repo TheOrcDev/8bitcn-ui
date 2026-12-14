@@ -6,6 +6,10 @@
       "reason": "A bundle with no component file or docs preview of its own: it installs the 8bit card, button, avatar and badge, which each have behaviors. The profile creator's ProfileCard (components/profile-card.tsx) is site code and isn't shipped by this item."
     },
     {
+      "name": "icons",
+      "reason": "Static pixel SVG icons (size and className only) with no interaction and no docs preview of their own; empty's usage example imports them. Installs are checked by lib/registry-imports.test.ts and the install smoke test."
+    },
+    {
       "name": "agent",
       "reason": "Dev-only agent bridge provider and headless check CLI (renders null, no visual component or docs preview of its own); verified by unit tests and real-install checks."
     }

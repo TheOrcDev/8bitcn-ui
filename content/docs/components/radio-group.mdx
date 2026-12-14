@@ -1,20 +1,11 @@
 ---
 title: Radio Group
 description: Displays an 8-bit radio group component.
+card: Single-select option groups
 ---
 
 import { Label } from "@/components/ui/8bit/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/8bit/radio-group";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/radio-group"
-    command="pnpm dlx shadcn@latest add @8bitcn/radio-group"
-  />
-</div>
 
 <ComponentPreview title="8-bit Radio Group component" name="radio-group">
   <RadioGroup aria-label="Density" defaultValue="comfortable">
@@ -32,12 +23,6 @@ import ComponentPreview from "@/components/component-preview";
     </div>
   </RadioGroup>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="radio-group" />
 
 ## Usage
 

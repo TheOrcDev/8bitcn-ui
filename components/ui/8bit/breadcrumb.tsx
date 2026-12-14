@@ -1,24 +1,4 @@
 "use client";
-
-/**
- * 8bitcn breadcrumb. Usage (the install printed it too):
- *
- * import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/8bit/breadcrumb";
- *
- * <Breadcrumb>
- *   <BreadcrumbList>
- *     <BreadcrumbItem><BreadcrumbLink href="/">Home</BreadcrumbLink></BreadcrumbItem>
- *     <BreadcrumbSeparator />
- *     <BreadcrumbItem><BreadcrumbPage>Quests</BreadcrumbPage></BreadcrumbItem>
- *   </BreadcrumbList>
- * </Breadcrumb>
- *
- * Also exports: BreadcrumbEllipsis.
- * - BreadcrumbLink renders an <a href>; asChild renders your router link instead. BreadcrumbPage is the current page (aria-current="page", not a link).
- * - BreadcrumbEllipsis marks collapsed crumbs. The nav is named "breadcrumb".
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/breadcrumb)
- */
-
 import { Button as UiButton } from "@ui-sdk/react/button";
 import { type VariantProps, cva } from "class-variance-authority";
 import { MoreHorizontal } from "lucide-react";

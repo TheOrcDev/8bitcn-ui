@@ -1,19 +1,4 @@
 "use client";
-
-/**
- * 8bitcn slider. Usage (the install printed it too):
- *
- * import { Slider } from "@/components/ui/8bit/slider";
- * import { Label } from "@/components/ui/8bit/label";
- *
- * <Label htmlFor="volume">Volume</Label>
- * <Slider id="volume" value={volume} onValueChange={setVolume} max={100} step={1} />
- *
- * - value/defaultValue are a number or the Radix-era [n]; onValueChange(value) and onValueCommit(value) get the shape you passed. A two-number array makes a range with two thumbs.
- * - id goes on the thumb (role slider) and Label htmlFor names it from the label's text, read once after mount; aria-label works too. Also min, max, step, disabled, name.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/slider)
- */
-
 import {
   SliderControl,
   SliderIndicator,

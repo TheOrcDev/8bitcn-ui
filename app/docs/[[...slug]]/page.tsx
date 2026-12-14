@@ -1,15 +1,9 @@
-import {
-  IconArrowLeft,
-  IconArrowRight,
-  IconArrowUpRight,
-} from "@tabler/icons-react";
-import fm from "front-matter";
+import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { findNeighbour } from "fumadocs-core/page-tree";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import z from "zod";
 import {
   BehaviorsSection,
   behaviorsItemForSlug,
@@ -18,10 +12,10 @@ import { DocsCopyPage } from "@/components/docs-copy-page";
 import { DocsTableOfContents } from "@/components/docs-toc";
 import { JsonLd } from "@/components/json-ld";
 import { mythicSponsors } from "@/components/sponsors";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { docsMetaDescription } from "@/lib/docs-meta-description";
+import { expandDocSource } from "@/lib/expand-doc-source";
 import { techArticleJsonLd } from "@/lib/json-ld";
 import { siteConfig } from "@/lib/site";
 import { source } from "@/lib/source";
@@ -93,6 +87,12 @@ export async function generateMetadata(props: {
   };
 }
 
+const MDX_EXT = /\.mdx$/;
+const SPONSOR_HEART_CELLS =
+  "40,104 40,88 184,72 56,72 120,88 104,88 136,88 104,72 136,72 200,88 200,104 56,88 88,88 72,88 184,88 168,88 152,88 120,104 104,104 136,104 56,104 88,104 72,104 184,104 168,104 152,104 104,120 88,120 120,120 72,120 56,120 152,120 136,120 184,120 168,120 104,136 88,136 120,136 72,136 152,136 136,136 168,136 104,152 88,152 120,152 104,168 152,152 136,152 136,168 120,168 120,184 88,56 72,56 168,56 152,56 168,72 152,72 88,72 72,72"
+    .split(" ")
+    .map((cell) => cell.split(",") as [string, string]);
+
 async function CopyPageButton({
   pageUrl,
   slug,
@@ -105,49 +105,8 @@ async function CopyPageButton({
     return null;
   }
   const raw = await page.data.getText("raw");
-  return <DocsCopyPage page={raw} url={absoluteUrl(pageUrl)} />;
-}
-
-async function PageLinks({ slug }: { slug: string[] }) {
-  const page = source.getPage(slug);
-  if (!page) {
-    return null;
-  }
-  const raw = await page.data.getText("raw");
-  const { attributes } = fm(raw);
-  const { links } = z
-    .object({
-      links: z
-        .object({
-          doc: z.string().optional(),
-          api: z.string().optional(),
-        })
-        .optional(),
-    })
-    .parse(attributes);
-
-  if (!links) {
-    return null;
-  }
-
-  return (
-    <div className="flex items-center gap-2 pt-4">
-      {links?.doc && (
-        <Badge asChild className="rounded-full" variant="secondary">
-          <a href={links.doc} rel="noreferrer" target="_blank">
-            Docs <IconArrowUpRight />
-          </a>
-        </Badge>
-      )}
-      {links?.api && (
-        <Badge asChild className="rounded-full" variant="secondary">
-          <a href={links.api} rel="noreferrer" target="_blank">
-            API Reference <IconArrowUpRight />
-          </a>
-        </Badge>
-      )}
-    </div>
-  );
+  const expanded = expandDocSource(raw, page.path.replace(MDX_EXT, ""));
+  return <DocsCopyPage page={expanded} url={absoluteUrl(pageUrl)} />;
 }
 
 export default async function Page(props: {
@@ -272,9 +231,6 @@ export default async function Page(props: {
                 </p>
               )}
             </div>
-            <Suspense fallback={null}>
-              <PageLinks slug={params.slug} />
-            </Suspense>
           </div>
           <div className="w-full flex-1 *:data-[slot=alert]:first:mt-0">
             <Suspense fallback={<Skeleton className="size-full" />}>
@@ -331,65 +287,16 @@ export default async function Page(props: {
                   viewBox="0 0 256 256"
                 >
                   <title>Sponsors</title>
-                  <rect height="14" rx="1" width="14" x="40" y="104" />
-                  <rect height="14" rx="1" width="14" x="40" y="88" />
-                  <rect height="14" rx="1" width="14" x="184" y="72" />
-                  <rect height="14" rx="1" width="14" x="56" y="72" />
-                  <rect height="14" rx="1" width="14" x="120" y="88" />
-                  <rect height="14" rx="1" width="14" x="104" y="88" />
-                  <rect height="14" rx="1" width="14" x="136" y="88" />
-                  <rect height="14" rx="1" width="14" x="104" y="72" />
-                  <rect height="14" rx="1" width="14" x="136" y="72" />
-                  <rect height="14" rx="1" width="14" x="200" y="88" />
-                  <rect height="14" rx="1" width="14" x="200" y="104" />
-                  <rect height="14" rx="1" width="14" x="56" y="88" />
-                  <rect height="14" rx="1" width="14" x="88" y="88" />
-                  <rect height="14" rx="1" width="14" x="72" y="88" />
-                  <rect height="14" rx="1" width="14" x="184" y="88" />
-                  <rect height="14" rx="1" width="14" x="168" y="88" />
-                  <rect height="14" rx="1" width="14" x="152" y="88" />
-                  <rect height="14" rx="1" width="14" x="120" y="104" />
-                  <rect height="14" rx="1" width="14" x="104" y="104" />
-                  <rect height="14" rx="1" width="14" x="136" y="104" />
-                  <rect height="14" rx="1" width="14" x="56" y="104" />
-                  <rect height="14" rx="1" width="14" x="88" y="104" />
-                  <rect height="14" rx="1" width="14" x="72" y="104" />
-                  <rect height="14" rx="1" width="14" x="184" y="104" />
-                  <rect height="14" rx="1" width="14" x="168" y="104" />
-                  <rect height="14" rx="1" width="14" x="152" y="104" />
-                  <rect height="14" rx="1" width="14" x="104" y="120" />
-                  <rect height="14" rx="1" width="14" x="88" y="120" />
-                  <rect height="14" rx="1" width="14" x="120" y="120" />
-                  <rect height="14" rx="1" width="14" x="72" y="120" />
-                  <rect height="14" rx="1" width="14" x="56" y="120" />
-                  <rect height="14" rx="1" width="14" x="152" y="120" />
-                  <rect height="14" rx="1" width="14" x="136" y="120" />
-                  <rect height="14" rx="1" width="14" x="184" y="120" />
-                  <rect height="14" rx="1" width="14" x="168" y="120" />
-                  <rect height="14" rx="1" width="14" x="104" y="136" />
-                  <rect height="14" rx="1" width="14" x="88" y="136" />
-                  <rect height="14" rx="1" width="14" x="120" y="136" />
-                  <rect height="14" rx="1" width="14" x="72" y="136" />
-                  <rect height="14" rx="1" width="14" x="152" y="136" />
-                  <rect height="14" rx="1" width="14" x="136" y="136" />
-                  <rect height="14" rx="1" width="14" x="168" y="136" />
-                  <rect height="14" rx="1" width="14" x="104" y="152" />
-                  <rect height="14" rx="1" width="14" x="88" y="152" />
-                  <rect height="14" rx="1" width="14" x="120" y="152" />
-                  <rect height="14" rx="1" width="14" x="104" y="168" />
-                  <rect height="14" rx="1" width="14" x="152" y="152" />
-                  <rect height="14" rx="1" width="14" x="136" y="152" />
-                  <rect height="14" rx="1" width="14" x="136" y="168" />
-                  <rect height="14" rx="1" width="14" x="120" y="168" />
-                  <rect height="14" rx="1" width="14" x="120" y="184" />
-                  <rect height="14" rx="1" width="14" x="88" y="56" />
-                  <rect height="14" rx="1" width="14" x="72" y="56" />
-                  <rect height="14" rx="1" width="14" x="168" y="56" />
-                  <rect height="14" rx="1" width="14" x="152" y="56" />
-                  <rect height="14" rx="1" width="14" x="168" y="72" />
-                  <rect height="14" rx="1" width="14" x="152" y="72" />
-                  <rect height="14" rx="1" width="14" x="88" y="72" />
-                  <rect height="14" rx="1" width="14" x="72" y="72" />
+                  {SPONSOR_HEART_CELLS.map(([x, y]) => (
+                    <rect
+                      height="14"
+                      key={`${x},${y}`}
+                      rx="1"
+                      width="14"
+                      x={x}
+                      y={y}
+                    />
+                  ))}
                 </svg>
                 Sponsored by
               </Link>

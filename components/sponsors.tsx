@@ -16,14 +16,6 @@ export const mythicSponsors = [
     foil: true,
   },
   {
-    name: "Shadcn UI Kit",
-    description: "Admin dashboards, blocks, components & examples",
-    url: "https://shadcnuikit.com/",
-    image: "/sponsors/shadcnuikit-logo.svg",
-    invert: true,
-    foil: false,
-  },
-  {
     name: "ReUI",
     description: "Free Shadcn UI components, blocks, icons & templates",
     url: "https://reui.io/",
@@ -158,21 +150,16 @@ export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
             </div>
           </Link>
         ))}
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            className="flex flex-col items-center gap-4"
-            key={`legendary-empty-${i}`}
-          >
-            <LazySponsorClaim
-              className="cursor-pointer"
-              labelClassName="flex size-50 items-center justify-center border-4 border-dashed border-muted-foreground/20"
-              text="Be here"
-              textClassName="retro text-[9px] text-muted-foreground/40"
-              tier="legendary"
-            />
-            <p className="font-bold text-muted-foreground/40 text-sm">?</p>
-          </div>
-        ))}
+        <div className="flex flex-col items-center gap-4">
+          <LazySponsorClaim
+            className="cursor-pointer"
+            labelClassName="flex size-50 items-center justify-center border-4 border-dashed border-muted-foreground/20"
+            text="Be here"
+            textClassName="retro text-[9px] text-muted-foreground/40"
+            tier="legendary"
+          />
+          <p className="font-bold text-muted-foreground/40 text-sm">?</p>
+        </div>
       </div>
 
       <TierHeading className="font-bold text-xl">Sponsors</TierHeading>
@@ -193,21 +180,16 @@ export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
             </div>
           </Link>
         ))}
-        {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div
-            className="flex flex-col items-center gap-3"
-            key={`sponsor-empty-${i}`}
-          >
-            <LazySponsorClaim
-              className="cursor-pointer"
-              labelClassName="flex size-30 items-center justify-center border-4 border-dashed border-muted-foreground/20"
-              text="Be here"
-              textClassName="retro text-[8px] text-muted-foreground/40"
-              tier="regular"
-            />
-            <p className="font-bold text-muted-foreground/40 text-xs">?</p>
-          </div>
-        ))}
+        <div className="flex flex-col items-center gap-3">
+          <LazySponsorClaim
+            className="cursor-pointer"
+            labelClassName="flex size-30 items-center justify-center border-4 border-dashed border-muted-foreground/20"
+            text="Be here"
+            textClassName="retro text-[8px] text-muted-foreground/40"
+            tier="regular"
+          />
+          <p className="font-bold text-muted-foreground/40 text-xs">?</p>
+        </div>
       </div>
 
       <div className="flex flex-col items-center gap-5">

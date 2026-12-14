@@ -1,29 +1,17 @@
-import type { OptionsOf } from "@ui-sdk/core";
-import { checkServer, mount } from "@ui-sdk/core/testing";
-import { afterEach, describe, expect, test } from "vitest";
+import { checkServer } from "@ui-sdk/core/testing";
+import { describe, expect, test } from "vitest";
 
 import { portalTransition } from "@/components/ui/8bit/primitives/portal-transition";
+import { createPrimitiveHarness } from "@/lib/test-fixtures/primitives";
 
 const MARKUP = '<root aria-label="Fast travel"></root>';
 const SHORT_TRIP_MS = 200;
-
-const mounted: { unmount: () => void }[] = [];
-function mountPortal(options: OptionsOf<typeof portalTransition>) {
-  const view = mount(portalTransition, options, MARKUP);
-  mounted.push(view);
-  return view;
-}
+const mountPortal = createPrimitiveHarness(portalTransition, MARKUP);
 
 const wait = (ms: number) =>
   new Promise((resolve) => {
     setTimeout(resolve, ms);
   });
-
-afterEach(() => {
-  for (const view of mounted.splice(0)) {
-    view.unmount();
-  }
-});
 
 describe("portal-transition", () => {
   test("starts idle as an enabled button", () => {
@@ -52,7 +40,9 @@ describe("portal-transition", () => {
     await view.settle();
     expect(view.state.phase).toBe("arrived");
     expect(entered).toBe(1);
-    expect(view.changes.map(({ value, reason }) => ({ value, reason }))).toEqual([
+    expect(
+      view.changes.map(({ value, reason }) => ({ value, reason }))
+    ).toEqual([
       { value: "transition", reason: "trigger-press" },
       { value: "arrived", reason: "timeout" },
     ]);
@@ -66,7 +56,11 @@ describe("portal-transition", () => {
   });
 
   test("renders the same attributes on the server", () => {
-    const html = checkServer(portalTransition, { defaultPhase: "arrived" }, MARKUP);
+    const html = checkServer(
+      portalTransition,
+      { defaultPhase: "arrived" },
+      MARKUP
+    );
     expect(html).toContain('data-phase="arrived"');
   });
 });

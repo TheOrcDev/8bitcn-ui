@@ -1,8 +1,0 @@
-{
-  "item": "legacy-calendar",
-  "set": {
-    "title": "8-bit Calendar (legacy react-day-picker)",
-    "description": "A simple 8-bit calendar component. react-day-picker version kept for one release cycle; prefer @8bitcn/calendar."
-  },
-  "addDependencies": ["react-day-picker"]
-}

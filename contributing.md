@@ -73,7 +73,7 @@ When adding or modifying components, please ensure that:
 
 1. You make the changes for every style.
 2. You update the documentation.
-3. You update the `registry.json` file with your component's metadata.
+3. You update the `registry.json` file with your component's metadata. `pnpm test` checks that each item lists the files and packages its files import.
 
 ## Commit Convention
 

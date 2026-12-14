@@ -1,20 +1,4 @@
 "use client";
-
-/**
- * 8bitcn hover-card. Usage (the install printed it too):
- *
- * import { HoverCard, HoverCardTrigger, HoverCardContent } from "@/components/ui/8bit/hover-card";
- *
- * <HoverCard>
- *   <HoverCardTrigger><a href="/players/1">Player One</a></HoverCardTrigger>
- *   <HoverCardContent>Level 12 mage, 340 wins.</HoverCardContent>
- * </HoverCard>
- *
- * - Opens when the pointer rests on the trigger or keyboard focus stays on it. delay (or openDelay) defaults to 600 ms, closeDelay to 300 ms. Also open/defaultOpen/onOpenChange(open).
- * - HoverCardTrigger renders its only child (asChild is on by default); the trigger is an <a> by default, so give it an href.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/hover-card)
- */
-
 import {
   HoverCardContent as UiHoverCardContent,
   HoverCard as UiHoverCard,

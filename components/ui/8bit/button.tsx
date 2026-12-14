@@ -1,21 +1,4 @@
 import { Button as UiButton } from "@ui-sdk/react/button";
-
-/**
- * 8bitcn button. Usage (the install printed it too):
- *
- * import { Button } from "@/components/ui/8bit/button";
- * import Link from "next/link";
- *
- * <Button onClick={save}>Save</Button>
- * <Button variant="outline" size="sm" type="button">Cancel</Button>
- * <Button asChild><Link href="/play">Play</Link></Button>
- *
- * - variant: default | destructive | outline | secondary | ghost | link. size: default | sm | lg | icon. font="normal" drops the pixel font.
- * - Defaults to type="submit" like a native button: use type="button" for other buttons inside a form.
- * - asChild (or render={<Link />}) renders your element with the button's look.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/button)
- */
-
 import { type VariantProps, cva } from "class-variance-authority";
 import type {
   ButtonHTMLAttributes,

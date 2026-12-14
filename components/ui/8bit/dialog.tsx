@@ -1,27 +1,4 @@
 "use client";
-
-/**
- * 8bitcn dialog. Usage (the install printed it too):
- *
- * import { Dialog, DialogTrigger, DialogHeader, DialogFooter, DialogDescription, DialogTitle, DialogContent } from "@/components/ui/8bit/dialog";
- * import { Button } from "@/components/ui/8bit/button";
- *
- * <Dialog open={open} onOpenChange={setOpen}>
- *   <DialogTrigger asChild><Button>Open settings</Button></DialogTrigger>
- *   <DialogContent>
- *     <DialogHeader>
- *       <DialogTitle>Settings</DialogTitle>
- *       <DialogDescription>Change your profile.</DialogDescription>
- *     </DialogHeader>
- *     <DialogFooter><Button onClick={() => setOpen(false)}>Save</Button></DialogFooter>
- *   </DialogContent>
- * </Dialog>
- *
- * Also exports: DialogClose.
- * - open/defaultOpen/onOpenChange(open) and modal as with Radix. DialogContent has its own close button and backdrop; DialogClose asChild closes too.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/dialog)
- */
-
 import {
   DialogBackdrop,
   Dialog as UiDialog,

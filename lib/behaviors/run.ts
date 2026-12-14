@@ -1,13 +1,16 @@
 import {
+  normalize,
+  resolveInputs,
+  settle,
+} from "@/components/ui/8bit/lib/agent-runtime";
+import {
   accessibleName,
   describeDomQuery,
   type ElementOf,
-  inputValues,
   isRef,
   type Located,
   locate,
   namesMatch,
-  normalize,
   queryDom,
   subsetMatch,
   substitute,
@@ -117,17 +120,6 @@ function wait(ms: number, signal?: AbortSignal) {
       },
       { once: true }
     );
-  });
-}
-
-/** Waits for React to commit and the browser to lay out. */
-export function settle() {
-  return new Promise<void>((resolve) => {
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-    } else {
-      setTimeout(resolve, 0);
-    }
   });
 }
 
@@ -812,7 +804,7 @@ export async function runBehavior(
     };
   }
 
-  const inputs = inputValues(behavior, options.inputs?.[behavior.id]);
+  const inputs = resolveInputs(behavior, options.inputs?.[behavior.id]);
   const steps = substitute(behavior.steps, inputs);
   const expectsRefusal = behavior.expect.some((e) => "refused" in e);
   const root = options.preview.root;

@@ -5,16 +5,6 @@ description: A container that groups related 8-bit buttons together with a share
 
 import { Button } from "@/components/ui/8bit/button";
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/components/ui/8bit/button-group";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/button-group"
-    command="pnpm dlx shadcn@latest add @8bitcn/button-group"
-  />
-</div>
 
 <ComponentPreview title="8-bit Button Group component" name="button-group">
   <ButtonGroup aria-label="Action group">
@@ -117,12 +107,6 @@ import ComponentPreview from "@/components/component-preview";
   <Button>Hard</Button>
 </ButtonGroup>
 ```
-
-## Installation
-
----
-
-<InstallationCommands packageName="button-group" />
 
 ## Usage
 

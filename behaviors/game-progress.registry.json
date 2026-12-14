@@ -1,5 +1,0 @@
-{
-  "item": "game-progress",
-  "removeDependencies": ["@radix-ui/react-progress"],
-  "removeRegistryDependencies": ["progress"]
-}

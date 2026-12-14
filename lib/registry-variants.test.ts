@@ -10,6 +10,7 @@ import {
 } from "@/lib/install-command";
 import {
   presentRegistryItem,
+  RADIX_DEPRECATION,
   radixItemNames,
   registryItemName,
   sourceItemName,
@@ -18,6 +19,8 @@ import registry from "@/registry.json";
 
 const LEGACY_WORDING = /legacy/i;
 const GUIDE = "docs/agent-guide/AGENTS.md";
+const RADIX_DESCRIPTION =
+  /^.+ Radix UI version( \(react-day-picker\))?; @8bitcn\/[a-z-]+ installs the UI SDK version\. /;
 
 function item(name: string) {
   const found = registry.items.find((entry) => entry.name === name);
@@ -58,9 +61,29 @@ describe("registry variants", () => {
     expect(presented.name).toBe("radix/dialog");
     expect(presented.title).toBe("8-bit Dialog (Radix UI)");
     expect(presented.description).toBe(
-      "A simple 8-bit dialog component. Radix UI version; @8bitcn/dialog installs the UI SDK version."
+      `A simple 8-bit dialog component. Radix UI version; @8bitcn/dialog installs the UI SDK version. ${RADIX_DEPRECATION}`
     );
     expect(presented.files).toEqual(item("legacy-dialog").files);
+  });
+
+  it("marks every Radix UI version deprecated, in the same words", () => {
+    const legacy = registry.items.filter((entry) =>
+      entry.name.startsWith("legacy-")
+    );
+
+    expect(legacy).toHaveLength(43);
+    for (const entry of legacy) {
+      expect(entry.description, entry.name).toMatch(RADIX_DESCRIPTION);
+      expect(
+        entry.description.endsWith(` ${RADIX_DEPRECATION}`),
+        entry.name
+      ).toBe(true);
+    }
+    for (const entry of registry.items) {
+      if (!entry.name.startsWith("legacy-")) {
+        expect(entry.description ?? "", entry.name).not.toContain("Deprecated");
+      }
+    }
   });
 
   it("keeps the legacy-<name> alias name", () => {
@@ -70,18 +93,9 @@ describe("registry variants", () => {
     expect(presented.title).toBe("8-bit Dialog (Radix UI)");
   });
 
-  it("points an install hint at @8bitcn/radix/<name>", () => {
-    const hint = (name: string, library: string) =>
-      presentRegistryItem({
-        name,
-        docs: `The ${library} version stays available as @8bitcn/legacy-${name} for one release cycle.`,
-      }).docs;
-
-    expect(hint("dialog", "Radix")).toContain(
-      "The Radix UI version stays available as @8bitcn/radix/dialog"
-    );
-    expect(hint("calendar", "react-day-picker")).toContain(
-      "The react-day-picker version stays available as @8bitcn/radix/calendar"
+  it("names the Radix-era library where it isn't Radix", () => {
+    expect(item("legacy-calendar").title).toBe(
+      "8-bit Calendar (Radix UI, react-day-picker)"
     );
   });
 

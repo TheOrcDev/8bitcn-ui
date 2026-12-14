@@ -1,20 +1,4 @@
 import { type VariantProps, cva } from "class-variance-authority";
-
-/**
- * 8bitcn alert. Usage (the install printed it too):
- *
- * import { Alert, AlertTitle, AlertDescription } from "@/components/ui/8bit/alert";
- *
- * <Alert variant="destructive">
- *   <AlertTitle>Save failed</AlertTitle>
- *   <AlertDescription>Check your connection and try again.</AlertDescription>
- * </Alert>
- *
- * - variant: default | destructive. font="normal" drops the pixel font. Root has role alert.
- * - An svg as a direct child of Alert shows as the icon, left of the title.
- * More: components/ui/8bit/AGENTS.md (or https://8bitcn.com/docs/components/alert)
- */
-
 import { cn } from "@/lib/utils";
 
 import {

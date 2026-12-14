@@ -1,20 +1,11 @@
 ---
 title: Kbd
 description: An 8-bit keyboard key component for showing shortcuts and textual user input.
+card: Keyboard key indicators
 ---
 
 import { Button } from "@/components/ui/8bit/button";
 import { Kbd, KbdGroup } from "@/components/ui/8bit/kbd";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/kbd"
-    command="pnpm dlx shadcn@latest add @8bitcn/kbd"
-  />
-</div>
 
 <ComponentPreview title="8-bit Kbd component" name="kbd">
   <div className="flex flex-col items-center gap-4">
@@ -33,12 +24,6 @@ import ComponentPreview from "@/components/component-preview";
     </KbdGroup>
   </div>
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="kbd" />
 
 ## Usage
 

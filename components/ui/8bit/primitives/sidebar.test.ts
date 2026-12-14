@@ -1,23 +1,11 @@
-import type { OptionsOf } from "@ui-sdk/core";
-import { checkServer, mount } from "@ui-sdk/core/testing";
-import { afterEach, describe, expect, test } from "vitest";
+import { checkServer } from "@ui-sdk/core/testing";
+import { describe, expect, test } from "vitest";
 
 import { sidebar } from "@/components/ui/8bit/primitives/sidebar";
+import { createPrimitiveHarness } from "@/lib/test-fixtures/primitives";
 
 const MARKUP = `<root aria-label="Lore sidebar"><trigger>Toggle</trigger><item value="Ironfang">Ironfang</item><item value="Duskblade">Duskblade</item></root>`;
-
-const mounted: { unmount: () => void }[] = [];
-function mountSidebar(options: OptionsOf<typeof sidebar> = {}) {
-  const view = mount(sidebar, options, MARKUP);
-  mounted.push(view);
-  return view;
-}
-
-afterEach(() => {
-  for (const view of mounted.splice(0)) {
-    view.unmount();
-  }
-});
+const mountSidebar = createPrimitiveHarness(sidebar, MARKUP);
 
 describe("sidebar-nav", () => {
   test("starts expanded with no active entry", () => {
@@ -36,10 +24,7 @@ describe("sidebar-nav", () => {
     view.api.setOpen(true);
     await view.settle();
     expect(view.state.open).toBe(true);
-    expect(view.changes.map((change) => change.reason)).toEqual([
-      "trigger",
-      "set-open",
-    ]);
+    expect(view.changes.map((c) => c.reason)).toEqual(["trigger", "set-open"]);
   });
 
   test("pressing an entry makes it the active page", async () => {

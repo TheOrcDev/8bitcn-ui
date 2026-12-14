@@ -1,19 +1,10 @@
 ---
 title: Leaderboard
 description: Displays an 8-bit high score ranking table.
+card: High score ranking tables
 ---
 
 import { Leaderboard } from "@/components/ui/8bit/blocks/leaderboard";
-import CopyCommandButton from "@/components/copy-command-button";
-import InstallationCommands from "@/components/installation-commands";
-import ComponentPreview from "@/components/component-preview";
-
-<div className="flex flex-col md:flex-row items-center justify-end gap-2 mb-2">
-  <CopyCommandButton
-    copyCommand="pnpm dlx shadcn@latest add @8bitcn/leaderboard"
-    command="pnpm dlx shadcn@latest add @8bitcn/leaderboard"
-  />
-</div>
 
 <ComponentPreview title="8-bit Leaderboard block" name="leaderboard">
   <Leaderboard
@@ -58,12 +49,6 @@ import ComponentPreview from "@/components/component-preview";
     className="w-full max-w-[500px]"
   />
 </ComponentPreview>
-
-## Installation
-
----
-
-<InstallationCommands packageName="leaderboard" />
 
 ## Usage
 
