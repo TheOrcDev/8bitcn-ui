@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import fm from "front-matter";
 import { describe, expect, it } from "vitest";
 import {
   docsMetaDescription,
   MAX_DOCS_META_DESCRIPTION_LENGTH,
   MIN_DOCS_META_DESCRIPTION_LENGTH,
 } from "./docs-meta-description";
+
+const FRONTMATTER_DESCRIPTION = /^description:\s*(.+)$/m;
 
 function expectInRange(text: string) {
   expect(text.length).toBeGreaterThanOrEqual(MIN_DOCS_META_DESCRIPTION_LENGTH);
@@ -73,8 +74,10 @@ describe("docsMetaDescription", () => {
       resolve(import.meta.dirname, "../content/docs/migration-ui-sdk.mdx"),
       "utf8"
     );
-    const { attributes } = fm<{ description: string }>(source);
-    const description = attributes.description;
+    const description = source.match(FRONTMATTER_DESCRIPTION)?.[1];
+    if (!description) {
+      throw new Error("migration-ui-sdk.mdx is missing a description");
+    }
 
     expect(description).toContain("Radix UI");
     expect(description).toContain("UI SDK");
