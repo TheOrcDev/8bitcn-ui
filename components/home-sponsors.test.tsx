@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./sponsors", () => ({
   default: () => <section>Loaded sponsors</section>,
+  HomepageSponsors: () => <section>Loaded sponsors</section>,
 }));
 
 import { HomeSponsors } from "./home-sponsors";

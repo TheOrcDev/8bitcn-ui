@@ -6,8 +6,10 @@ import { defineIsland, LazyIsland } from "@/components/lazy-island";
 // (no placeholder to shift). Its client code loads only once scrolling brings
 // it near. The server requires it synchronously (see defineIsland).
 const sponsors = defineIsland(
-  () => import("./sponsors").then((module) => module.default),
-  typeof window === "undefined" ? require("./sponsors").default : undefined
+  () => import("./sponsors").then((module) => module.HomepageSponsors),
+  typeof window === "undefined"
+    ? require("./sponsors").HomepageSponsors
+    : undefined
 );
 
 export function HomeSponsors() {

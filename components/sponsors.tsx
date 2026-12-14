@@ -55,12 +55,20 @@ const sponsors = [
   },
 ];
 
-export default function Sponsors() {
+type SponsorsHeading = "h1" | "h2" | "h3";
+
+interface SponsorsProps {
+  headingAs?: SponsorsHeading;
+}
+
+export default function Sponsors({ headingAs: Heading = "h1" }: SponsorsProps) {
+  const TierHeading = Heading === "h1" ? "h2" : "h3";
+
   return (
     <div className="retro flex flex-col items-center justify-center gap-10 px-5 py-10">
       <div className="flex flex-col items-center gap-5 md:flex-row">
         <div className="flex flex-col gap-2">
-          <h1 className="font-bold text-2xl">Sponsors</h1>
+          <Heading className="font-bold text-2xl">Sponsors</Heading>
           <p className="max-w-xl text-muted-foreground text-xs">
             We are grateful to our sponsors who help us grow and support our
             projects.
@@ -79,7 +87,7 @@ export default function Sponsors() {
 
       <Separator />
 
-      <h2 className="font-bold text-xl">MYTHIC Sponsors</h2>
+      <TierHeading className="font-bold text-xl">MYTHIC Sponsors</TierHeading>
 
       <div className="flex flex-wrap items-center justify-center gap-10">
         {mythicSponsors.map((sponsor) => (
@@ -122,7 +130,9 @@ export default function Sponsors() {
         </div>
       </div>
 
-      <h2 className="font-bold text-xl">LEGENDARY Sponsors</h2>
+      <TierHeading className="font-bold text-xl">
+        LEGENDARY Sponsors
+      </TierHeading>
 
       <div className="flex flex-wrap items-center justify-center gap-10">
         {legendarySponsors.map((sponsor) => (
@@ -152,7 +162,7 @@ export default function Sponsors() {
         </div>
       </div>
 
-      <h2 className="font-bold text-xl">Sponsors</h2>
+      <TierHeading className="font-bold text-xl">Sponsors</TierHeading>
 
       <div className="flex flex-wrap items-center justify-center gap-6">
         {sponsors.map((sponsor) => (
@@ -190,4 +200,8 @@ export default function Sponsors() {
       </div>
     </div>
   );
+}
+
+export function HomepageSponsors() {
+  return <Sponsors headingAs="h2" />;
 }

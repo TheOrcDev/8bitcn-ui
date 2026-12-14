@@ -1,9 +1,13 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   docsMetaDescription,
   MAX_DOCS_META_DESCRIPTION_LENGTH,
   MIN_DOCS_META_DESCRIPTION_LENGTH,
 } from "./docs-meta-description";
+
+const FRONTMATTER_DESCRIPTION = /^description:\s*(.+)$/m;
 
 function expectInRange(text: string) {
   expect(text.length).toBeGreaterThanOrEqual(MIN_DOCS_META_DESCRIPTION_LENGTH);
@@ -63,5 +67,31 @@ describe("docsMetaDescription", () => {
     expect(d).toContain("user profile images");
     expect(d.endsWith(".")).toBe(true);
     expectInRange(d);
+  });
+
+  it("keeps the migration page description between 70 and 160 characters", () => {
+    const source = readFileSync(
+      resolve(import.meta.dirname, "../content/docs/migration-ui-sdk.mdx"),
+      "utf8"
+    );
+    const description = source.match(FRONTMATTER_DESCRIPTION)?.[1];
+    if (!description) {
+      throw new Error("migration-ui-sdk.mdx is missing a description");
+    }
+
+    expect(description).toContain("Radix UI");
+    expect(description).toContain("UI SDK");
+    expect(description).toContain("React 19");
+    expect(description.toLowerCase()).toContain("deprecated");
+    expect(description.toLowerCase()).toContain("install");
+    expect(description.length).toBeGreaterThanOrEqual(70);
+    expect(description.length).toBeLessThanOrEqual(160);
+    expect(
+      docsMetaDescription({
+        title: "Migrate to UI SDK",
+        description,
+        slug: ["migration-ui-sdk"],
+      })
+    ).toBe(description);
   });
 });

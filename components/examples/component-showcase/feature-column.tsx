@@ -157,11 +157,11 @@ export function FeatureColumn({ onReady }: FeatureColumnProps = {}) {
         </CardContent>
       </Card>
 
-      <GameOver />
+      <GameOver headingAs="h2" />
 
       <Card>
         <CardContent>
-          <NotFound1 />
+          <NotFound1 headingAs="h2" />
         </CardContent>
       </Card>
     </div>
