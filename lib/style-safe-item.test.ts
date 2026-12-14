@@ -84,7 +84,7 @@ describe("styleSafeItem", () => {
 
   it("keeps the @tanstack/react-table range from dashboard-01's patch", () => {
     expect(served("dashboard-01").dependencies).toContain(
-      "@tanstack/react-table@^8.21.3"
+      "@tanstack/react-table@^9.3.1"
     );
   });
 

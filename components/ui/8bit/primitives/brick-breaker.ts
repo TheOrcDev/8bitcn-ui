@@ -39,6 +39,24 @@ const MOVEMENT_KEYS: Readonly<Partial<Record<string, "left" | "right">>> = {
   d: "right",
 };
 
+function capturePointer(el: HTMLElement, pointerId: number) {
+  try {
+    el.setPointerCapture?.(pointerId);
+  } catch {
+    // jsdom 31+ and unconnected nodes throw if the pointer isn't active.
+  }
+}
+
+function releaseCapturedPointer(el: HTMLElement, pointerId: number) {
+  try {
+    if (el.hasPointerCapture?.(pointerId)) {
+      el.releasePointerCapture(pointerId);
+    }
+  } catch {
+    // Capture can already have been lost.
+  }
+}
+
 export const BRICK_BREAKER_STATUS_LABELS: Record<BrickBreakerStatus, string> =
   {
     idle: "WAITING",
@@ -747,7 +765,7 @@ export const brickBreaker = definePrimitive({
         }
         el.focus();
         activePointer = event.pointerId;
-        el.setPointerCapture?.(event.pointerId);
+        capturePointer(el, event.pointerId);
         updatePointer(event, el);
 
         if (engine.phase === "idle" && event.pointerType !== "mouse") {
@@ -769,15 +787,13 @@ export const brickBreaker = definePrimitive({
         }
       },
       pointerUp: (event: PointerEvent, el: HTMLElement) => {
-        if (el.hasPointerCapture?.(event.pointerId)) {
-          el.releasePointerCapture(event.pointerId);
-        }
+        releaseCapturedPointer(el, event.pointerId);
         clearPointer(event.pointerId);
       },
       clearPointer,
       releasePointer: (el: HTMLElement) => {
-        if (activePointer !== null && el.hasPointerCapture?.(activePointer)) {
-          el.releasePointerCapture(activePointer);
+        if (activePointer !== null) {
+          releaseCapturedPointer(el, activePointer);
         }
         activePointer = null;
       },

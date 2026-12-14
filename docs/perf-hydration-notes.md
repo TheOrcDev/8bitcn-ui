@@ -28,7 +28,7 @@ The plan's experiments 1 (a fully static docs page) and 2 (bisecting the docs la
 ## Upstream status
 
 - The loop itself was fixed in React by facebook/react#38132 ("Fix: Infinite loop caused by uDV + suspended hydration or retry", merged 6 Nov 2026, with tests in `ReactDOMFizzDeferredValue-test.js`).
-- facebook/react#38266 ("Fix uDV: Re-render while in 'initial' state", 16 Nov 2026) and #38270 (17 Nov 2026) then added the `objectIs(value, initialValue)` short-circuit and changed how the hook tracks its initial state. The short-circuit is what our patch backports: it stops Next's trigger from spawning the deferred lane at all.
+- facebook/react#38266 ("Fix uDV: Re-render while in 'initial' state", 16 Nov 2026) and #38270 (17 Nov 2026) then added the `objectIs(value, initialValue)` short-circuit and changed how the hook tracks its initial state. The short-circuit is what Next 16.5+ vendors: it stops Next's trigger from spawning the deferred lane at all.
 - Not in any stable React release yet: 19.3.1 (14 Oct 2026) still loops.
 - Next 16.5.0 vendors `19.3.0-canary-89d7b2b4-20261123`, which includes all three. Next 16.3.8 and 16.4.6 don't.
 - Minimal plain-React repro: hydrate inside `startTransition`, with a `useDeferredValue` that has an `initialValue`, followed by a `React.lazy` that resolves 3 s later, and no Suspense boundary. Results, unthrottled, commits in about 3 s:
@@ -42,29 +42,11 @@ The plan's experiments 1 (a fully static docs page) and 2 (bisecting the docs la
 
 ## Fix in this repo
 
-`patches/next@16.3.0.patch` (via `pnpm.patchedDependencies`) backports the one-line short-circuit to Next 16.3.0's vendored React. It goes into the client and profiling builds of `react-dom` and `react-dom-experimental`, production and development:
+Next is on **16.5.1**, which vendors a React canary that includes the `objectIs(value, initialValue)` short-circuit in `mountDeferredValueImpl`. The old `patches/next@16.3.0.patch` and `pnpm.patchedDependencies` entry are gone.
 
-```diff
- function mountDeferredValueImpl(hook, value, initialValue) {
-   if (
-     void 0 === initialValue ||
-+    objectIs(value, initialValue) ||
-```
+On a first load, Next still passes `initialValue === value` for the layout-router deferred values. The short-circuit skips the extra deferred lane, so the hydration commit loop does not start. When a prefetch exists (`prefetchRsc !== rsc`), the deferred render still happens as before. The app itself doesn't call `useDeferredValue`.
 
-On a first load, Next passes `initialValue === value`: on a docs load, all 5 deferred-value mounts were counted with identical values. Rendering the same value twice is pure overhead, so this changes no output. When a prefetch exists (`prefetchRsc !== rsc`), the deferred render still happens as before. It covers Next's trigger. The app itself doesn't call `useDeferredValue`.
-
-**Remove the patch when upgrading Next to 16.5.0 or later:** delete `patches/next@16.3.0.patch` and the `pnpm.patchedDependencies` entry. pnpm refuses to install a patch whose version no longer matches, so the upgrade can't leave it behind silently.
-
-### Why not upgrade to Next 16.5.0 now
-
-It fixes the spin too (measured 15 commits, 0.95 s main-thread busy at low machine load), but it changes more than the spin:
-
-- **Docs links get prefetched.** 16.5 prefetches docs sidebar and prev/next links that 16.3 doesn't: 33 RSC prefetch requests on `/docs/components/button` against 6.
-- **Preload hints come along.** On `/docs/blocks/gaming/audio-settings`, prefetching the next page (`chapter-intro`) pulls in its `<link rel="preload" as="image">` for `/images/fiery-skeletons.png`, a 1.7 MB PNG. Bytes during load go from 1.5 MB to 3.2 MB on a slow phone.
-- **New config warning.** 16.5 warns that `cacheComponents` is set without `partialPrefetching`. `partialPrefetching: false` keeps today's behavior.
-- **Fresh release.** 16.5.0 was published on 2 Dec 2026.
-
-That upgrade is worth doing separately, together with shrinking or lazy-loading the chapter-intro background image.
+`partialPrefetching` is left unset. 16.5 warns that `cacheComponents` is set without it; the default (`false`) keeps the 16.3 prefetch set. Enabling it would prefetch docs sidebar and prev/next links (33 RSC prefetch requests on `/docs/components/button` against 6) and can pull large preload images (the chapter-intro 1.7 MB PNG) into a docs load.
 
 ## Results
 

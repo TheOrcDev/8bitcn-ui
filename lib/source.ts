@@ -1,5 +1,20 @@
-import { docs } from "fumadocs-mdx:collections/server";
 import { loader } from "fumadocs-core/source";
+import { pageSchema } from "fumadocs-core/source/schema";
+import { defineDocs } from "fumadocs-mdx/macro";
+import { z } from "zod";
+
+const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    async: false,
+    schema: pageSchema.extend({
+      registry: z.string().optional(),
+      install: z.boolean().optional(),
+      imports: z.enum(["top"]).optional(),
+      card: z.string().optional(),
+    }),
+  },
+});
 
 export const source = loader({
   baseUrl: "/docs",

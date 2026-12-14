@@ -5,6 +5,9 @@ const withMDX = createMDX();
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Keep 16.3 prefetch: docs sidebar/prev-next were not prefetched, and
+  // Partial Prefetching would pull large chapter-intro image preloads.
+  partialPrefetching: false,
   outputFileTracingIncludes: {
     "/docs/**/*": ["./content/docs/**/*"],
   },

@@ -2,8 +2,8 @@
   "$comment": "Client JS budgets in KB min+gzip (1 KB = 1024 bytes), checked by `pnpm size:components --check`. Regenerate with `pnpm size:components --update` (measured size + 10%, rounded up to 0.5 KB) when a size change is intended.",
   "components": {
     "accordion": {
-      "sdk": 35,
-      "radix": 19.5
+      "sdk": 38,
+      "radix": 24.5
     },
     "agent": {
       "sdk": 0.5
@@ -12,204 +12,204 @@
       "sdk": 13.5
     },
     "alert-dialog": {
-      "sdk": 52.5,
-      "radix": 27.5
+      "sdk": 57,
+      "radix": 31
     },
     "avatar": {
-      "sdk": 27.5,
-      "radix": 16
+      "sdk": 29,
+      "radix": 17
     },
     "badge": {
-      "sdk": 14.5
+      "sdk": 15
     },
     "breadcrumb": {
-      "sdk": 29,
-      "radix": 15.5
+      "sdk": 31,
+      "radix": 17
     },
     "button": {
-      "sdk": 28,
-      "radix": 15
+      "sdk": 29.5,
+      "radix": 15.5
     },
     "button-group": {
-      "sdk": 36,
-      "radix": 14.5
+      "sdk": 37.5,
+      "radix": 15
     },
     "calendar": {
-      "sdk": 91,
-      "radix": 68.5
+      "sdk": 97.5,
+      "radix": 75.5
     },
     "card": {
       "sdk": 13.5
     },
     "carousel": {
-      "sdk": 48.5,
-      "radix": 37.5
+      "sdk": 51.5,
+      "radix": 39
     },
     "chart": {
-      "sdk": 111.5
+      "sdk": 125
     },
     "checkbox": {
-      "sdk": 34.5,
-      "radix": 18.5
+      "sdk": 37.5,
+      "radix": 21.5
     },
     "collapsible": {
-      "sdk": 29.5,
-      "radix": 16
+      "sdk": 32,
+      "radix": 18
     },
     "command": {
-      "sdk": 73.5,
-      "radix": 44.5
+      "sdk": 80,
+      "radix": 49.5
     },
     "context-menu": {
-      "sdk": 69,
-      "radix": 44
+      "sdk": 75,
+      "radix": 51
     },
     "dialog": {
-      "sdk": 53,
-      "radix": 26.5
+      "sdk": 58,
+      "radix": 30.5
     },
     "drawer": {
-      "sdk": 70.5,
-      "radix": 35
+      "sdk": 62,
+      "radix": 39
     },
     "dropdown-menu": {
-      "sdk": 69,
-      "radix": 44.5
+      "sdk": 74.5,
+      "radix": 51
     },
     "empty": {
       "sdk": 13.5
     },
     "enemy-health-display": {
-      "sdk": 9,
-      "radix": 9
+      "sdk": 10,
+      "radix": 9.5
     },
     "health-bar": {
-      "sdk": 8,
+      "sdk": 9,
       "radix": 1
     },
     "hover-card": {
-      "sdk": 51.5,
-      "radix": 30
+      "sdk": 56,
+      "radix": 32.5
     },
     "icons": {
       "sdk": 1.5
     },
     "input": {
-      "sdk": 30,
+      "sdk": 32,
       "radix": 13
     },
     "input-otp": {
-      "sdk": 34,
-      "radix": 18.5
+      "sdk": 36.5,
+      "radix": 19.5
     },
     "item": {
-      "sdk": 26.5,
-      "radix": 15
+      "sdk": 28,
+      "radix": 16
     },
     "kbd": {
       "sdk": 12.5
     },
     "label": {
-      "sdk": 26.5,
-      "radix": 14
+      "sdk": 28.5,
+      "radix": 15
     },
     "mana-bar": {
-      "sdk": 8,
+      "sdk": 9,
       "radix": 1
     },
     "menubar": {
-      "sdk": 72,
-      "radix": 45.5
+      "sdk": 77.5,
+      "radix": 52
     },
     "navigation-menu": {
-      "sdk": 58.5,
-      "radix": 25
+      "sdk": 62.5,
+      "radix": 30.5
     },
     "pagination": {
-      "sdk": 32,
-      "radix": 15.5
+      "sdk": 34,
+      "radix": 16.5
     },
     "popover": {
-      "sdk": 56,
-      "radix": 37
+      "sdk": 60.5,
+      "radix": 40.5
     },
     "progress": {
-      "sdk": 27.5,
-      "radix": 15.5
+      "sdk": 28.5,
+      "radix": 16.5
     },
     "radio-group": {
-      "sdk": 37,
-      "radix": 21.5
+      "sdk": 40,
+      "radix": 27
     },
     "resizable": {
-      "sdk": 39,
-      "radix": 24.5
+      "sdk": 41,
+      "radix": 32
     },
     "scroll-area": {
-      "sdk": 35,
-      "radix": 19
+      "sdk": 37,
+      "radix": 21
     },
     "select": {
-      "sdk": 77,
-      "radix": 44.5
+      "sdk": 83,
+      "radix": 51.5
     },
     "separator": {
-      "sdk": 25,
-      "radix": 14
+      "sdk": 26.5,
+      "radix": 14.5
     },
     "sheet": {
-      "sdk": 70.5,
-      "radix": 26.5
+      "sdk": 62,
+      "radix": 30.5
     },
     "skeleton": {
       "sdk": 12.5
     },
     "slider": {
-      "sdk": 37,
-      "radix": 19
+      "sdk": 39,
+      "radix": 24
     },
     "spinner": {
       "sdk": 13
     },
     "switch": {
-      "sdk": 29.5,
-      "radix": 16
+      "sdk": 31.5,
+      "radix": 18
     },
     "table": {
       "sdk": 13.5
     },
     "tabs": {
-      "sdk": 39.5,
-      "radix": 19
+      "sdk": 41,
+      "radix": 24
     },
     "textarea": {
-      "sdk": 29.5,
+      "sdk": 30.5,
       "radix": 13
     },
     "toast": {
-      "sdk": 44,
+      "sdk": 48,
       "radix": 5.5
     },
     "toggle": {
-      "sdk": 29.5,
-      "radix": 15
+      "sdk": 31,
+      "radix": 16.5
     },
     "toggle-group": {
-      "sdk": 41,
-      "radix": 41
+      "sdk": 44,
+      "radix": 43.5
     },
     "tooltip": {
-      "sdk": 55,
-      "radix": 32
+      "sdk": 58.5,
+      "radix": 35.5
     },
     "xp-bar": {
-      "sdk": 8,
+      "sdk": 9,
       "radix": 1
     }
   },
   "totals": {
-    "all-sdk": 348.5,
-    "paired-sdk": 257,
-    "all-radix": 204.5
+    "all-sdk": 361,
+    "paired-sdk": 256.5,
+    "all-radix": 226.5
   }
 }
