@@ -22,8 +22,10 @@ export const metadata: Metadata = {
 // assistive technology, in the server HTML, so nothing flashes or shifts.
 // The screensaver drops `data-taking-over` when it unmounts, and a 404 that
 // React keeps hidden (display: none) for back navigation never takes over.
+// Only `display: none` counts: other inline styles that mention "none"
+// (pointer-events, user-select) must not switch the takeover off.
 const TAKE_OVER_PAGE =
-  "body:has(main[data-taking-over]:not([style*=none],[style*=none] main)){overflow:hidden;visibility:hidden}main[data-taking-over]{visibility:visible}";
+  'body:has(main[data-taking-over]:not([style*="display: none" i],[style*="display:none" i],[style*="display: none" i] main,[style*="display:none" i] main)){overflow:hidden;visibility:hidden}main[data-taking-over]{visibility:visible}';
 
 export default function NotFound() {
   return (
@@ -35,7 +37,7 @@ export default function NotFound() {
       <style>{TAKE_OVER_PAGE}</style>
       <Screensaver />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6">
-        <div className="retro pointer-events-auto flex items-center gap-4 border-4 border-foreground bg-card px-3 py-2 text-card-foreground sm:gap-6 sm:px-4 dark:border-ring">
+        <div className="retro pointer-events-auto flex items-center gap-4 border-4 border-foreground bg-card px-4 py-4 text-card-foreground sm:gap-6 sm:px-5 dark:border-ring">
           <div>
             <h1 className="font-bold text-sm">
               404<span className="sr-only"> Page not found</span>
@@ -44,7 +46,12 @@ export default function NotFound() {
               That address floated away.
             </p>
           </div>
-          <Button asChild className="h-10 shrink-0" size="sm">
+          <Button
+            asChild
+            // The pixel border hides the default ring; this outline clears it.
+            className="h-10 shrink-0 focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid focus-visible:outline-offset-8 dark:focus-visible:outline-ring"
+            size="sm"
+          >
             <Link href="/">
               <span aria-hidden="true">
                 <HomeIcon />

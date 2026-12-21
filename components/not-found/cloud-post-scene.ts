@@ -107,8 +107,9 @@ export function paletteAt(phase: number): Palette {
 export function layoutFor(width: number, height: number, dpr: number) {
   const side = Math.min(width, height * 1.2);
   const pixel = Math.max(2, Math.round((side * dpr) / 180));
-  const w = Math.ceil((width * dpr) / pixel);
-  const h = Math.ceil((height * dpr) / pixel);
+  // At least 1 x 2 logical pixels, so a collapsed window can't break drawing.
+  const w = Math.max(1, Math.ceil((width * dpr) / pixel));
+  const h = Math.max(2, Math.ceil((height * dpr) / pixel));
   return { cssScale: pixel / dpr, h, pixel, w };
 }
 
@@ -308,14 +309,19 @@ interface CloudShape {
   w: number;
 }
 
-function cloudShape(rand: () => number, width: number): CloudShape {
+function cloudShape(
+  rand: () => number,
+  width: number,
+  fullTop = false
+): CloudShape {
   const height = Math.max(5, Math.round(width * 0.38));
   const bumps = 3 + Math.floor(rand() * 2) + Math.floor(width / 14);
   const circles: [number, number, number][] = [];
   for (let i = 0; i < bumps; i++) {
     // Never taller than the cloud (a taller circle would be cut flat on
     // top); the middle bump is the tallest.
-    const middle = i === Math.floor(bumps / 2);
+    // A full top (every bump at full height) leaves room for lettering.
+    const middle = fullTop || i === Math.floor(bumps / 2);
     const r = height * (middle ? 0.5 : 0.28 + rand() * 0.2);
     const cx = r + (i / (bumps - 1)) * (width - 2 * r);
     circles.push([cx, height - r, r]);
@@ -425,7 +431,8 @@ function makeLayer(
     const address = options.address === true && i === 0;
     const shape = cloudShape(
       rand,
-      address ? 46 : Math.round(lerp(options.size[0], options.size[1], rand()))
+      address ? 46 : Math.round(lerp(options.size[0], options.size[1], rand())),
+      address
     );
     clouds.push({
       address,
@@ -518,7 +525,7 @@ function paintSky(ctx: CanvasRenderingContext2D, world: World, p: Palette) {
     bands.push(colorAt(i / SKY_STEPS));
   }
   for (let y = 0; y < h; y++) {
-    const f = (y / (h - 1)) * SKY_STEPS;
+    const f = h > 1 ? (y / (h - 1)) * SKY_STEPS : 0;
     const band = Math.min(SKY_STEPS - 1, Math.floor(f));
     const threshold = (f - band) * 16;
     const a = bands[band];
@@ -573,7 +580,8 @@ function paintSunAndMoon(
   const { h, w } = world;
   const arc = (t: number) => [
     w * (0.12 + 0.76 * t),
-    h * 0.5 - Math.sin(Math.PI * t) * h * 0.38,
+    // Rise and set behind the back cloud sea, not in open sky.
+    h * 0.92 - Math.sin(Math.PI * t) * h * 0.76,
   ];
   const { moon, sun } = celestial(phase);
   if (sun !== null) {
@@ -992,14 +1000,18 @@ export function startCloudPost(canvas: HTMLCanvasElement): () => void {
     };
   }
   const motion = window.matchMedia(REDUCED_MOTION);
-  let world = makeWorld(ctx, 1, 1);
+  let world = makeWorld(ctx, 1, 2);
   let frame = 0;
   let last = 0;
   let time = 0;
 
+  /** Fits the canvas to its parent; false while the parent has no size. */
   const resize = () => {
     const parent = canvas.parentElement ?? document.body;
     const { width, height } = parent.getBoundingClientRect();
+    if (width < 1 || height < 1) {
+      return false;
+    }
     const layout = layoutFor(width, height, window.devicePixelRatio || 1);
     canvas.width = layout.w;
     canvas.height = layout.h;
@@ -1010,6 +1022,7 @@ export function startCloudPost(canvas: HTMLCanvasElement): () => void {
     canvas.style.left = `${Math.floor((width - cssWidth) / 2)}px`;
     canvas.style.top = `${Math.floor((height - cssHeight) / 2)}px`;
     world = makeWorld(ctx, layout.w, layout.h);
+    return true;
   };
 
   const still = () => {
@@ -1051,14 +1064,16 @@ export function startCloudPost(canvas: HTMLCanvasElement): () => void {
     }
   };
 
+  // Resizing clears the canvas, so repaint at once (even while the loop
+  // runs) instead of showing a blank frame until the next one.
   const onResize = () => {
-    resize();
-    if (!frame) {
-      if (motion.matches) {
-        still();
-      } else {
-        paint(ctx, world, time, time / DAY_SECONDS, 0);
-      }
+    if (!resize()) {
+      return;
+    }
+    if (motion.matches) {
+      still();
+    } else {
+      paint(ctx, world, time, time / DAY_SECONDS, 0);
     }
   };
 

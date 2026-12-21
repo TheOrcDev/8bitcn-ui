@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 // Next.js ships the root not-found boundary's client code with every page,
 // so this stays tiny: the scene itself is a separate chunk, imported only
@@ -8,11 +8,12 @@ import { useEffect, useRef } from "react";
 export function Screensaver() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
+  // A layout effect, so a 404 restored by browser Back takes the page over
+  // again before the next paint.
+  useLayoutEffect(() => {
     // The page takeover (see app/not-found.tsx) lasts only while this is
     // mounted, so a 404 kept hidden for back navigation can't hide the next page.
-    const page = canvas?.closest("main");
+    const page = canvasRef.current?.closest("main");
     page?.setAttribute("data-taking-over", "");
     // The site search dialog would open invisibly under the takeover.
     const blockSearchKey = (event: KeyboardEvent) => {
@@ -21,7 +22,14 @@ export function Screensaver() {
       }
     };
     window.addEventListener("keydown", blockSearchKey, true);
+    return () => {
+      page?.removeAttribute("data-taking-over");
+      window.removeEventListener("keydown", blockSearchKey, true);
+    };
+  }, []);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
     let cancelled = false;
     let stop: (() => void) | undefined;
     import("./cloud-post-scene").then(
@@ -37,8 +45,6 @@ export function Screensaver() {
     return () => {
       cancelled = true;
       stop?.();
-      page?.removeAttribute("data-taking-over");
-      window.removeEventListener("keydown", blockSearchKey, true);
     };
   }, []);
 

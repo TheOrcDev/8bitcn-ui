@@ -77,6 +77,38 @@ test.describe("404 page", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
+  test("other inline styles mentioning none don't end the takeover", async ({
+    page,
+  }) => {
+    await page.goto(MISSING);
+    await expect(canvas(page)).toHaveAttribute("data-state", "running");
+    // What a Radix dialog or a drag sets on the page.
+    await page.evaluate(() => {
+      document.documentElement.style.userSelect = "none";
+      document.body.style.pointerEvents = "none";
+      const parent = document.querySelector("main[data-screensaver]")
+        ?.parentElement as HTMLElement | null;
+      if (parent) {
+        parent.style.pointerEvents = "none";
+      }
+    });
+    await expect(page.locator("header").first()).toBeHidden();
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).visibility)
+    ).toBe("hidden");
+  });
+
+  test("Back home shows a focus ring outside its pixel border", async ({
+    page,
+  }) => {
+    await page.goto(MISSING);
+    await page.keyboard.press("Tab");
+    const home = page.getByRole("link", BACK_HOME);
+    await expect(home).toBeFocused();
+    await expect(home).toHaveCSS("outline-style", "solid");
+    await expect(home).toHaveCSS("outline-offset", "8px");
+  });
+
   test("pauses while the tab is hidden and resumes after", async ({ page }) => {
     await page.goto(MISSING);
     await expect(canvas(page)).toHaveAttribute("data-state", "running");
