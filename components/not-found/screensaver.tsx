@@ -1,66 +1,54 @@
 "use client";
 
-import { type ComponentType, useEffect, useState } from "react";
-
-import { cn } from "@/lib/utils";
-
-import { ACTION_CLASS, Frame } from "./frame";
-import { SCENES } from "./scenes";
-import { onWakeInput } from "./wake-input";
-import type { WakePanelProps } from "./wake-panel";
-
-type ScreensaverProps = Omit<WakePanelProps, "startAwake">;
+import { useEffect, useRef } from "react";
 
 // Next.js ships the root not-found boundary's client code with every page,
-// so this loader stays tiny: it renders the same frame as the server, notes
-// any early input, and imports the wake panel (search, scene host, motion
-// rules) only once it is running on an actual 404.
-export function Screensaver(props: ScreensaverProps) {
-  const [Panel, setPanel] = useState<ComponentType<WakePanelProps> | null>(
-    null
-  );
-  const [startAwake, setStartAwake] = useState(false);
+// so this stays tiny: the scene itself is a separate chunk, imported only
+// once this canvas is on screen.
+export function Screensaver() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const canvas = canvasRef.current;
+    // The page takeover (see app/not-found.tsx) lasts only while this is
+    // mounted, so a 404 kept hidden for back navigation can't hide the next page.
+    const page = canvas?.closest("main");
+    page?.setAttribute("data-taking-over", "");
+    // The site search dialog would open invisibly under the takeover.
+    const blockSearchKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+      }
+    };
+    window.addEventListener("keydown", blockSearchKey, true);
+
     let cancelled = false;
-    const stopListening = onWakeInput(() => setStartAwake(true));
-    import("./wake-panel").then(
-      (module) => {
-        if (!cancelled) {
-          stopListening();
-          setPanel(() => module.WakePanel);
+    let stop: (() => void) | undefined;
+    import("./cloud-post-scene").then(
+      ({ startCloudPost }) => {
+        if (!cancelled && canvas) {
+          stop = startCloudPost(canvas);
         }
       },
       () => {
-        // The links already work; keep the static frame.
+        // The plain sky and the way home are already there.
       }
     );
     return () => {
       cancelled = true;
-      stopListening();
+      stop?.();
+      page?.removeAttribute("data-taking-over");
+      window.removeEventListener("keydown", blockSearchKey, true);
     };
   }, []);
 
-  if (Panel) {
-    return <Panel {...props} startAwake={startAwake} />;
-  }
   return (
-    <Frame
-      {...props}
-      line={SCENES[0].line}
-      search={
-        // Holds the search button's place (same box) until it can work.
-        <span
-          aria-hidden="true"
-          className={cn(
-            ACTION_CLASS,
-            "invisible inline-flex items-center justify-center gap-1.5 px-3 font-medium text-sm"
-          )}
-        >
-          <span className="size-4" />
-          Search
-        </span>
-      }
-    />
+    <div aria-hidden="true" className="absolute inset-0">
+      <canvas
+        className="absolute top-0 left-0 size-full [image-rendering:pixelated]"
+        data-scene="cloud-post"
+        ref={canvasRef}
+      />
+    </div>
   );
 }
