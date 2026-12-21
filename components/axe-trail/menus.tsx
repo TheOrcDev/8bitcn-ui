@@ -226,12 +226,58 @@ function IntroCard({
   );
 }
 
+const RUNES_PER_LEVEL = 3;
+
+/** After the last level: the fire is home. */
+function EndingCard({
+  actions,
+  result,
+  save,
+}: Pick<MenusProps, "actions" | "save"> & { result: LevelResult }) {
+  const runes = Object.values(save.best).reduce((n, b) => n + b.runes, 0);
+  return (
+    <div className="flex flex-col gap-3">
+      <VictoryScreen
+        battleReport={[
+          { description: "Fallen", id: 1, title: "Rust Warden" },
+          { description: "Burning again", id: 2, title: "Ember Totem" },
+          {
+            description: `${runes}/${LEVELS.length * RUNES_PER_LEVEL}`,
+            id: 3,
+            title: "Runestones, all levels",
+          },
+        ]}
+        headingAs="h2"
+        stats={[
+          { id: 1, stats: formatTime(result.time), title: "Boss time" },
+          { id: 2, stats: result.shards, title: "Shards" },
+        ]}
+      />
+      <p className="text-center text-foreground text-xs">
+        The clan's fire is home. Thanks for playing Axe Trail.
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button onClick={() => actions.startLevel(0)}>Play again</Button>
+        <Button onClick={() => actions.goTo("levels")} variant="outline">
+          Levels
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function VictoryCard({
   actions,
   levelIndex,
   result,
-}: Pick<MenusProps, "actions" | "levelIndex"> & { result: LevelResult }) {
+  save,
+}: Pick<MenusProps, "actions" | "levelIndex" | "save"> & {
+  result: LevelResult;
+}) {
   const hasNext = levelIndex < LEVELS.length - 1;
+  if (!hasNext) {
+    return <EndingCard actions={actions} result={result} save={save} />;
+  }
   return (
     <div className="flex flex-col gap-3">
       <VictoryScreen

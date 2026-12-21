@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createGame, stepGame } from "@/lib/games/axe-trail/engine";
+import { bossOf, createGame, stepGame } from "@/lib/games/axe-trail/engine";
 import { LEVELS } from "@/lib/games/axe-trail/levels";
 import {
   consumePresses,
@@ -13,6 +13,7 @@ import {
 // (run, jump, swing, wait), best-first towards the totem, and it never
 // takes a hit. If it finds a way, a player can finish the level without
 // losing a heart; if a level change makes that impossible, this fails.
+// On the boss level it also has to bring the Rust Warden down first.
 
 interface Move {
   frames: number;
@@ -54,6 +55,13 @@ const MOVES: readonly Move[] = [
     press: { jumpPressed: true },
   },
   { frames: FRAMES, hold: {}, name: "W", press: {} },
+  { frames: FRAMES, hold: {}, name: "A", press: { attackPressed: true } },
+  {
+    frames: FRAMES,
+    hold: { left: true },
+    name: "AL",
+    press: { attackPressed: true },
+  },
   {
     frames: FRAMES,
     hold: { right: true },
@@ -86,7 +94,21 @@ function keyOf(state: GameState): string {
   const p = state.player;
   const killed = state.enemies.filter((e) => !e.alive).length;
   const air = p.grounded ? "g" : Math.sign(Math.round(p.vy / 50));
-  return `${Math.round(p.x / 3)},${Math.round(p.y / 3)},${air},${killed}`;
+  const boss = bossOf(state);
+  const bossKey = boss
+    ? `,${boss.hp},${boss.phase},${Math.round(boss.x / 6)},${Math.floor(boss.t / 10)}`
+    : "";
+  return `${Math.round(p.x / 3)},${Math.round(p.y / 3)},${air},${killed}${bossKey}`;
+}
+
+/** Further right is better; on the boss level, every hit counts for more. */
+function scoreOf(state: GameState, moveCount: number): number {
+  const boss = bossOf(state);
+  let damage = 0;
+  if (boss) {
+    damage = boss.alive ? 3 - boss.hp : 3;
+  }
+  return state.player.x - moveCount * 0.5 + damage * 2000;
 }
 
 /** Best-first search; returns the moves that reach the totem, or null. */
@@ -120,7 +142,7 @@ function solve(def: (typeof LEVELS)[number], budget = 60_000) {
       const moves = [...node.moves, move.name];
       open.push({
         moves,
-        score: next.player.x - moves.length * 0.5,
+        score: scoreOf(next, moves.length),
         state: next,
       });
     }
@@ -142,6 +164,7 @@ describe("Axe Trail playthrough", () => {
         }
       }
       expect(replay.status).toBe("won");
+      expect(bossOf(replay)?.alive ?? false).toBe(false);
       expect(replay.hearts).toBe(replay.maxHearts);
     }, 120_000);
   }

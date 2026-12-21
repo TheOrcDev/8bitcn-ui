@@ -10,7 +10,12 @@ import {
   useState,
 } from "react";
 
-import { Hud, type HudState, LevelProgress } from "@/components/axe-trail/hud";
+import {
+  BossBar,
+  Hud,
+  type HudState,
+  LevelProgress,
+} from "@/components/axe-trail/hud";
 import {
   type GameSettings,
   type LevelResult,
@@ -21,8 +26,10 @@ import {
 import { type PadAction, TouchPads } from "@/components/axe-trail/touch-pads";
 import { createSfx, type Sfx } from "@/lib/games/axe-trail/audio";
 import { applyAction, KEY_ACTIONS } from "@/lib/games/axe-trail/controls";
+import { ENEMY_SPECS, WARDEN_SLEEP } from "@/lib/games/axe-trail/enemies";
 import {
   advanceGame,
+  bossOf,
   createGame,
   levelProgress,
   retryFromCheckpoint,
@@ -61,6 +68,8 @@ import { cn } from "@/lib/utils";
 import "@/components/ui/8bit/styles/retro.css";
 
 const EMPTY_HUD: HudState = {
+  bossHp: null,
+  bossMax: 1,
   hearts: 3,
   maxHearts: 3,
   progress: 0,
@@ -82,10 +91,12 @@ const levelIndexOf = (state: GameState) =>
 const ANNOUNCEMENTS: Partial<
   Record<GameEvent["type"], (state: GameState) => string>
 > = {
+  bossdown: () => "The Rust Warden falls. Light the totem.",
   checkpoint: () => "Checkpoint reached.",
   gameover: () => "Game over.",
   hurt: (s) => `Ouch. ${s.hearts} ${s.hearts === 1 ? "heart" : "hearts"} left.`,
   meat: () => "Meat. One heart back.",
+  roar: () => "The Rust Warden wakes.",
   rune: (s) => `Runestone found, ${s.runes} of ${s.runesTotal}.`,
   won: () => "The totem is lit. Level complete.",
 };
@@ -100,7 +111,11 @@ function announcementFor(state: GameState): string | null {
 }
 
 function hudFrom(state: GameState): HudState {
+  const boss = bossOf(state);
+  const awake = boss?.alive === true && boss.phase !== WARDEN_SLEEP;
   return {
+    bossHp: awake ? boss.hp : null,
+    bossMax: boss ? ENEMY_SPECS[boss.kind].hp : 1,
     hearts: state.hearts,
     maxHearts: state.maxHearts,
     progress: Math.round(levelProgress(state) * 50) / 50,
@@ -532,7 +547,11 @@ export default function AxeTrailGame() {
       </div>
 
       <div className={cn(!inLevel && "invisible")}>
-        <LevelProgress value={hud.progress} />
+        {hud.bossHp === null ? (
+          <LevelProgress value={hud.progress} />
+        ) : (
+          <BossBar hp={hud.bossHp} max={hud.bossMax} />
+        )}
       </div>
       <p className="sr-only" id={controlsId}>
         Arrow keys or A and D move, Space jumps, X swings the axe, C or Shift

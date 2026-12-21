@@ -11,6 +11,7 @@ import {
   enemyDrowns,
   enemyHarms,
   moveEnemy,
+  wardenHit,
 } from "@/lib/games/axe-trail/enemies";
 import {
   hasDash,
@@ -458,11 +459,19 @@ function chopEnemy(state: GameState, e: Enemy, hitbox: Box | null): boolean {
   e.knock = 10;
   e.vx = p.facing * 90;
   if (e.hp > 0) {
+    if (e.kind === "warden") {
+      wardenHit(e);
+    }
     emit(state, "hit", centerX(e), centerY(e));
     return true;
   }
   e.alive = false;
-  emit(state, "kill", centerX(e), centerY(e));
+  emit(
+    state,
+    e.kind === "warden" ? "bossdown" : "kill",
+    centerX(e),
+    centerY(e)
+  );
   state.pickups.push({
     h: 12,
     id: 20_000 + e.id,
@@ -530,11 +539,18 @@ function collect(state: GameState): void {
       emit(state, "checkpoint", box.x + 8, box.y);
     }
   });
-  if (overlaps(p, state.goal)) {
+  if (overlaps(p, state.goal) && !bossAlive(state)) {
     state.status = "won";
     emit(state, "won", centerX(state.goal), state.goal.y);
   }
 }
+
+/** The level's boss, if it has one, alive or not. */
+export const bossOf = (state: GameState) =>
+  state.enemies.find((e) => e.kind === "warden");
+
+/** True while a boss stands between the orc and the totem. */
+export const bossAlive = (state: GameState) => bossOf(state)?.alive === true;
 
 // --- Camera -----------------------------------------------------------------
 

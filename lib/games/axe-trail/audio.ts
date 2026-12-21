@@ -21,6 +21,10 @@ const notes = (wave: Wave, freqs: readonly number[], dur: number): Tone[] =>
   freqs.map((freq, i) => ({ at: i * dur, dur, freq, wave }));
 
 const SOUNDS: Partial<Record<GameEventType, readonly Tone[]>> = {
+  bossdown: [
+    { dur: 0.4, freq: 300, wave: "noise" },
+    ...notes("square", [784, 659, 523, 392, 523, 784], 0.09),
+  ],
   checkpoint: notes("square", [523, 659, 784], 0.07),
   crate: [{ dur: 0.08, freq: 900, gain: 0.7, wave: "noise" }],
   crumble: [{ dur: 0.12, freq: 300, gain: 0.5, wave: "noise" }],
@@ -35,9 +39,14 @@ const SOUNDS: Partial<Record<GameEventType, readonly Tone[]>> = {
   ],
   meat: [{ dur: 0.14, freq: 520, to: 780, wave: "triangle" }],
   respawn: [{ dur: 0.14, freq: 330, to: 660, wave: "triangle" }],
+  roar: [{ dur: 0.55, freq: 110, gain: 0.9, to: 55, wave: "sawtooth" }],
   rock: [{ dur: 0.16, freq: 180, wave: "noise" }],
   rune: notes("triangle", [660, 880, 1100, 1320], 0.06),
   shard: notes("square", [988, 1319], 0.045),
+  slam: [
+    { dur: 0.3, freq: 160, wave: "noise" },
+    { dur: 0.25, freq: 90, to: 40, wave: "square" },
+  ],
   splash: [{ dur: 0.22, freq: 500, gain: 0.8, wave: "noise" }],
   swing: [{ dur: 0.06, freq: 1400, gain: 0.35, wave: "noise" }],
   wall: [{ dur: 0.18, freq: 220, wave: "noise" }],

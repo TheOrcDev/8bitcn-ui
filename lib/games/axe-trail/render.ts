@@ -4,7 +4,12 @@
 // then each frame is a few hundred drawImage calls. The canvas is scaled up
 // by CSS with `image-rendering: pixelated`, so every pixel stays crisp.
 
-import { ROCK_GONE, ROCK_WARN } from "@/lib/games/axe-trail/enemies";
+import {
+  ROCK_GONE,
+  ROCK_WARN,
+  WARDEN_STUNNED,
+  WARDEN_WINDUP,
+} from "@/lib/games/axe-trail/enemies";
 import { attackHitbox } from "@/lib/games/axe-trail/engine";
 import { type BiomeId, TILE } from "@/lib/games/axe-trail/levels";
 import {
@@ -24,6 +29,8 @@ import {
   STUMPLING,
   STUMPLING_STEP,
   THORNBACK,
+  WARDEN,
+  WARDEN_OPEN,
 } from "@/lib/games/axe-trail/sprites";
 import {
   type Enemy,
@@ -394,6 +401,8 @@ export interface Art {
   thornback: Baked;
   thorns: Canvas;
   totem: { lit: Canvas; unlit: Canvas };
+  /** Armored, then stunned with the core open. */
+  warden: [Baked, Baked];
 }
 
 export function createArt(biome: BiomeId): Art {
@@ -437,6 +446,7 @@ export function createArt(biome: BiomeId): Art {
     thornback: bake(THORNBACK),
     thorns: thornTile(p),
     totem: { lit: totemSprite(true), unlit: totemSprite(false) },
+    warden: [bake(WARDEN), bake(WARDEN_OPEN)],
   };
 }
 
@@ -572,8 +582,22 @@ function enemySprite(art: Art, e: Enemy, frame: number): Baked | null {
       return art.rock;
     case "bat":
       return art.bat[e.phase === 0 ? 0 : Math.floor(frame / 6) % 2];
+    case "warden":
+      return art.warden[e.phase === WARDEN_STUNNED ? 1 : 0];
     default:
       return null;
+  }
+}
+
+/** A shockwave: a low, flickering lick of forge fire rolling along. */
+function drawWave(ctx: Ctx, e: Enemy, cam: Point, frame: number): void {
+  const x = Math.round(e.x - cam.x);
+  const y = Math.round(e.y - cam.y);
+  rect(ctx, OUTLINE, x, y + 2, e.w, e.h - 2);
+  rect(ctx, "#e0461a", x + 1, y + 3, e.w - 2, e.h - 4);
+  for (let i = 0; i < 3; i++) {
+    const tall = (i + Math.floor(frame / 4)) % 2 === 0 ? 4 : 2;
+    rect(ctx, "#ffd060", x + 1 + i * 3, y + 5 - tall, 2, tall);
   }
 }
 
@@ -617,6 +641,21 @@ function drawPickups(
   }
 }
 
+/** Not drawn this frame: dead, blinking after a hit, or a rock regrowing. */
+function enemyHidden(e: Enemy, calm: boolean): boolean {
+  const blinking = e.flash > 0 && !calm && e.flash % 4 < 2;
+  const regrowing = e.kind === "rock" && e.phase === ROCK_GONE;
+  return !e.alive || blinking || regrowing;
+}
+
+/** A one-pixel shake for a rock about to drop or a Warden about to leap. */
+function enemyShake(e: Enemy, calm: boolean): number {
+  const warning =
+    (e.kind === "rock" && e.phase === ROCK_WARN) ||
+    (e.kind === "warden" && e.phase === WARDEN_WINDUP);
+  return warning && !calm ? (Math.floor(e.t / 2) % 2) * 2 - 1 : 0;
+}
+
 function drawEnemies(
   ctx: Ctx,
   state: GameState,
@@ -625,9 +664,11 @@ function drawEnemies(
   calm: boolean
 ): void {
   for (const e of state.enemies) {
-    const blinking = e.flash > 0 && !calm && e.flash % 4 < 2;
-    const regrowing = e.kind === "rock" && e.phase === ROCK_GONE;
-    if (!e.alive || blinking || regrowing) {
+    if (enemyHidden(e, calm)) {
+      continue;
+    }
+    if (e.kind === "wave") {
+      drawWave(ctx, e, cam, calm ? 0 : state.frame);
       continue;
     }
     const baked = enemySprite(art, e, state.frame);
@@ -636,10 +677,10 @@ function drawEnemies(
       continue;
     }
     const img = e.dir > 0 ? baked.left : baked.right;
-    const warning = e.kind === "rock" && e.phase === ROCK_WARN && !calm;
-    const shake = warning ? (Math.floor(e.t / 2) % 2) * 2 - 1 : 0;
-    const x = Math.round(e.x + e.w / 2 - 8 - cam.x) + shake;
-    ctx.drawImage(img, x, Math.round(e.y + e.h - 14 - cam.y));
+    // Sprites leave two blank rows under the feet.
+    const x = Math.round(e.x + e.w / 2 - img.width / 2 - cam.x);
+    const y = Math.round(e.y + e.h - (img.height - 2) - cam.y);
+    ctx.drawImage(img, x + enemyShake(e, calm), y);
   }
 }
 

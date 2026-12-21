@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  WARDEN_LEAP,
+  WARDEN_SLEEP,
+  WARDEN_STUNNED,
+  WARDEN_WALK,
+} from "@/lib/games/axe-trail/enemies";
+import {
   advanceGame,
+  bossAlive,
+  bossOf,
   createGame,
   retryFromCheckpoint,
   stepGame,
@@ -14,6 +22,7 @@ import {
   type GameState,
   GRAVITY,
   JUMP_VELOCITY,
+  overlaps,
   STEP,
 } from "@/lib/games/axe-trail/world";
 
@@ -478,6 +487,79 @@ describe("Axe Trail engine", () => {
     }
     expect(lowest).toBeGreaterThan(bat.oy + TILE);
     expect(bat.x).toBeLessThan(startX);
+  });
+
+  it("wakes the Rust Warden, which leaps, slams and sends shockwaves", () => {
+    const state = createGame(
+      level(
+        [
+          "..................................",
+          "..................................",
+          "..P...........W.................G.",
+          "##################################",
+        ],
+        "forge"
+      )
+    );
+    const warden = bossOf(state);
+    expect(warden?.phase).toBe(WARDEN_SLEEP);
+    run(state, 40, { right: true });
+    expect(warden?.phase).not.toBe(WARDEN_SLEEP);
+    let leapt = false;
+    let waves = 0;
+    for (let i = 0; i < 400 && warden?.phase !== WARDEN_STUNNED; i++) {
+      run(state, 1, { left: true });
+      leapt ||= warden?.phase === WARDEN_LEAP;
+      waves = Math.max(
+        waves,
+        state.enemies.filter((e) => e.kind === "wave" && e.alive).length
+      );
+    }
+    expect(leapt).toBe(true);
+    expect(warden?.phase).toBe(WARDEN_STUNNED);
+    expect(waves).toBe(2);
+  });
+
+  it("only takes axe hits while stunned, and falls after three", () => {
+    const state = createGame(
+      level(["..........", "..........", "..P.W....G", "##########"], "forge")
+    );
+    const warden = bossOf(state);
+    if (!warden) {
+      throw new Error("no Warden in the test level");
+    }
+    settle(state);
+    state.player.invuln = 10_000;
+    warden.phase = WARDEN_WALK;
+    run(state, 1, { attackPressed: true });
+    run(state, 20);
+    expect(warden.hp).toBe(3);
+    for (let hit = 0; hit < 3; hit++) {
+      warden.phase = WARDEN_STUNNED;
+      warden.t = 0;
+      warden.x = state.player.x + 14;
+      run(state, 1, { attackPressed: true });
+      run(state, 20);
+    }
+    expect(warden.alive).toBe(false);
+    expect(bossAlive(state)).toBe(false);
+  });
+
+  it("keeps the totem dark while the Warden stands", () => {
+    const state = createGame(
+      level(["..........", "..PG...W..", "##########"], "forge")
+    );
+    for (let i = 0; i < 60 && !overlaps(state.player, state.goal); i++) {
+      run(state, 1, { right: true });
+    }
+    expect(overlaps(state.player, state.goal)).toBe(true);
+    expect(state.status).toBe("playing");
+    const warden = bossOf(state);
+    if (warden) {
+      warden.alive = false;
+    }
+    run(state, 2);
+    expect(state.status).toBe("won");
   });
 
   it("is deterministic for the same input", () => {

@@ -8,6 +8,7 @@ const PLAY = "/play";
 // A string only the game chunk contains (the renderer's canvas check).
 const GAME_MARKER = "Axe Trail needs a 2D canvas";
 const BOG_LEVEL = /2-1/;
+const BOSS_LEVEL = /4-1/;
 
 const game = (page: Page) => page.locator("[data-game=axe-trail]");
 const canvas = (page: Page) => page.locator("canvas[data-scene=axe-trail]");
@@ -156,6 +157,27 @@ test.describe("Axe Trail", () => {
     await page.getByRole("button", { name: "Start 2-1" }).click();
     await expect(page.getByRole("button", { name: "Chop-dash" })).toBeVisible();
     await context.close();
+  });
+
+  test("lists every level, up to the Rust Warden", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "axe-trail:v1",
+        JSON.stringify({ best: {}, unlocked: 6 })
+      );
+    });
+    await page.goto(PLAY);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Levels" }).click();
+    for (const id of ["1-1", "1-2", "2-1", "2-2", "3-1", "3-2", "4-1"]) {
+      await expect(
+        page.getByRole("button", { name: new RegExp(id) })
+      ).toBeEnabled();
+    }
+    await page.getByRole("button", { name: BOSS_LEVEL }).click();
+    await page.getByRole("button", { name: "Start 4-1" }).click();
+    await expect(game(page)).toHaveAttribute("data-level", "4-1");
+    await expect(game(page)).toHaveAttribute("data-screen", "playing");
   });
 
   test("plays on a 360 px touch screen with on-screen pads", async ({

@@ -307,6 +307,61 @@ export const BAT_DOWN: Sprite = {
   ],
 };
 
+/** The Rust Warden, guardian of the Sky Forge. Its core opens when stunned. */
+const WARDEN_ROWS = [
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "...........kkkkkkkkkk...........",
+  "..........kIIIIIIIIIIk..........",
+  "..........kIiiiiiiiiIk..........",
+  "..........kiieeeeeeiik..........",
+  "..........kiiiiiiiiiik..........",
+  "...kkkkkkkkkkkkkkkkkkkkkkkkkk...",
+  "..kIIIIkRRRRRRRRRRRRRRRRkIIIIk..",
+  "..kIiiIkRrrrrrrrrrrrrrrRkIiiIk..",
+  "..kIiiIkRrrrrkkkkkkrrrrRkIiiIk..",
+  "..kIiiIkRrrrkcccccckrrrRkIiiIk..",
+  "..kiiiikRrrrkcccccckrrrRkiiiik..",
+  "..kiiiikRrrrkcccccckrrrRkiiiik..",
+  "..kiiiikRrrrrkkkkkkrrrrRkiiiik..",
+  "..kkkkkkRrrrrrrrrrrrrrrRkkkkkk..",
+  "..kIIIIkkkkkkkkkkkkkkkkkkIIIIk..",
+  "..kiiiik.krrrrrrrrrrrrk.kiiiik..",
+  "..kkkkkk.krrrrkkkkrrrrk.kkkkkk..",
+  "........krrrrk....krrrrk........",
+  "........kiiiik....kiiiik........",
+  "........kiiiik....kiiiik........",
+  "........kIIIIIk..kIIIIIk........",
+  "........kkkkkkk..kkkkkkk........",
+  "................................",
+  "................................",
+];
+
+const WARDEN_PALETTE = {
+  e: "#ff5a2a",
+  I: "#8a8a96",
+  i: "#5a5a66",
+  k: "#121212",
+  R: "#c46a3a",
+  r: "#8a4a2a",
+};
+
+export const WARDEN: Sprite = {
+  pal: { ...WARDEN_PALETTE, c: "#4a1e0a" },
+  rows: WARDEN_ROWS,
+};
+
+export const WARDEN_OPEN: Sprite = {
+  pal: { ...WARDEN_PALETTE, c: "#ffe14d" },
+  rows: WARDEN_ROWS,
+};
+
 export const SHARD: Sprite = {
   pal: { H: "#fff1a0", k: "#6a2a00", o: "#e8701e", y: "#ffb02e" },
   rows: [

@@ -39,6 +39,8 @@ export const ENEMY_SPECS: Record<EnemyKind, EnemySpec> = {
   rock: { armored: true, ceiling: true, flies: true, h: 12, hp: 1, w: 12 },
   stumpling: { h: 14, hp: 1, w: 12 },
   thornback: { h: 10, hp: 2, w: 14 },
+  warden: { h: 22, hp: 3, w: 26 },
+  wave: { armored: true, flies: true, h: 8, hp: 1, w: 10 },
 };
 
 export const ENEMY_CHARS: Record<string, EnemyKind> = {
@@ -48,6 +50,7 @@ export const ENEMY_CHARS: Record<string, EnemyKind> = {
   r: "rock",
   s: "stumpling",
   v: "bat",
+  W: "warden",
 };
 
 const WALK_SPEED: Partial<Record<EnemyKind, number>> = {
@@ -232,13 +235,116 @@ function swoop(state: GameState, e: Enemy): void {
   }
 }
 
-/** Contact hurts, except a rock that is not falling. */
-export const enemyHarms = (e: Enemy) =>
-  e.kind !== "rock" || e.phase === ROCK_FALL;
+// The Rust Warden: sleeps until the orc walks into its arena, then walks
+// at it, winds up, leaps and slams. The slam sends a shockwave along the
+// floor each way and leaves it stunned with its core open: the only time
+// the axe hurts it. Three hits and it falls.
+export const WARDEN_SLEEP = 0;
+export const WARDEN_WALK = 1;
+export const WARDEN_WINDUP = 2;
+export const WARDEN_LEAP = 3;
+export const WARDEN_STUNNED = 4;
+const WARDEN_WAKE_RANGE = TILE * 11;
+const WARDEN_WALK_SPEED = 30;
+const WARDEN_WALK_FRAMES = 80;
+const WARDEN_WINDUP_FRAMES = 30;
+const WARDEN_LEAP_VELOCITY = 300;
+const WARDEN_LEAP_SPEED = 150;
+const WARDEN_STUN_FRAMES = 90;
+/** How far it strays from where it slept, so it stays in its arena. */
+const WARDEN_ARENA_LEFT = TILE * 14;
+const WARDEN_ARENA_RIGHT = TILE * 2;
+const WAVE_SPEED = 120;
+const WAVE_FRAMES = 110;
 
-/** The axe can hit it. */
-export const enemyChoppable = (e: Enemy) =>
-  ENEMY_SPECS[e.kind].armored !== true;
+function spawnWaves(state: GameState, e: Enemy): void {
+  for (const dir of [-1, 1] as const) {
+    const wave = createEnemy(30_000 + state.enemies.length, "wave", 0, 0);
+    wave.x = centerX(e) - wave.w / 2 + dir * (e.w / 2);
+    wave.y = e.y + e.h - wave.h;
+    wave.dir = dir;
+    state.enemies.push(wave);
+  }
+}
+
+/** Decides the Warden's next move from its phase; returns nothing. */
+function wardenThink(e: Enemy, dx: number): void {
+  const facing = dx < 0 ? -1 : 1;
+  if (e.phase === WARDEN_WALK) {
+    if (e.knock > 0) {
+      e.knock -= 1;
+    } else {
+      e.dir = facing;
+      e.vx = e.dir * WARDEN_WALK_SPEED;
+    }
+    if (e.t >= WARDEN_WALK_FRAMES) {
+      e.vx = 0;
+      setPhase(e, WARDEN_WINDUP);
+    }
+  } else if (e.phase === WARDEN_WINDUP && e.t >= WARDEN_WINDUP_FRAMES) {
+    e.dir = facing;
+    const reach = Math.min(WARDEN_LEAP_SPEED, Math.abs(dx) * 1.5);
+    e.vx = facing * reach;
+    e.vy = -WARDEN_LEAP_VELOCITY;
+    setPhase(e, WARDEN_LEAP);
+  } else if (e.phase === WARDEN_STUNNED && e.t >= WARDEN_STUN_FRAMES) {
+    setPhase(e, WARDEN_WALK);
+  }
+}
+
+function wardenStep(state: GameState, e: Enemy): void {
+  const dx = centerX(state.player) - centerX(e);
+  if (e.phase === WARDEN_SLEEP) {
+    if (Math.abs(dx) < WARDEN_WAKE_RANGE) {
+      emit(state, "roar", centerX(e), e.y);
+      setPhase(e, WARDEN_WALK);
+    }
+    return;
+  }
+  wardenThink(e, dx);
+  const move = fall(state, e);
+  const left = e.ox - WARDEN_ARENA_LEFT;
+  e.x = Math.max(left, Math.min(e.ox + WARDEN_ARENA_RIGHT, e.x));
+  if (e.phase === WARDEN_LEAP && move.landed && e.t > 2) {
+    e.vx = 0;
+    state.shake = 14;
+    emit(state, "slam", centerX(e), e.y + e.h);
+    spawnWaves(state, e);
+    setPhase(e, WARDEN_STUNNED);
+  }
+}
+
+/** A hit while stunned knocks the Warden back into its walk. */
+export function wardenHit(e: Enemy): void {
+  setPhase(e, WARDEN_WALK);
+}
+
+/** Shockwaves roll along the floor until they hit a wall or fade. */
+function roll(state: GameState, e: Enemy): void {
+  const move = moveBody(state, e, e.dir * WAVE_SPEED * STEP, 0);
+  if (move.hitWall || e.t > WAVE_FRAMES) {
+    e.alive = false;
+  }
+}
+
+/** Contact hurts, except a rock that is not falling or a stunned Warden. */
+export const enemyHarms = (e: Enemy) => {
+  if (e.kind === "rock") {
+    return e.phase === ROCK_FALL;
+  }
+  if (e.kind === "warden") {
+    return e.phase !== WARDEN_STUNNED;
+  }
+  return true;
+};
+
+/** The axe can hit it: never a rock or a wave, the Warden only stunned. */
+export const enemyChoppable = (e: Enemy) => {
+  if (e.kind === "warden") {
+    return e.phase === WARDEN_STUNNED;
+  }
+  return ENEMY_SPECS[e.kind].armored !== true;
+};
 
 /** Drowns in water and lava. */
 export const enemyDrowns = (e: Enemy) => ENEMY_SPECS[e.kind].flies !== true;
@@ -250,6 +356,8 @@ const MOVERS: Record<EnemyKind, (state: GameState, e: Enemy) => void> = {
   rock: drop,
   stumpling: walk,
   thornback: walk,
+  warden: wardenStep,
+  wave: roll,
 };
 
 export function moveEnemy(state: GameState, e: Enemy): void {

@@ -88,9 +88,12 @@ export type GameEventType =
   | "land"
   | "meat"
   | "respawn"
+  | "roar"
   | "rock"
+  | "slam"
   | "rune"
   | "shard"
+  | "bossdown"
   | "splash"
   | "swing"
   | "wall"
@@ -124,7 +127,9 @@ export type EnemyKind =
   | "frog"
   | "gnats"
   | "rock"
-  | "bat";
+  | "bat"
+  | "warden"
+  | "wave";
 
 export interface Enemy extends Box {
   alive: boolean;

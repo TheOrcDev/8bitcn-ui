@@ -11,6 +11,7 @@
 //   m  crumbling ledge     L  lava
 //   s  Stumpling           b  Thornback beetle    f  bog frog
 //   g  gnat swarm          r  falling rock        v  cinder bat
+//   W  the Rust Warden (the totem only lights once it falls)
 
 export type BiomeId = "forest" | "bog" | "ash" | "forge";
 
@@ -544,6 +545,37 @@ const ASH_3_2 = joinSegments(
   ]
 );
 
+const FORGE_4_1 = joinSegments(
+  [
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    ".........R........",
+    "........===.......",
+    "..................",
+    "....===......o.o..",
+    "..................",
+    "..P...........K...",
+    "##################",
+    "##################",
+  ],
+  [
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    "....R..............R......",
+    "...===............===.....",
+    "..........................",
+    ".M..................W..G..",
+    "##########################",
+    "##########################",
+  ]
+);
+
 export const LEVELS: readonly LevelDef[] = [
   { biome: "forest", id: "1-1", name: "Pinewood Edge", rows: FOREST_1_1 },
   { biome: "forest", id: "1-2", name: "Pinewood Deep", rows: FOREST_1_2 },
@@ -551,11 +583,12 @@ export const LEVELS: readonly LevelDef[] = [
   { biome: "bog", id: "2-2", name: "Sinking Reach", rows: BOG_2_2 },
   { biome: "ash", id: "3-1", name: "Cinder Steps", rows: ASH_3_1 },
   { biome: "ash", id: "3-2", name: "Ember Ridge", rows: ASH_3_2 },
+  { biome: "forge", id: "4-1", name: "The Rust Warden", rows: FORGE_4_1 },
 ];
 
 // --- Parsing ----------------------------------------------------------------
 
-export type EntityChar = "s" | "b" | "f" | "g" | "r" | "v";
+export type EntityChar = "s" | "b" | "f" | "g" | "r" | "v" | "W";
 export type PickupChar = "o" | "M" | "R";
 
 export interface ParsedLevel {
@@ -584,7 +617,15 @@ export const TILE_CHARS = new Set([
   "m",
   "L",
 ]);
-export const ENTITY_CHARS = new Set<string>(["s", "b", "f", "g", "r", "v"]);
+export const ENTITY_CHARS = new Set<string>([
+  "s",
+  "b",
+  "f",
+  "g",
+  "r",
+  "v",
+  "W",
+]);
 export const PICKUP_CHARS = new Set<string>(["o", "M", "R"]);
 export const MARKER_CHARS = new Set(["P", "G", "K"]);
 

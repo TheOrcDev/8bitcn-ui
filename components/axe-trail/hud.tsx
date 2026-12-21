@@ -1,11 +1,15 @@
 import { Badge } from "@/components/ui/8bit/badge";
 import { Button } from "@/components/ui/8bit/button";
+import HealthBar from "@/components/ui/8bit/health-bar";
 import { Kbd } from "@/components/ui/8bit/kbd";
 import XpBar from "@/components/ui/8bit/xp-bar";
 import { formatTime } from "@/lib/games/axe-trail/save";
 import { HEART_ROWS } from "@/lib/games/axe-trail/sprites";
 
 export interface HudState {
+  /** The boss's hit points while it is awake, else null. */
+  bossHp: number | null;
+  bossMax: number;
   hearts: number;
   maxHearts: number;
   progress: number;
@@ -90,6 +94,21 @@ export function Hud({
       >
         Pause <Kbd className="hidden text-[9px] sm:inline-flex">Esc</Kbd>
       </Button>
+    </div>
+  );
+}
+
+export function BossBar({ hp, max }: { hp: number; max: number }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="retro shrink-0 text-[10px]">Rust Warden</span>
+      <div className="min-w-0 flex-1">
+        <HealthBar
+          aria-label="The Rust Warden's health"
+          className="h-3"
+          value={Math.round((hp / max) * 100)}
+        />
+      </div>
     </div>
   );
 }
