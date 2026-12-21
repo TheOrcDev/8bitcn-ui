@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { mockRect, stubMatchMedia } from "@/lib/test-fixtures/dom";
 
 import {
   celestial,
@@ -6,6 +8,7 @@ import {
   DAY_SECONDS,
   layoutFor,
   paletteAt,
+  startCloudPost,
 } from "./cloud-post-scene";
 
 describe("layoutFor", () => {
@@ -23,6 +26,74 @@ describe("layoutFor", () => {
     // About 180 logical pixels across the short side.
     expect(Math.min(w, h / 1.2)).toBeGreaterThan(120);
     expect(Math.min(w, h / 1.2)).toBeLessThan(260);
+  });
+});
+
+describe("tiny or collapsed windows", () => {
+  it("still lays out at least 1 x 2 logical pixels", () => {
+    for (const [width, height] of [
+      [0, 0],
+      [300, 1],
+      [1, 300],
+    ]) {
+      const { h, w } = layoutFor(width, height, 1);
+      expect(w).toBeGreaterThanOrEqual(1);
+      expect(h).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  // A 2D context that throws like a browser does for an empty image.
+  function fakeContext() {
+    return {
+      createImageData(width: number, height: number) {
+        if (width < 1 || height < 1) {
+          throw new DOMException("The source width is 0.", "IndexSizeError");
+        }
+        return {
+          data: new Uint8ClampedArray(width * height * 4),
+          height,
+          width,
+        };
+      },
+      fillRect: vi.fn(),
+      fillStyle: "",
+      putImageData: vi.fn(),
+    };
+  }
+
+  it.each([
+    [0, 0],
+    [300, 1],
+  ])("draws without throwing in a %ix%i parent, and on resize", (width, height) => {
+    stubMatchMedia(false);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+      fakeContext() as unknown as CanvasRenderingContext2D
+    );
+    const parent = document.createElement("div");
+    const canvas = document.createElement("canvas");
+    parent.append(canvas);
+    document.body.append(parent);
+    mockRect(parent, 0, 0, width, height);
+
+    const stop = startCloudPost(canvas);
+    expect(() => {
+      frames.shift()?.(16);
+      frames.shift()?.(32);
+      window.dispatchEvent(new Event("resize"));
+    }).not.toThrow();
+    stop();
+    parent.remove();
   });
 });
 
