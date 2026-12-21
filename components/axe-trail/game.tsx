@@ -23,16 +23,17 @@ import { applyAction, KEY_ACTIONS } from "@/lib/games/axe-trail/controls";
 import {
   advanceGame,
   createGame,
-  createInput,
-  type GameEvent,
-  type GameState,
   levelProgress,
-  MAX_FRAME_DELTA,
   retryFromCheckpoint,
-  VIEW_HEIGHT,
-  VIEW_WIDTH,
 } from "@/lib/games/axe-trail/engine";
-import { LEVELS } from "@/lib/games/axe-trail/levels";
+import {
+  applyPad,
+  EMPTY_PAD,
+  justPressed,
+  type PadSnapshot,
+  readPad,
+} from "@/lib/games/axe-trail/gamepad";
+import { hasDash, LEVELS } from "@/lib/games/axe-trail/levels";
 import {
   type Art,
   biomePoster,
@@ -46,6 +47,14 @@ import {
   type SaveData,
   writeSave,
 } from "@/lib/games/axe-trail/save";
+import {
+  createInput,
+  type GameEvent,
+  type GameState,
+  MAX_FRAME_DELTA,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
+} from "@/lib/games/axe-trail/world";
 import { cn } from "@/lib/utils";
 
 import "@/components/ui/8bit/styles/retro.css";
@@ -104,6 +113,32 @@ function hudFrom(state: GameState): HudState {
 const sameHud = (a: HudState, b: HudState) =>
   (Object.keys(a) as (keyof HudState)[]).every((k) => a[k] === b[k]);
 
+const FOCUSABLE = "button:not([disabled]), [role=switch]";
+
+/** Moves menu focus with the d-pad and presses the focused item with A. */
+function menuPadStep(
+  overlay: HTMLElement | null,
+  pad: PadSnapshot,
+  before: PadSnapshot
+): void {
+  if (!overlay) {
+    return;
+  }
+  const items = [...overlay.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  const at = items.indexOf(document.activeElement as HTMLElement);
+  if (justPressed(pad, before, "confirm") && at >= 0) {
+    items[at].click();
+    return;
+  }
+  const step =
+    Number(justPressed(pad, before, "down")) -
+    Number(justPressed(pad, before, "up"));
+  if (step !== 0 && items.length > 0) {
+    const next = (at + step + items.length) % items.length;
+    items[next].focus({ preventScroll: true });
+  }
+}
+
 /** Whole device pixels per game pixel, so the art stays crisp. */
 function canvasScale(width: number): number {
   const dpr = window.devicePixelRatio || 1;
@@ -120,6 +155,7 @@ export default function AxeTrailGame() {
   const stateRef = useRef<GameState | null>(null);
   const artCache = useRef(new Map<string, Art>());
   const inputRef = useRef(createInput());
+  const padRef = useRef<PadSnapshot>(EMPTY_PAD);
 
   const [screen, setScreen] = useState<Screen>("title");
   const [levelIndex, setLevelIndex] = useState(0);
@@ -129,6 +165,7 @@ export default function AxeTrailGame() {
   const [poster, setPoster] = useState<string | undefined>();
   const [scale, setScale] = useState(1);
   const [touch, setTouch] = useState(false);
+  const [gamepad, setGamepad] = useState(false);
   const [result, setResult] = useState<LevelResult | null>(null);
   const [settings, setSettings] = useState<GameSettings>({
     extraHearts: false,
@@ -154,7 +191,12 @@ export default function AxeTrailGame() {
       once: true,
       passive: true,
     });
-    return () => window.removeEventListener("touchstart", onTouch);
+    const onPadConnected = () => setGamepad(true);
+    window.addEventListener("gamepadconnected", onPadConnected);
+    return () => {
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("gamepadconnected", onPadConnected);
+    };
   }, []);
 
   // Fit the canvas to its column in whole device pixels.
@@ -278,6 +320,14 @@ export default function AxeTrailGame() {
     const tick = (now: number) => {
       const delta = Math.min((now - last) / 1000, MAX_FRAME_DELTA);
       last = now;
+      const pad = readPad() ?? EMPTY_PAD;
+      applyPad(input, pad, padRef.current);
+      const pausePressed = justPressed(pad, padRef.current, "pause");
+      padRef.current = pad;
+      if (pausePressed) {
+        pause();
+        return;
+      }
       const speed = settingsRef.current.slow ? SLOW_SPEED : 1;
       banked = advanceGame(state, input, banked + delta * speed);
       const said = announcementFor(state);
@@ -315,13 +365,35 @@ export default function AxeTrailGame() {
     };
   }, [artFor, finishLevel, pause, screen, syncHud]);
 
+  // With a pad connected, menus read it too: the d-pad moves focus, A
+  // presses the focused button and Start resumes.
+  useEffect(() => {
+    if (!gamepad || screen === "playing") {
+      return;
+    }
+    let frameId = 0;
+    const poll = () => {
+      const pad = readPad() ?? EMPTY_PAD;
+      const before = padRef.current;
+      padRef.current = pad;
+      if (justPressed(pad, before, "pause") && screen === "paused") {
+        play();
+        return;
+      }
+      menuPadStep(overlayRef.current, pad, before);
+      frameId = requestAnimationFrame(poll);
+    };
+    frameId = requestAnimationFrame(poll);
+    return () => cancelAnimationFrame(frameId);
+  }, [gamepad, play, screen]);
+
   // Menus take focus when they open, so the keyboard can drive them.
   useEffect(() => {
     if (screen === "playing") {
       return;
     }
     overlayRef.current
-      ?.querySelector<HTMLElement>("button:not([disabled]), [role=switch]")
+      ?.querySelector<HTMLElement>(FOCUSABLE)
       ?.focus({ preventScroll: true });
   }, [screen]);
 
@@ -351,9 +423,7 @@ export default function AxeTrailGame() {
   };
 
   const onPad = useCallback((action: PadAction, down: boolean) => {
-    if (action !== "dash") {
-      applyAction(inputRef.current, action, down, true);
-    }
+    applyAction(inputRef.current, action, down, true);
   }, []);
 
   const actions: MenuActions = useMemo(
@@ -445,7 +515,7 @@ export default function AxeTrailGame() {
             className="mx-auto"
             style={{ maxWidth: Math.max(canvasWidth, 320) }}
           >
-            <TouchPads dash={false} onPress={onPad} />
+            <TouchPads dash={hasDash(level.biome)} onPress={onPad} />
           </div>
         ) : null}
       </div>
@@ -454,8 +524,8 @@ export default function AxeTrailGame() {
         <LevelProgress value={hud.progress} />
       </div>
       <p className="sr-only" id={controlsId}>
-        Arrow keys or A and D move, Space jumps, X swings the axe, Escape
-        pauses.
+        Arrow keys or A and D move, Space jumps, X swings the axe, C or Shift
+        chop-dashes from the bog on, Escape pauses. A gamepad works too.
       </p>
       <p aria-live="polite" className="sr-only">
         {announcement}

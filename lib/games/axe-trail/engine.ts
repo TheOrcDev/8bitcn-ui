@@ -1,182 +1,69 @@
-// Axe Trail engine: pure game state and one fixed step, no DOM.
+// Axe Trail engine: the player, the rules and one fixed step, no DOM.
 //
 // `stepGame(state, input)` advances exactly one STEP (1/60 s). The page's
 // loop feeds it from requestAnimationFrame with an accumulator, and tests
 // drive it directly with scripted input, so every run is repeatable.
 
 import {
-  type BiomeId,
+  createEnemy,
+  ENEMY_CHARS,
+  moveEnemy,
+} from "@/lib/games/axe-trail/enemies";
+import {
+  hasDash,
   type LevelDef,
-  type ParsedLevel,
   parseLevel,
   TILE,
 } from "@/lib/games/axe-trail/levels";
-
-export const STEP = 1 / 60;
-export const MAX_FRAME_DELTA = 0.05;
-
-export const VIEW_WIDTH = 320;
-export const VIEW_HEIGHT = 180;
-
-export const RUN_SPEED = 96;
-export const GROUND_ACCEL = 900;
-export const AIR_ACCEL = 700;
-export const GROUND_DECEL = 1200;
-export const GRAVITY = 900;
-export const JUMP_VELOCITY = 300;
-export const JUMP_CUT_VELOCITY = 120;
-export const MAX_FALL = 300;
-export const COYOTE_FRAMES = 6;
-export const JUMP_BUFFER_FRAMES = 6;
-
-export const ATTACK_WINDUP = 3;
-export const ATTACK_ACTIVE = 5;
-export const ATTACK_RECOVER = 8;
-export const ATTACK_FRAMES = ATTACK_WINDUP + ATTACK_ACTIVE + ATTACK_RECOVER;
-
-export const HURT_INVULN_FRAMES = 60;
-export const HURT_STUN_FRAMES = 12;
-export const SHARDS_PER_HEART = 50;
-
-export const PLAYER_WIDTH = 10;
-export const PLAYER_HEIGHT = 16;
-
-const EPSILON = 0.001;
-const PIT_MARGIN = 32;
-
-export interface Box {
-  h: number;
-  w: number;
-  x: number;
-  y: number;
-}
-
-export interface GameInput {
-  attackPressed: boolean;
-  jumpHeld: boolean;
-  jumpPressed: boolean;
-  left: boolean;
-  right: boolean;
-}
-
-export const createInput = (): GameInput => ({
-  attackPressed: false,
-  jumpHeld: false,
-  jumpPressed: false,
-  left: false,
-  right: false,
-});
-
-/** Clears the one-shot presses once a step has seen them. */
-export function consumePresses(input: GameInput): void {
-  input.attackPressed = false;
-  input.jumpPressed = false;
-}
-
-export type GameEventType =
-  | "checkpoint"
-  | "crate"
-  | "gameover"
-  | "hit"
-  | "hurt"
-  | "jump"
-  | "kill"
-  | "land"
-  | "meat"
-  | "respawn"
-  | "rune"
-  | "shard"
-  | "swing"
-  | "won";
-
-export interface GameEvent {
-  type: GameEventType;
-  x: number;
-  y: number;
-}
-
-export interface Player extends Box {
-  attack: number;
-  attackSerial: number;
-  coyote: number;
-  facing: 1 | -1;
-  grounded: boolean;
-  invuln: number;
-  jumpBuffer: number;
-  stun: number;
-  vx: number;
-  vy: number;
-}
-
-export type EnemyKind = "stumpling" | "thornback";
-
-export interface Enemy extends Box {
-  alive: boolean;
-  dir: 1 | -1;
-  flash: number;
-  hp: number;
-  id: number;
-  kind: EnemyKind;
-  knock: number;
-  lastHitSerial: number;
-  t: number;
-  vx: number;
-  vy: number;
-}
-
-export type PickupKind = "shard" | "meat" | "rune";
-
-export interface Pickup extends Box {
-  id: number;
-  kind: PickupKind;
-  taken: boolean;
-}
-
-export type GameStatus = "playing" | "won" | "gameover";
-
-export interface GameOptions {
-  /** 3 by default; 5 with the extra hearts assist. */
-  maxHearts: number;
-  /** Pits send you back without costing a heart. */
-  safePits: boolean;
-}
-
-export interface GameState {
-  biome: BiomeId;
-  camera: { x: number; y: number };
-  checkpoint: { x: number; y: number };
-  checkpointsReached: Set<number>;
-  enemies: Enemy[];
-  events: GameEvent[];
-  frame: number;
-  goal: Box;
-  hearts: number;
-  level: ParsedLevel;
-  maxHearts: number;
-  options: GameOptions;
-  pickups: Pickup[];
-  player: Player;
-  runes: number;
-  runesTotal: number;
-  shake: number;
-  shards: number;
-  status: GameStatus;
-  /** Mutable tile grid (crates break). */
-  tiles: string[][];
-  time: number;
-}
-
-export const DEFAULT_OPTIONS: GameOptions = { maxHearts: 3, safePits: false };
-
-const ENEMY_SIZE: Record<EnemyKind, { h: number; hp: number; w: number }> = {
-  stumpling: { h: 14, hp: 1, w: 12 },
-  thornback: { h: 10, hp: 2, w: 14 },
-};
-
-const ENEMY_SPEED: Record<EnemyKind, number> = {
-  stumpling: 24,
-  thornback: 18,
-};
+import {
+  AIR_ACCEL,
+  ATTACK_ACTIVE,
+  ATTACK_FRAMES,
+  ATTACK_WINDUP,
+  approach,
+  type Box,
+  boxTiles,
+  breakWall,
+  COYOTE_FRAMES,
+  centerX,
+  centerY,
+  DASH_COOLDOWN_FRAMES,
+  DASH_FRAMES,
+  DASH_SPEED,
+  DEFAULT_OPTIONS,
+  type Enemy,
+  emit,
+  type GameInput,
+  type GameOptions,
+  type GameState,
+  GRAVITY,
+  GROUND_ACCEL,
+  GROUND_DECEL,
+  HURT_INVULN_FRAMES,
+  HURT_STUN_FRAMES,
+  inLiquid,
+  JUMP_BUFFER_FRAMES,
+  JUMP_CUT_VELOCITY,
+  JUMP_VELOCITY,
+  MAX_FALL,
+  moveBody,
+  overlaps,
+  PIT_MARGIN,
+  type Pickup,
+  type PickupKind,
+  PLAYER_HEIGHT,
+  PLAYER_WIDTH,
+  type Player,
+  RUN_SPEED,
+  SHARDS_PER_HEART,
+  STEP,
+  standingOn,
+  tileAt,
+  touchFragile,
+  updateFragile,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
+} from "@/lib/games/axe-trail/world";
 
 const PICKUP_KINDS: Record<string, PickupKind> = {
   M: "meat",
@@ -184,13 +71,32 @@ const PICKUP_KINDS: Record<string, PickupKind> = {
   R: "rune",
 };
 
-export const overlaps = (a: Box, b: Box): boolean =>
-  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
 function spawnPoint(tx: number, ty: number) {
   return {
     x: tx * TILE + (TILE - PLAYER_WIDTH) / 2,
     y: (ty + 1) * TILE - PLAYER_HEIGHT,
+  };
+}
+
+function createPlayer(x: number, y: number): Player {
+  return {
+    attack: 0,
+    attackSerial: 0,
+    coyote: 0,
+    dash: 0,
+    dashCooldown: 0,
+    dashUsed: false,
+    facing: 1,
+    grounded: false,
+    h: PLAYER_HEIGHT,
+    invuln: 0,
+    jumpBuffer: 0,
+    stun: 0,
+    vx: 0,
+    vy: 0,
+    w: PLAYER_WIDTH,
+    x,
+    y,
   };
 }
 
@@ -201,27 +107,9 @@ export function createGame(
   const level = parseLevel(def);
   const start = spawnPoint(level.start.tx, level.start.ty);
   let nextId = 1;
-  const enemies: Enemy[] = level.entities.map(({ ch, tx, ty }) => {
-    const kind: EnemyKind = ch === "s" ? "stumpling" : "thornback";
-    const size = ENEMY_SIZE[kind];
-    return {
-      alive: true,
-      dir: -1,
-      flash: 0,
-      h: size.h,
-      hp: size.hp,
-      id: nextId++,
-      kind,
-      knock: 0,
-      lastHitSerial: -1,
-      t: 0,
-      vx: 0,
-      vy: 0,
-      w: size.w,
-      x: tx * TILE + (TILE - size.w) / 2,
-      y: (ty + 1) * TILE - size.h,
-    };
-  });
+  const enemies: Enemy[] = level.entities.map(({ ch, tx, ty }) =>
+    createEnemy(nextId++, ENEMY_CHARS[ch], tx, ty)
+  );
   const pickups: Pickup[] = level.pickups.map(({ ch, tx, ty }) => ({
     h: 12,
     id: nextId++,
@@ -234,10 +122,12 @@ export function createGame(
   const state: GameState = {
     biome: def.biome,
     camera: { x: 0, y: 0 },
+    canDash: hasDash(def.biome),
     checkpoint: { ...start },
     checkpointsReached: new Set(),
     enemies,
     events: [],
+    fragile: new Map(),
     frame: 0,
     goal: {
       h: TILE * 2,
@@ -250,22 +140,7 @@ export function createGame(
     maxHearts: options.maxHearts,
     options,
     pickups,
-    player: {
-      attack: 0,
-      attackSerial: 0,
-      coyote: 0,
-      facing: 1,
-      grounded: false,
-      h: PLAYER_HEIGHT,
-      invuln: 0,
-      jumpBuffer: 0,
-      stun: 0,
-      vx: 0,
-      vy: 0,
-      w: PLAYER_WIDTH,
-      x: start.x,
-      y: start.y,
-    },
+    player: createPlayer(start.x, start.y),
     runes: 0,
     runesTotal: pickups.filter((p) => p.kind === "rune").length,
     shake: 0,
@@ -278,147 +153,9 @@ export function createGame(
   return state;
 }
 
-// --- Tiles ------------------------------------------------------------------
+// --- Hitboxes ---------------------------------------------------------------
 
-const SOLID_TILES = new Set(["#", "C", "H"]);
-const ONE_WAY_TILES = new Set(["="]);
-
-export function tileAt(state: GameState, tx: number, ty: number): string {
-  if (tx < 0 || tx >= state.level.width) {
-    return "#";
-  }
-  if (ty < 0 || ty >= state.level.height) {
-    return ".";
-  }
-  return state.tiles[ty][tx];
-}
-
-export const isSolidTile = (ch: string) => SOLID_TILES.has(ch);
-export const isOneWayTile = (ch: string) => ONE_WAY_TILES.has(ch);
-
-interface MoveResult {
-  hitCeiling: boolean;
-  hitWall: boolean;
-  landed: boolean;
-}
-
-/** Moves a box sideways; stops it at the first solid tile. */
-function moveX(state: GameState, body: Box, dx: number): boolean {
-  body.x += dx;
-  if (dx === 0) {
-    return false;
-  }
-  const top = Math.floor(body.y / TILE);
-  const bottom = Math.floor((body.y + body.h - EPSILON) / TILE);
-  const col =
-    dx > 0
-      ? Math.floor((body.x + body.w - EPSILON) / TILE)
-      : Math.floor(body.x / TILE);
-  for (let row = top; row <= bottom; row++) {
-    if (isSolidTile(tileAt(state, col, row))) {
-      body.x = dx > 0 ? col * TILE - body.w : (col + 1) * TILE;
-      return true;
-    }
-  }
-  return false;
-}
-
-/** Moves a box down; lands on solid tiles and on one-way tops it was above. */
-function moveDown(state: GameState, body: Box, dy: number): boolean {
-  const previousBottom = body.y + body.h;
-  body.y += dy;
-  const left = Math.floor(body.x / TILE);
-  const right = Math.floor((body.x + body.w - EPSILON) / TILE);
-  const row = Math.floor((body.y + body.h - EPSILON) / TILE);
-  for (let col = left; col <= right; col++) {
-    const ch = tileAt(state, col, row);
-    const oneWayHit =
-      isOneWayTile(ch) && previousBottom <= row * TILE + EPSILON;
-    if (isSolidTile(ch) || oneWayHit) {
-      body.y = row * TILE - body.h;
-      return true;
-    }
-  }
-  return false;
-}
-
-/** Moves a box up; bumps its head on solid tiles. */
-function moveUp(state: GameState, body: Box, dy: number): boolean {
-  body.y += dy;
-  const left = Math.floor(body.x / TILE);
-  const right = Math.floor((body.x + body.w - EPSILON) / TILE);
-  const row = Math.floor(body.y / TILE);
-  for (let col = left; col <= right; col++) {
-    if (isSolidTile(tileAt(state, col, row))) {
-      body.y = (row + 1) * TILE;
-      return true;
-    }
-  }
-  return false;
-}
-
-/** Moves a box through the tile grid, x first, then y. */
-function moveBody(
-  state: GameState,
-  body: Box,
-  dx: number,
-  dy: number
-): MoveResult {
-  const hitWall = moveX(state, body, dx);
-  const landed = dy > 0 && moveDown(state, body, dy);
-  const hitCeiling = dy < 0 && moveUp(state, body, dy);
-  return { hitCeiling, hitWall, landed };
-}
-
-/** True when the box stands on something (solid or a one-way top). */
-function standingOn(state: GameState, body: Box): boolean {
-  const feet = body.y + body.h;
-  if (Math.abs(feet - Math.round(feet / TILE) * TILE) > EPSILON) {
-    return false;
-  }
-  const row = Math.round(feet / TILE);
-  const left = Math.floor(body.x / TILE);
-  const right = Math.floor((body.x + body.w - EPSILON) / TILE);
-  for (let col = left; col <= right; col++) {
-    const ch = tileAt(state, col, row);
-    if (isSolidTile(ch) || isOneWayTile(ch)) {
-      return true;
-    }
-  }
-  return false;
-}
-
-function boxTiles(
-  body: Box,
-  visit: (tx: number, ty: number) => boolean | undefined
-): void {
-  const left = Math.floor(body.x / TILE);
-  const right = Math.floor((body.x + body.w - EPSILON) / TILE);
-  const top = Math.floor(body.y / TILE);
-  const bottom = Math.floor((body.y + body.h - EPSILON) / TILE);
-  for (let ty = top; ty <= bottom; ty++) {
-    for (let tx = left; tx <= right; tx++) {
-      if (visit(tx, ty)) {
-        return;
-      }
-    }
-  }
-}
-
-// --- Helpers ----------------------------------------------------------------
-
-const emit = (state: GameState, type: GameEventType, x: number, y: number) => {
-  state.events.push({ type, x, y });
-};
-
-const approach = (value: number, target: number, delta: number) =>
-  value < target
-    ? Math.min(value + delta, target)
-    : Math.max(value - delta, target);
-
-const centerX = (b: Box) => b.x + b.w / 2;
-const centerY = (b: Box) => b.y + b.h / 2;
-
+/** The axe's reach while a swing is in its active frames. */
 export function attackHitbox(player: Player): Box | null {
   const elapsed = ATTACK_FRAMES - player.attack;
   const active =
@@ -436,18 +173,44 @@ export function attackHitbox(player: Player): Box | null {
   };
 }
 
+/** The axe out front during a chop-dash. */
+export function dashHitbox(player: Player): Box | null {
+  if (player.dash === 0) {
+    return null;
+  }
+  return {
+    h: 18,
+    w: 16,
+    x: player.facing > 0 ? player.x + player.w - 2 : player.x - 14,
+    y: player.y - 2,
+  };
+}
+
+export const playerHitbox = (player: Player) =>
+  attackHitbox(player) ?? dashHitbox(player);
+
+// --- Damage -----------------------------------------------------------------
+
+function loseHeart(state: GameState): boolean {
+  const p = state.player;
+  state.hearts -= 1;
+  emit(state, "hurt", centerX(p), centerY(p));
+  if (state.hearts > 0) {
+    return false;
+  }
+  state.hearts = 0;
+  state.status = "gameover";
+  emit(state, "gameover", centerX(p), centerY(p));
+  return true;
+}
+
 function hurtPlayer(state: GameState, sourceX: number): void {
   const p = state.player;
-  if (p.invuln > 0 || state.status !== "playing") {
+  if (p.invuln > 0 || p.dash > 0 || state.status !== "playing") {
     return;
   }
-  state.hearts -= 1;
   state.shake = 8;
-  emit(state, "hurt", centerX(p), centerY(p));
-  if (state.hearts <= 0) {
-    state.hearts = 0;
-    state.status = "gameover";
-    emit(state, "gameover", centerX(p), centerY(p));
+  if (loseHeart(state)) {
     return;
   }
   p.invuln = HURT_INVULN_FRAMES;
@@ -458,28 +221,27 @@ function hurtPlayer(state: GameState, sourceX: number): void {
   p.grounded = false;
 }
 
-/** A pit: lose a heart (unless the assist is on), back to the checkpoint. */
-function fallOut(state: GameState): void {
+function placeAtCheckpoint(state: GameState): void {
   const p = state.player;
-  if (!state.options.safePits) {
-    state.hearts -= 1;
-    emit(state, "hurt", centerX(p), centerY(p));
-    if (state.hearts <= 0) {
-      state.hearts = 0;
-      state.status = "gameover";
-      emit(state, "gameover", centerX(p), centerY(p));
-      return;
-    }
-  }
   p.x = state.checkpoint.x;
   p.y = state.checkpoint.y;
   p.vx = 0;
   p.vy = 0;
   p.attack = 0;
+  p.dash = 0;
   p.stun = 0;
   p.invuln = HURT_INVULN_FRAMES;
-  emit(state, "respawn", centerX(p), centerY(p));
   snapCamera(state);
+}
+
+/** A pit or bog: lose a heart (unless the assist is on), back to the checkpoint. */
+function fallOut(state: GameState): void {
+  if (!state.options.safePits && loseHeart(state)) {
+    return;
+  }
+  placeAtCheckpoint(state);
+  const p = state.player;
+  emit(state, "respawn", centerX(p), centerY(p));
 }
 
 // --- Player -----------------------------------------------------------------
@@ -540,6 +302,43 @@ function swingPlayer(
   }
 }
 
+function startDash(state: GameState, input: GameInput, dir: number): void {
+  const p = state.player;
+  const ready =
+    state.canDash &&
+    input.dashPressed &&
+    p.dash === 0 &&
+    p.dashCooldown === 0 &&
+    !p.dashUsed &&
+    p.attack === 0;
+  if (!ready) {
+    return;
+  }
+  if (dir !== 0) {
+    p.facing = dir > 0 ? 1 : -1;
+  }
+  p.dash = DASH_FRAMES;
+  p.dashUsed = !p.grounded;
+  p.attackSerial += 1;
+  emit(state, "dash", centerX(p), centerY(p));
+}
+
+/** During a chop-dash the orc flies level, axe first, through walls. */
+function dashPlayer(state: GameState): void {
+  const p = state.player;
+  p.vx = p.facing * DASH_SPEED;
+  p.vy = 0;
+  p.dash -= 1;
+  if (p.dash === 0) {
+    p.vx = p.facing * RUN_SPEED;
+    p.dashCooldown = DASH_COOLDOWN_FRAMES;
+  }
+  const reach = dashHitbox({ ...p, dash: 1 });
+  if (reach) {
+    breakTiles(state, reach, true);
+  }
+}
+
 function movePlayer(state: GameState): void {
   const p = state.player;
   const wasGrounded = p.grounded;
@@ -553,6 +352,8 @@ function movePlayer(state: GameState): void {
   p.grounded = move.landed || (p.vy >= 0 && standingOn(state, p));
   if (p.grounded) {
     p.coyote = COYOTE_FRAMES;
+    p.dashUsed = false;
+    touchFragile(state, p);
     if (!wasGrounded) {
       emit(state, "land", centerX(p), p.y + p.h);
     }
@@ -569,16 +370,27 @@ function updatePlayer(state: GameState, input: GameInput): void {
   const dir = controllable ? inputDirection(input) : 0;
   p.stun = Math.max(0, p.stun - 1);
   p.invuln = Math.max(0, p.invuln - 1);
-  runPlayer(p, dir, controllable);
-  jumpPlayer(state, input, controllable);
-  swingPlayer(state, input, controllable);
+  p.dashCooldown = Math.max(0, p.dashCooldown - 1);
+  if (controllable) {
+    startDash(state, input, dir);
+  }
+  if (p.dash > 0) {
+    dashPlayer(state);
+  } else {
+    runPlayer(p, dir, controllable);
+    jumpPlayer(state, input, controllable);
+    swingPlayer(state, input, controllable);
+  }
   movePlayer(state);
 }
 
-function chopTiles(state: GameState, hitbox: Box): void {
+/** Crates break to the axe and the dash; cracked walls only to the dash. */
+function breakTiles(state: GameState, hitbox: Box, dashing: boolean): void {
   boxTiles(hitbox, (tx, ty) => {
     const ch = tileAt(state, tx, ty);
-    if (ch === "C" || ch === "H") {
+    if (ch === "x" && dashing) {
+      breakWall(state, tx, ty);
+    } else if (ch === "C" || ch === "H") {
       state.tiles[ty][tx] = ".";
       emit(state, "crate", tx * TILE + 8, ty * TILE + 8);
       state.pickups.push({
@@ -595,59 +407,41 @@ function chopTiles(state: GameState, hitbox: Box): void {
   });
 }
 
-function playerHazards(state: GameState): void {
+function touchingThorns(state: GameState): Box | null {
   const p = state.player;
-  if (p.y > state.level.height * TILE + PIT_MARGIN) {
-    fallOut(state);
-    return;
-  }
   let thorn: Box | null = null;
   boxTiles(p, (tx, ty) => {
-    if (tileAt(state, tx, ty) === "^") {
-      const spikes = { h: 8, w: 12, x: tx * TILE + 2, y: ty * TILE + 8 };
-      if (overlaps(p, spikes)) {
-        thorn = spikes;
-        return true;
-      }
+    if (tileAt(state, tx, ty) !== "^") {
+      return false;
+    }
+    const spikes = { h: 8, w: 12, x: tx * TILE + 2, y: ty * TILE + 8 };
+    if (overlaps(p, spikes)) {
+      thorn = spikes;
+      return true;
     }
     return false;
   });
-  if (thorn && p.invuln === 0) {
+  return thorn;
+}
+
+function playerHazards(state: GameState): void {
+  const p = state.player;
+  const fellOut = p.y > state.level.height * TILE + PIT_MARGIN;
+  if (fellOut || inLiquid(state, p)) {
+    if (!fellOut) {
+      emit(state, "splash", centerX(p), p.y + p.h);
+    }
+    fallOut(state);
+    return;
+  }
+  const thorn = touchingThorns(state);
+  if (thorn && p.invuln === 0 && p.dash === 0) {
     hurtPlayer(state, centerX(thorn));
     p.vy = -240;
   }
 }
 
 // --- Enemies ----------------------------------------------------------------
-
-function updateWalker(state: GameState, e: Enemy): void {
-  if (e.knock > 0) {
-    e.knock -= 1;
-  } else {
-    e.vx = e.dir * ENEMY_SPEED[e.kind];
-  }
-  e.vy = Math.min(e.vy + GRAVITY * STEP, MAX_FALL);
-  const move = moveBody(state, e, e.vx * STEP, e.vy * STEP);
-  if (move.landed) {
-    e.vy = 0;
-  }
-  if (e.knock > 0) {
-    return;
-  }
-  if (move.hitWall) {
-    e.dir = e.dir > 0 ? -1 : 1;
-    return;
-  }
-  // Turn at ledges, so walkers stay on their patch of ground.
-  if (move.landed || standingOn(state, e)) {
-    const aheadX = e.dir > 0 ? e.x + e.w + 1 : e.x - 1;
-    const below = Math.floor((e.y + e.h + 1) / TILE);
-    const ch = tileAt(state, Math.floor(aheadX / TILE), below);
-    if (!(isSolidTile(ch) || isOneWayTile(ch))) {
-      e.dir = e.dir > 0 ? -1 : 1;
-    }
-  }
-}
 
 /** One axe hit on an enemy. Returns true when the hit landed. */
 function chopEnemy(state: GameState, e: Enemy, hitbox: Box | null): boolean {
@@ -680,15 +474,16 @@ function chopEnemy(state: GameState, e: Enemy, hitbox: Box | null): boolean {
 
 function updateEnemies(state: GameState): void {
   const p = state.player;
-  const hitbox = attackHitbox(p);
+  const hitbox = playerHitbox(p);
   for (const e of state.enemies) {
     if (!e.alive) {
       continue;
     }
     e.t += 1;
     e.flash = Math.max(0, e.flash - 1);
-    updateWalker(state, e);
-    if (e.y > state.level.height * TILE + PIT_MARGIN) {
+    moveEnemy(state, e);
+    const lost = e.y > state.level.height * TILE + PIT_MARGIN;
+    if (lost || (e.kind !== "gnats" && inLiquid(state, e))) {
       e.alive = false;
       continue;
     }
@@ -700,43 +495,37 @@ function updateEnemies(state: GameState): void {
 
 // --- Pickups and markers ----------------------------------------------------
 
+function takePickup(state: GameState, item: Pickup): void {
+  item.taken = true;
+  if (item.kind === "shard") {
+    state.shards += 1;
+    const heal = state.shards % SHARDS_PER_HEART === 0;
+    if (heal && state.hearts < state.maxHearts) {
+      state.hearts += 1;
+    }
+  } else if (item.kind === "meat") {
+    state.hearts = Math.min(state.maxHearts, state.hearts + 1);
+  } else {
+    state.runes += 1;
+  }
+  emit(state, item.kind, centerX(item), centerY(item));
+}
+
 function collect(state: GameState): void {
   const p = state.player;
   for (const item of state.pickups) {
-    if (item.taken || !overlaps(p, item)) {
-      continue;
-    }
-    item.taken = true;
-    if (item.kind === "shard") {
-      state.shards += 1;
-      if (
-        state.shards % SHARDS_PER_HEART === 0 &&
-        state.hearts < state.maxHearts
-      ) {
-        state.hearts += 1;
-      }
-      emit(state, "shard", centerX(item), centerY(item));
-    } else if (item.kind === "meat") {
-      state.hearts = Math.min(state.maxHearts, state.hearts + 1);
-      emit(state, "meat", centerX(item), centerY(item));
-    } else {
-      state.runes += 1;
-      emit(state, "rune", centerX(item), centerY(item));
+    if (!item.taken && overlaps(p, item)) {
+      takePickup(state, item);
     }
   }
-
   state.level.checkpoints.forEach((cp, index) => {
-    if (state.checkpointsReached.has(index)) {
-      return;
-    }
     const box = { h: TILE, w: TILE, x: cp.tx * TILE, y: cp.ty * TILE };
-    if (overlaps(p, box)) {
+    if (!state.checkpointsReached.has(index) && overlaps(p, box)) {
       state.checkpointsReached.add(index);
       state.checkpoint = spawnPoint(cp.tx, cp.ty);
       emit(state, "checkpoint", box.x + 8, box.y);
     }
   });
-
   if (overlaps(p, state.goal)) {
     state.status = "won";
     emit(state, "won", centerX(state.goal), state.goal.y);
@@ -778,13 +567,12 @@ export function stepGame(state: GameState, input: GameInput): void {
   }
   state.frame += 1;
   state.time += STEP;
-  if (state.shake > 0) {
-    state.shake -= 1;
-  }
+  state.shake = Math.max(0, state.shake - 1);
+  updateFragile(state);
   updatePlayer(state, input);
-  const hitbox = attackHitbox(state.player);
-  if (hitbox) {
-    chopTiles(state, hitbox);
+  const swing = attackHitbox(state.player);
+  if (swing) {
+    breakTiles(state, swing, false);
   }
   updateEnemies(state);
   if (state.status === "playing") {
@@ -794,29 +582,6 @@ export function stepGame(state: GameState, input: GameInput): void {
     collect(state);
   }
   updateCamera(state);
-}
-
-/** Game Over's Retry: full hearts, back at the last checkpoint. */
-export function retryFromCheckpoint(state: GameState): void {
-  const p = state.player;
-  state.hearts = state.maxHearts;
-  state.status = "playing";
-  state.shake = 0;
-  p.x = state.checkpoint.x;
-  p.y = state.checkpoint.y;
-  p.vx = 0;
-  p.vy = 0;
-  p.attack = 0;
-  p.stun = 0;
-  p.invuln = HURT_INVULN_FRAMES;
-  snapCamera(state);
-}
-
-/** How far through the level the orc is, 0..1. */
-export function levelProgress(state: GameState): number {
-  const start = state.level.start.tx * TILE;
-  const span = Math.max(1, state.goal.x - start);
-  return Math.max(0, Math.min(1, (state.player.x - start) / span));
 }
 
 /**
@@ -831,8 +596,25 @@ export function advanceGame(
   let left = seconds;
   while (left >= STEP && state.status === "playing") {
     stepGame(state, input);
-    consumePresses(input);
+    input.attackPressed = false;
+    input.dashPressed = false;
+    input.jumpPressed = false;
     left -= STEP;
   }
   return state.status === "playing" ? left : 0;
+}
+
+/** Game Over's Retry: full hearts, back at the last checkpoint. */
+export function retryFromCheckpoint(state: GameState): void {
+  state.hearts = state.maxHearts;
+  state.status = "playing";
+  state.shake = 0;
+  placeAtCheckpoint(state);
+}
+
+/** How far through the level the orc is, 0..1. */
+export function levelProgress(state: GameState): number {
+  const start = state.level.start.tx * TILE;
+  const span = Math.max(1, state.goal.x - start);
+  return Math.max(0, Math.min(1, (state.player.x - start) / span));
 }

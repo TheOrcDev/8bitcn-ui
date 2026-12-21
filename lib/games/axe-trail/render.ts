@@ -4,17 +4,13 @@
 // then each frame is a few hundred drawImage calls. The canvas is scaled up
 // by CSS with `image-rendering: pixelated`, so every pixel stays crisp.
 
-import {
-  attackHitbox,
-  type Enemy,
-  type GameState,
-  VIEW_HEIGHT,
-  VIEW_WIDTH,
-} from "@/lib/games/axe-trail/engine";
+import { attackHitbox } from "@/lib/games/axe-trail/engine";
 import { type BiomeId, TILE } from "@/lib/games/axe-trail/levels";
 import {
   BIOME_PALETTES,
   type BiomePalette,
+  FROG,
+  FROG_JUMP,
   MEAT,
   ORC,
   type OrcFrame,
@@ -25,6 +21,12 @@ import {
   STUMPLING_STEP,
   THORNBACK,
 } from "@/lib/games/axe-trail/sprites";
+import {
+  type Enemy,
+  type GameState,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
+} from "@/lib/games/axe-trail/world";
 
 type Canvas = HTMLCanvasElement;
 type Ctx = CanvasRenderingContext2D;
@@ -202,6 +204,55 @@ function totemSprite(lit: boolean): Canvas {
   return canvas;
 }
 
+function logTile(): Canvas {
+  const [canvas, ctx] = makeCanvas(TILE, TILE);
+  rect(ctx, OUTLINE, 0, 0, TILE, 7);
+  rect(ctx, "#8a5a2b", 0, 1, TILE, 5);
+  rect(ctx, "#b07a44", 0, 1, TILE, 1);
+  rect(ctx, "#5e3b1a", 3, 3, 4, 1);
+  rect(ctx, "#5e3b1a", 10, 4, 3, 1);
+  rect(ctx, "#c8945a", 13, 2, 2, 2);
+  return canvas;
+}
+
+/** The surface sits a few pixels below the bank, so pools read as sunken. */
+const LIQUID_DROP = 4;
+
+function liquidTile(p: BiomePalette, phase: number, surface: boolean): Canvas {
+  const [canvas, ctx] = makeCanvas(TILE, TILE);
+  const [deep, band, light] = p.liquid;
+  const top = surface ? LIQUID_DROP : 0;
+  rect(ctx, deep, 0, top, TILE, TILE - top);
+  if (surface) {
+    rect(ctx, band, 0, top, TILE, 3);
+    for (let i = 0; i < TILE; i += 8) {
+      const x = (i + phase * 4) % TILE;
+      rect(ctx, light, x, top, 4, 1);
+      rect(ctx, band, (x + 4) % TILE, top - 1, 3, 1);
+    }
+  }
+  for (let k = 0; k < 3; k++) {
+    const x = Math.floor(hash(k, phase) * 13);
+    rect(ctx, band, x, top + 6 + k * 3, 3, 1);
+  }
+  return canvas;
+}
+
+function crackedTile(p: BiomePalette): Canvas {
+  const [canvas, ctx] = makeCanvas(TILE, TILE);
+  rect(ctx, p.dirtDark, 0, 0, TILE, TILE);
+  rect(ctx, p.dirt, 1, 1, 6, 6);
+  rect(ctx, p.dirt, 9, 1, 6, 6);
+  rect(ctx, p.dirt, 1, 9, 6, 6);
+  rect(ctx, p.dirt, 9, 9, 6, 6);
+  rect(ctx, OUTLINE, 7, 1, 1, 4);
+  rect(ctx, OUTLINE, 8, 5, 1, 3);
+  rect(ctx, OUTLINE, 6, 8, 1, 4);
+  rect(ctx, OUTLINE, 7, 12, 1, 3);
+  rect(ctx, OUTLINE, 9, 6, 3, 1);
+  return canvas;
+}
+
 // --- Backgrounds ------------------------------------------------------------
 
 const BG_WIDTH = VIEW_WIDTH * 2;
@@ -301,10 +352,14 @@ function skyLayer(p: BiomePalette): Canvas {
 export interface Art {
   biome: BiomeId;
   checkpoint: { lit: Canvas; unlit: Canvas };
+  cracked: Canvas;
   crate: Canvas;
   crateMeat: Canvas;
   far: Canvas;
+  frog: [Baked, Baked];
   ground: { inner: Canvas[]; top: Canvas[] };
+  liquid: { inner: Canvas[]; surface: Canvas[] };
+  log: Canvas;
   meat: Baked;
   mid: Canvas;
   orc: Record<OrcFrame, Baked>;
@@ -326,7 +381,14 @@ export function createArt(biome: BiomeId): Art {
     checkpoint: { lit: checkpointTile(true), unlit: checkpointTile(false) },
     crate: crateTile(false),
     crateMeat: crateTile(true),
+    cracked: crackedTile(p),
     far: farLayer(biome, p),
+    frog: [bake(FROG), bake(FROG_JUMP)],
+    liquid: {
+      inner: [0, 1].map((phase) => liquidTile(p, phase, false)),
+      surface: [0, 1].map((phase) => liquidTile(p, phase, true)),
+    },
+    log: logTile(),
     ground: {
       inner: variants.map((v) => groundTile(p, v, false)),
       top: variants.map((v) => groundTile(p, v, true)),
@@ -334,6 +396,7 @@ export function createArt(biome: BiomeId): Art {
     meat: bake(MEAT),
     mid: midLayer(p),
     orc: {
+      dash: bake(ORC.dash),
       idle: bake(ORC.idle),
       jump: bake(ORC.jump),
       runA: bake(ORC.runA),
@@ -370,23 +433,42 @@ function tileImage(
   art: Art,
   ch: string,
   tx: number,
-  ty: number
+  ty: number,
+  phase: number
 ): Canvas | null {
+  const above = ty > 0 ? state.tiles[ty - 1][tx] : ".";
   if (ch === "#") {
-    const above = ty > 0 ? state.tiles[ty - 1][tx] : ".";
     const set = above === "#" ? art.ground.inner : art.ground.top;
     return set[Math.floor(hash(tx, ty) * 4)];
   }
+  if (ch === "~") {
+    const set = above === ch ? art.liquid.inner : art.liquid.surface;
+    return set[(phase + tx) % 2];
+  }
   const simple: Record<string, Canvas> = {
     "=": art.plank,
+    _: art.log,
     C: art.crate,
     H: art.crateMeat,
     "^": art.thorns,
+    x: art.cracked,
   };
   return simple[ch] ?? null;
 }
 
-function drawTiles(ctx: Ctx, state: GameState, art: Art, cam: Point): void {
+/** How far a stood-on log has sunk, in pixels. */
+function sinkOffset(state: GameState, tx: number, ty: number): number {
+  const tile = state.fragile.get(ty * state.level.width + tx);
+  return tile ? Math.floor(tile.t / 8) : 0;
+}
+
+function drawTiles(
+  ctx: Ctx,
+  state: GameState,
+  art: Art,
+  cam: Point,
+  calm: boolean
+): void {
   const x0 = Math.max(0, Math.floor(cam.x / TILE));
   const x1 = Math.min(
     state.level.width - 1,
@@ -397,11 +479,14 @@ function drawTiles(ctx: Ctx, state: GameState, art: Art, cam: Point): void {
     state.level.height - 1,
     Math.floor((cam.y + VIEW_HEIGHT) / TILE)
   );
+  const phase = calm ? 0 : Math.floor(state.frame / 20);
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
-      const img = tileImage(state, art, state.tiles[ty][tx], tx, ty);
+      const ch = state.tiles[ty][tx];
+      const img = tileImage(state, art, ch, tx, ty, phase);
       if (img) {
-        ctx.drawImage(img, tx * TILE - cam.x, ty * TILE - cam.y);
+        const sink = ch === "_" ? sinkOffset(state, tx, ty) : 0;
+        ctx.drawImage(img, tx * TILE - cam.x, ty * TILE - cam.y + sink);
       }
     }
   }
@@ -415,6 +500,9 @@ function drawTiles(ctx: Ctx, state: GameState, art: Art, cam: Point): void {
 
 function orcFrame(state: GameState): OrcFrame {
   const p = state.player;
+  if (p.dash > 0) {
+    return "dash";
+  }
   if (p.attack > 0) {
     return "swing";
   }
@@ -427,11 +515,31 @@ function orcFrame(state: GameState): OrcFrame {
   return "idle";
 }
 
-function enemySprite(art: Art, e: Enemy, frame: number): Baked {
-  if (e.kind === "stumpling") {
-    return art.stumpling[Math.floor(frame / 10) % 2];
+function enemySprite(art: Art, e: Enemy, frame: number): Baked | null {
+  switch (e.kind) {
+    case "stumpling":
+      return art.stumpling[Math.floor(frame / 10) % 2];
+    case "frog":
+      return art.frog[Math.abs(e.vy) > 1 ? 1 : 0];
+    case "thornback":
+      return art.thornback;
+    default:
+      return null;
   }
-  return art.thornback;
+}
+
+/** A gnat swarm: a few dark specks buzzing around its centre. */
+function drawGnats(ctx: Ctx, e: Enemy, cam: Point, calm: boolean): void {
+  const cx = Math.round(e.x + e.w / 2 - cam.x);
+  const cy = Math.round(e.y + e.h / 2 - cam.y);
+  for (let i = 0; i < 6; i++) {
+    const a = (calm ? 0 : e.t * 0.3) + i * 1.05;
+    const r = 3 + (i % 3) * 2;
+    const x = cx + Math.round(Math.cos(a) * r);
+    const y = cy + Math.round(Math.sin(a * 1.3) * (r - 1));
+    rect(ctx, OUTLINE, x, y, 2, 2);
+    rect(ctx, "#d8e8c0", x, y - 1);
+  }
 }
 
 interface Point {
@@ -473,6 +581,10 @@ function drawEnemies(
       continue;
     }
     const baked = enemySprite(art, e, state.frame);
+    if (!baked) {
+      drawGnats(ctx, e, cam, calm);
+      continue;
+    }
     const img = e.dir > 0 ? baked.left : baked.right;
     const x = Math.round(e.x + e.w / 2 - 8 - cam.x);
     ctx.drawImage(img, x, Math.round(e.y + e.h - 14 - cam.y));
@@ -494,6 +606,12 @@ function drawPlayer(
   const baked = art.orc[orcFrame(state)];
   const img = p.facing > 0 ? baked.right : baked.left;
   const x = p.facing > 0 ? p.x - 2 : p.x - 8;
+  if (p.dash > 0 && !calm) {
+    for (let i = 1; i <= 3; i++) {
+      const tx = Math.round(p.x + p.w / 2 - p.facing * (6 + i * 5) - cam.x);
+      rect(ctx, "#fff6b0", tx, Math.round(p.y + 4 + i * 3 - cam.y), 4, 1);
+    }
+  }
   ctx.globalAlpha = flicker ? 0.5 : 1;
   ctx.drawImage(img, Math.round(x - cam.x), Math.round(p.y + p.h - 19 - cam.y));
   ctx.globalAlpha = 1;
@@ -530,7 +648,7 @@ export function renderGame(
   const parallax = calm ? 0 : 1;
   drawParallax(ctx, art.far, cam.x * 0.2 * parallax);
   drawParallax(ctx, art.mid, cam.x * 0.45 * parallax);
-  drawTiles(ctx, state, art, cam);
+  drawTiles(ctx, state, art, cam, calm);
   const totem = state.status === "won" ? art.totem.lit : art.totem.unlit;
   ctx.drawImage(totem, state.goal.x - 2 - cam.x, state.goal.y - 4 - cam.y);
   drawPickups(ctx, state, art, cam, calm);

@@ -1,7 +1,7 @@
 // Axe Trail controls: one table for the keyboard handler, the gamepad poll
 // and the how-to-play list on the page.
 
-export type Action = "left" | "right" | "jump" | "attack" | "pause";
+export type Action = "left" | "right" | "jump" | "attack" | "dash" | "pause";
 
 export const KEY_ACTIONS: Readonly<Record<string, Action>> = {
   ArrowLeft: "left",
@@ -14,6 +14,10 @@ export const KEY_ACTIONS: Readonly<Record<string, Action>> = {
   KeyZ: "jump",
   KeyX: "attack",
   KeyJ: "attack",
+  KeyC: "dash",
+  KeyK: "dash",
+  ShiftLeft: "dash",
+  ShiftRight: "dash",
   Escape: "pause",
   KeyP: "pause",
 };
@@ -28,11 +32,17 @@ export const CONTROL_ROWS: readonly ControlRow[] = [
   { action: "Move", keys: ["Arrows", "A", "D"], touch: "Left and right pads" },
   { action: "Jump", keys: ["Space", "Up", "W", "Z"], touch: "JUMP" },
   { action: "Axe", keys: ["X", "J"], touch: "AXE" },
+  {
+    action: "Chop-dash (from the bog on)",
+    keys: ["C", "K", "Shift"],
+    touch: "DASH",
+  },
   { action: "Pause", keys: ["Esc", "P"], touch: "Pause" },
 ];
 
 interface HeldInput {
   attackPressed: boolean;
+  dashPressed: boolean;
   jumpHeld: boolean;
   jumpPressed: boolean;
   left: boolean;
@@ -63,6 +73,9 @@ export function applyAction(
       break;
     case "attack":
       input.attackPressed ||= press;
+      break;
+    case "dash":
+      input.dashPressed ||= press;
       break;
     default:
       break;

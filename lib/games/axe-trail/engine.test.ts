@@ -2,26 +2,31 @@ import { describe, expect, it } from "vitest";
 
 import {
   advanceGame,
-  consumePresses,
   createGame,
+  retryFromCheckpoint,
+  stepGame,
+} from "@/lib/games/axe-trail/engine";
+import { type LevelDef, TILE } from "@/lib/games/axe-trail/levels";
+import {
+  consumePresses,
   createInput,
   type GameInput,
   type GameState,
   GRAVITY,
   JUMP_VELOCITY,
-  retryFromCheckpoint,
   STEP,
-  stepGame,
-} from "@/lib/games/axe-trail/engine";
-import { type LevelDef, TILE } from "@/lib/games/axe-trail/levels";
+} from "@/lib/games/axe-trail/world";
 
 /** A test level; puts an out-of-reach totem top right when it has none. */
-const level = (rows: string[]): LevelDef => {
+const level = (
+  rows: string[],
+  biome: LevelDef["biome"] = "forest"
+): LevelDef => {
   const hasGoal = rows.some((row) => row.includes("G"));
   const withGoal = hasGoal
     ? rows
     : [`${rows[0].slice(0, -1)}G`, ...rows.slice(1)];
-  return { biome: "forest", id: "test", name: "Test", rows: withGoal };
+  return { biome, id: "test", name: "Test", rows: withGoal };
 };
 
 const FLAT = level([
@@ -284,6 +289,116 @@ describe("Axe Trail engine", () => {
     run(state, 1);
     expect(state.shards).toBe(50);
     expect(state.hearts).toBe(2);
+  });
+
+  it("chop-dashes about five tiles, from Bog Hollow on only", () => {
+    const rows = [
+      "......................",
+      "..P...................",
+      "######################",
+    ];
+    const dashFrom = (biome: LevelDef["biome"]) => {
+      const state = createGame(level(rows, biome));
+      settle(state);
+      const x = state.player.x;
+      run(state, 1, { dashPressed: true });
+      run(state, 14);
+      return state.player.x - x;
+    };
+    expect(dashFrom("forest")).toBeLessThan(TILE);
+    const bog = dashFrom("bog");
+    expect(bog).toBeGreaterThan(TILE * 4);
+    expect(bog).toBeLessThan(TILE * 6);
+  });
+
+  it("dashes once per jump", () => {
+    const state = createGame(
+      level(["..............", "..P...........", "##############"], "bog")
+    );
+    settle(state);
+    run(state, 1, { jumpHeld: true, jumpPressed: true });
+    run(state, 4, { jumpHeld: true });
+    run(state, 1, { dashPressed: true });
+    expect(state.player.dash).toBeGreaterThan(0);
+    run(state, 12);
+    expect(state.player.grounded).toBe(false);
+    state.player.dashCooldown = 0;
+    run(state, 1, { dashPressed: true });
+    expect(state.player.dash).toBe(0);
+  });
+
+  it("breaks a whole cracked wall with the dash, not the axe", () => {
+    const rows = [
+      "............",
+      "......x.....",
+      "......x.....",
+      "..P...x.....",
+      "############",
+    ];
+    const chopped = createGame(level(rows, "bog"));
+    settle(chopped);
+    chopped.player.x = 6 * TILE - chopped.player.w - 2;
+    run(chopped, 1, { attackPressed: true });
+    run(chopped, 16);
+    expect(chopped.tiles[3][6]).toBe("x");
+
+    const dashed = createGame(level(rows, "bog"));
+    settle(dashed);
+    run(dashed, 1, { dashPressed: true });
+    run(dashed, 14);
+    expect(dashed.tiles[1][6]).toBe(".");
+    expect(dashed.tiles[3][6]).toBe(".");
+    expect(dashed.player.x).toBeGreaterThan(6 * TILE);
+  });
+
+  it("sinks a log you stand on, then brings it back", () => {
+    const state = createGame(
+      level(["........", "..P.....", "..__....", "........", "########"], "bog")
+    );
+    run(state, 30);
+    expect(state.player.grounded).toBe(true);
+    run(state, 40);
+    expect(state.tiles[2][2]).toBe(".");
+    run(state, 400);
+    expect(state.tiles[2][2]).toBe("_");
+  });
+
+  it("sends a dip in the bog back to the checkpoint", () => {
+    const state = createGame(
+      level(["..........", "..P.......", "##~~~~~~~#", "##~~~~~~~#"], "bog")
+    );
+    for (let i = 0; i < 120 && !eventTypes(state).includes("respawn"); i++) {
+      run(state, 1, { right: true });
+    }
+    expect(eventTypes(state)).toContain("splash");
+    expect(state.hearts).toBe(2);
+  });
+
+  it("frogs hop at the orc when it comes close", () => {
+    const state = createGame(
+      level(["............", "..P....f....", "############"], "bog")
+    );
+    const frog = state.enemies[0];
+    const startX = frog.x;
+    run(state, 160);
+    expect(frog.x).toBeLessThan(startX);
+  });
+
+  it("gnats drift around where they started", () => {
+    const state = createGame(
+      level(
+        ["............", ".....g......", "..P.........", "############"],
+        "bog"
+      )
+    );
+    const gnats = state.enemies[0];
+    const seen = new Set<number>();
+    for (let i = 0; i < 120; i++) {
+      run(state, 1);
+      seen.add(Math.round(gnats.x));
+    }
+    expect(seen.size).toBeGreaterThan(20);
+    expect(Math.abs(gnats.x - gnats.ox)).toBeLessThanOrEqual(36);
   });
 
   it("is deterministic for the same input", () => {

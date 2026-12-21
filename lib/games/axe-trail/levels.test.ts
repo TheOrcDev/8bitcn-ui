@@ -13,19 +13,17 @@ import {
 // hard, but it fails a level with a gap or a ledge nobody can make.
 
 const SOLID = new Set(["#", "C", "H"]);
-const STAND_ON = new Set(["#", "C", "H", "="]);
-const HAZARD = new Set(["^"]);
+const STAND_ON = new Set(["#", "C", "H", "=", "_", "x"]);
+const HAZARD = new Set(["^", "~"]);
+const DASH_REACH = 5;
 const MAX_RISE = 3;
 const WIDE = /wide/;
 const UNKNOWN = /unknown/;
 const NEEDS_START = /"P"/;
 
-function reachAcross(rise: number): number {
+function jumpAcross(rise: number): number {
   if (rise >= 3) {
     return 2;
-  }
-  if (rise === 2) {
-    return 3;
   }
   if (rise >= 0) {
     return 4;
@@ -33,12 +31,20 @@ function reachAcross(rise: number): number {
   return Math.min(7, 4 - rise);
 }
 
+/** Tiles across one jump covers; the chop-dash adds a few from Bog Hollow. */
+const reachAcross = (level: ParsedLevel, rise: number) =>
+  jumpAcross(rise) + (level.def.biome === "forest" ? 0 : DASH_REACH);
+
+/** Cracked walls are open to the chop-dash. */
+const canPass = (level: ParsedLevel, ch: string) =>
+  !SOLID.has(ch) || (ch === "x" && level.def.biome !== "forest");
+
 function standable(level: ParsedLevel, x: number, y: number): boolean {
   const here = level.tiles[y]?.[x];
   const below = level.tiles[y + 1]?.[x];
   return (
     here !== undefined &&
-    !SOLID.has(here) &&
+    canPass(level, here) &&
     !HAZARD.has(here) &&
     below !== undefined &&
     STAND_ON.has(below)
@@ -68,7 +74,7 @@ function reachableSpots(level: ParsedLevel): Set<string> {
       const across = Math.abs(to.x - from.x);
       if (
         rise <= MAX_RISE &&
-        across <= reachAcross(rise) &&
+        across <= reachAcross(level, rise) &&
         !seen.has(key(to))
       ) {
         seen.add(key(to));

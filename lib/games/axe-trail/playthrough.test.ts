@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { createGame, stepGame } from "@/lib/games/axe-trail/engine";
+import { LEVELS } from "@/lib/games/axe-trail/levels";
 import {
   consumePresses,
-  createGame,
   createInput,
   type GameInput,
   type GameState,
-  stepGame,
-} from "@/lib/games/axe-trail/engine";
-import { LEVELS } from "@/lib/games/axe-trail/levels";
+} from "@/lib/games/axe-trail/world";
 
 // A search bot plays every level through the real engine: short moves
 // (run, jump, swing, wait), best-first towards the totem, and it never
@@ -18,6 +17,8 @@ import { LEVELS } from "@/lib/games/axe-trail/levels";
 interface Move {
   frames: number;
   hold: Partial<GameInput>;
+  /** Presses on a later frame (the chop-dash at the top of a jump). */
+  later?: { at: number; press: Partial<GameInput> };
   name: string;
   /** Presses on the first frame only. */
   press: Partial<GameInput>;
@@ -53,11 +54,27 @@ const MOVES: readonly Move[] = [
     press: { jumpPressed: true },
   },
   { frames: FRAMES, hold: {}, name: "W", press: {} },
+  {
+    frames: FRAMES,
+    hold: { right: true },
+    name: "DR",
+    press: { dashPressed: true },
+  },
+  {
+    frames: FRAMES * 2,
+    hold: { jumpHeld: true, right: true },
+    later: { at: 8, press: { dashPressed: true } },
+    name: "JDR",
+    press: { jumpPressed: true },
+  },
 ];
 
 function apply(state: GameState, move: Move): void {
   const input: GameInput = { ...createInput(), ...move.hold, ...move.press };
   for (let i = 0; i < move.frames && state.status === "playing"; i++) {
+    if (move.later?.at === i) {
+      Object.assign(input, move.later.press);
+    }
     stepGame(state, input);
     consumePresses(input);
     Object.assign(input, move.hold);

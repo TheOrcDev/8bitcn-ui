@@ -110,7 +110,27 @@ function swingFrom(base: readonly string[], patch: readonly string[]) {
 
 const ORC_SWING_ROWS = swingFrom(ORC_IDLE_ROWS, SWING_PATCH);
 
+/** The chop-dash: the swing's forward axe over running legs. */
+const ORC_DASH_ROWS = swingFrom(ORC_RUN_A_ROWS, [
+  ".......",
+  ".......",
+  ".......",
+  ".......",
+  ".......",
+  ".......",
+  ".......",
+  "....kkk",
+  "....kss",
+  "....kss",
+  "gggwwws",
+  "gggk.ss",
+  "....kss",
+  "....kss",
+  "....kkk",
+]);
+
 export const ORC = {
+  dash: { pal: ORC_PALETTE, rows: ORC_DASH_ROWS },
   idle: { pal: ORC_PALETTE, rows: ORC_IDLE_ROWS },
   jump: { pal: ORC_PALETTE, rows: ORC_JUMP_ROWS },
   runA: { pal: ORC_PALETTE, rows: ORC_RUN_A_ROWS },
@@ -170,6 +190,50 @@ export const THORNBACK: Sprite = {
     "..kppppppppppyk.",
     "...kkkkkkkkkkkk.",
     "...k.k..k..k....",
+    "................",
+    "................",
+  ],
+};
+
+export const FROG: Sprite = {
+  pal: { f: "#4f8f2a", k: "#121212", L: "#a8d86a", w: "#ffffff", y: "#121212" },
+  rows: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...kk......kk...",
+    "..kwyk....kwyk..",
+    "..kffffkkffffk..",
+    ".kffffffffffffk.",
+    ".kfLLLLLLLLLLfk.",
+    "kffkkkkkkkkkkffk",
+    "kfffk......kfffk",
+    "kkkk........kkkk",
+    "................",
+    "................",
+  ],
+};
+
+export const FROG_JUMP: Sprite = {
+  pal: FROG.pal,
+  rows: [
+    "................",
+    "................",
+    "................",
+    "...kk......kk...",
+    "..kwyk....kwyk..",
+    "..kffffkkffffk..",
+    ".kffffffffffffk.",
+    ".kfLLLLLLLLLLfk.",
+    "..kkkkkkkkkkkk..",
+    "..kfk......kfk..",
+    ".kffk......kffk.",
+    ".kfk........kfk.",
+    ".kk..........kk.",
+    "................",
     "................",
     "................",
   ],
@@ -254,7 +318,8 @@ export interface BiomePalette {
   dirt: string;
   dirtDark: string;
   far: string;
-  liquid: readonly [string, string];
+  /** Deep body, surface band, ripple highlight. */
+  liquid: readonly [string, string, string];
   mid: string;
   sky: readonly [string, string];
   speck: string;
@@ -267,7 +332,7 @@ export const BIOME_PALETTES = {
     dirt: "#48434e",
     dirtDark: "#2c2830",
     far: "#5e2e33",
-    liquid: ["#e0461a", "#ffb02e"],
+    liquid: ["#9a2a0c", "#e0461a", "#ffd060"],
     mid: "#3a1d24",
     sky: ["#2e1822", "#c45a3a"],
     speck: "#5e5866",
@@ -278,7 +343,7 @@ export const BIOME_PALETTES = {
     dirt: "#4a3b2a",
     dirtDark: "#2e241a",
     far: "#6c8a6e",
-    liquid: ["#3a5e30", "#76a04a"],
+    liquid: ["#1c3324", "#3f6a3a", "#a6c878"],
     mid: "#3e5a44",
     sky: ["#56705f", "#b9caa0"],
     speck: "#5e4b36",
@@ -289,7 +354,7 @@ export const BIOME_PALETTES = {
     dirt: "#8a5a2b",
     dirtDark: "#5e3b1a",
     far: "#7fb59a",
-    liquid: ["#3d6b8a", "#7ab4d8"],
+    liquid: ["#1f3c56", "#3d6b8a", "#a8d8f0"],
     mid: "#4f8c5c",
     sky: ["#6fb9ea", "#cdeeff"],
     speck: "#a8743c",
@@ -300,7 +365,7 @@ export const BIOME_PALETTES = {
     dirt: "#4a4e5e",
     dirtDark: "#2a2d3a",
     far: "#b8c4f0",
-    liquid: ["#e0461a", "#ffb02e"],
+    liquid: ["#9a2a0c", "#e0461a", "#ffd060"],
     mid: "#6a76b8",
     sky: ["#1a2250", "#7484d4"],
     speck: "#5e6274",
