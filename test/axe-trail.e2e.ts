@@ -1,0 +1,145 @@
+import { expect, type Page, test } from "@playwright/test";
+
+// Axe Trail on /play, in the built site: the route renders without the game,
+// loads the game chunk only there, starts, moves, pauses, honours reduced
+// motion, and plays on a 360 px touch screen.
+
+const PLAY = "/play";
+// A string only the game chunk contains (the renderer's canvas check).
+const GAME_MARKER = "Axe Trail needs a 2D canvas";
+
+const game = (page: Page) => page.locator("[data-game=axe-trail]");
+const canvas = (page: Page) => page.locator("canvas[data-scene=axe-trail]");
+const playerX = async (page: Page) =>
+  Number(await canvas(page).getAttribute("data-player-x"));
+
+/** Every script the page loaded that contains `marker`. */
+function watchScripts(page: Page, marker: string) {
+  const hits: string[] = [];
+  page.on("response", async (response) => {
+    const type = response.headers()["content-type"] ?? "";
+    if (!type.includes("javascript")) {
+      return;
+    }
+    const body = await response.text().catch(() => "");
+    if (body.includes(marker)) {
+      hits.push(response.url());
+    }
+  });
+  return hits;
+}
+
+async function startFirstLevel(page: Page) {
+  await page.goto(PLAY);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "New game" }).click();
+  await expect(game(page)).toHaveAttribute("data-screen", "intro");
+  await page.getByRole("button", { name: "Start 1-1" }).click();
+  await expect(game(page)).toHaveAttribute("data-screen", "playing");
+}
+
+test.describe("Axe Trail", () => {
+  test("server HTML has the title, story and controls, not the game", async ({
+    request,
+  }) => {
+    const response = await request.get(PLAY);
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("Axe Trail");
+    expect(html).toContain("Ember Totem");
+    expect(html).toContain("How to play");
+    expect(html).not.toContain(GAME_MARKER);
+  });
+
+  for (const path of ["/", "/docs"]) {
+    test(`${path} never loads the game code`, async ({ page }) => {
+      const hits = watchScripts(page, GAME_MARKER);
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      expect(hits).toEqual([]);
+    });
+  }
+
+  test("starts, runs right, jumps, and pauses with Escape", async ({
+    page,
+  }) => {
+    const hits = watchScripts(page, GAME_MARKER);
+    await startFirstLevel(page);
+    expect(hits.length).toBeGreaterThan(0);
+
+    const before = await playerX(page);
+    await page.keyboard.down("ArrowRight");
+    await expect
+      .poll(() => playerX(page), { timeout: 5000 })
+      .toBeGreaterThan(before + 40);
+    await page.keyboard.press("Space");
+    await page.keyboard.up("ArrowRight");
+
+    await page.keyboard.press("Escape");
+    await expect(game(page)).toHaveAttribute("data-screen", "paused");
+    await expect(page.getByRole("button", { name: "RESUME" })).toBeFocused();
+    const paused = await playerX(page);
+    await page.waitForTimeout(300);
+    expect(await playerX(page)).toBe(paused);
+
+    await page.keyboard.press("Escape");
+    await expect(game(page)).toHaveAttribute("data-screen", "playing");
+  });
+
+  test("pauses when the window loses focus", async ({ page }) => {
+    await startFirstLevel(page);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await expect(game(page)).toHaveAttribute("data-screen", "paused");
+  });
+
+  test("arrow keys don't scroll the page while playing", async ({ page }) => {
+    await startFirstLevel(page);
+    const scroll = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowDown");
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  });
+
+  test("reduced motion turns on the Reduce motion option", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await page.goto(PLAY);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Options" }).click();
+    await expect(
+      page.getByRole("switch", { name: "Reduce motion" })
+    ).toBeChecked();
+    await context.close();
+  });
+
+  test("plays on a 360 px touch screen with on-screen pads", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { height: 740, width: 360 },
+    });
+    const page = await context.newPage();
+    await startFirstLevel(page);
+    const width = await page.evaluate(() => document.body.scrollWidth);
+    expect(width).toBeLessThanOrEqual(360);
+
+    const right = page.getByRole("button", { name: "Move right" });
+    await expect(right).toBeVisible();
+    const before = await playerX(page);
+    const box = await right.boundingBox();
+    if (!box) {
+      throw new Error("Move right pad has no box");
+    }
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await expect
+      .poll(() => playerX(page), { timeout: 5000 })
+      .toBeGreaterThan(before + 30);
+    await page.mouse.up();
+    await context.close();
+  });
+});

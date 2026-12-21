@@ -1,0 +1,310 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  advanceGame,
+  consumePresses,
+  createGame,
+  createInput,
+  type GameInput,
+  type GameState,
+  GRAVITY,
+  JUMP_VELOCITY,
+  retryFromCheckpoint,
+  STEP,
+  stepGame,
+} from "@/lib/games/axe-trail/engine";
+import { type LevelDef, TILE } from "@/lib/games/axe-trail/levels";
+
+/** A test level; puts an out-of-reach totem top right when it has none. */
+const level = (rows: string[]): LevelDef => {
+  const hasGoal = rows.some((row) => row.includes("G"));
+  const withGoal = hasGoal
+    ? rows
+    : [`${rows[0].slice(0, -1)}G`, ...rows.slice(1)];
+  return { biome: "forest", id: "test", name: "Test", rows: withGoal };
+};
+
+const FLAT = level([
+  "....................",
+  "....................",
+  "....................",
+  "..P..............G..",
+  "####################",
+  "####################",
+]);
+
+/** Steps the game `frames` times with the input `hold` describes. */
+function run(state: GameState, frames: number, hold: Partial<GameInput> = {}) {
+  const input = { ...createInput(), ...hold };
+  for (let i = 0; i < frames; i++) {
+    stepGame(state, input);
+    consumePresses(input);
+  }
+  return input;
+}
+
+function settle(state: GameState) {
+  run(state, 10);
+  expect(state.player.grounded).toBe(true);
+}
+
+const eventTypes = (state: GameState) => state.events.map((e) => e.type);
+
+describe("Axe Trail engine", () => {
+  it("starts standing at P with full hearts", () => {
+    const state = createGame(FLAT);
+    settle(state);
+    expect(state.player.y + state.player.h).toBe(4 * TILE);
+    expect(state.hearts).toBe(3);
+    expect(state.status).toBe("playing");
+  });
+
+  it("runs right and stops at the level edge", () => {
+    const state = createGame(FLAT);
+    settle(state);
+    const startX = state.player.x;
+    run(state, 30, { right: true });
+    expect(state.player.x).toBeGreaterThan(startX + 30);
+    expect(state.player.facing).toBe(1);
+  });
+
+  it("jumps about three tiles when held, less when tapped", () => {
+    const peak = (holdFrames: number) => {
+      const state = createGame(FLAT);
+      settle(state);
+      const floor = state.player.y;
+      let top = floor;
+      const input = { ...createInput(), jumpHeld: true, jumpPressed: true };
+      for (let i = 0; i < 60; i++) {
+        input.jumpHeld = i < holdFrames;
+        stepGame(state, input);
+        consumePresses(input);
+        top = Math.min(top, state.player.y);
+      }
+      return floor - top;
+    };
+    const ideal = (JUMP_VELOCITY * JUMP_VELOCITY) / (2 * GRAVITY);
+    expect(peak(60)).toBeGreaterThan(ideal - 4);
+    expect(peak(60)).toBeLessThan(ideal + 4);
+    expect(peak(2)).toBeLessThan(ideal / 2);
+  });
+
+  it("forgives a late jump off a ledge (coyote time)", () => {
+    const ledge = level([
+      "..........",
+      "..........",
+      "..P.......",
+      "#####.....",
+      "#####.....",
+    ]);
+    const jumpAfter = (framesPastEdge: number) => {
+      const state = createGame(ledge);
+      settle(state);
+      const input = { ...createInput(), right: true };
+      while (state.player.grounded) {
+        stepGame(state, input);
+      }
+      run(state, framesPastEdge, { right: true });
+      run(state, 1, { jumpHeld: true, jumpPressed: true, right: true });
+      return state.player.vy < 0;
+    };
+    expect(jumpAfter(3)).toBe(true);
+    expect(jumpAfter(12)).toBe(false);
+  });
+
+  it("buffers a jump pressed just before landing", () => {
+    const state = createGame(FLAT);
+    settle(state);
+    state.player.y -= 24;
+    state.player.grounded = false;
+    let pressedAt = -1;
+    for (let i = 0; i < 60 && pressedAt < 0; i++) {
+      const p = state.player;
+      const gap = 4 * TILE - (p.y + p.h);
+      const press = p.vy > 0 && gap < p.vy * STEP * 4;
+      run(state, 1, { jumpHeld: true, jumpPressed: press });
+      if (press) {
+        pressedAt = i;
+        expect(state.player.grounded).toBe(false);
+      }
+    }
+    expect(pressedAt).toBeGreaterThan(0);
+    run(state, 6, { jumpHeld: true });
+    expect(state.player.vy).toBeLessThan(0);
+  });
+
+  it("lands on a one-way plank from below", () => {
+    const plank = level([
+      "..........",
+      "..........",
+      "..===.....",
+      "..........",
+      "..P.......",
+      "##########",
+    ]);
+    const state = createGame(plank);
+    settle(state);
+    run(state, 40, { jumpHeld: true, jumpPressed: true });
+    run(state, 20);
+    expect(state.player.grounded).toBe(true);
+    expect(state.player.y + state.player.h).toBe(2 * TILE);
+  });
+
+  it("chops a Stumpling with one swing and drops a shard", () => {
+    const arena = level(["............", "..P.s.......", "############"]);
+    const state = createGame(arena);
+    state.enemies[0].x = state.player.x + 14;
+    run(state, 1, { attackPressed: true });
+    let killed = false;
+    for (let i = 0; i < 12; i++) {
+      run(state, 1);
+      killed ||= eventTypes(state).includes("kill");
+    }
+    expect(killed).toBe(true);
+    expect(state.enemies[0].alive).toBe(false);
+    expect(state.pickups.some((p) => p.kind === "shard")).toBe(true);
+  });
+
+  it("needs two swings for a Thornback", () => {
+    const arena = level(["............", "..P.b.......", "############"]);
+    const state = createGame(arena);
+    const beetle = state.enemies[0];
+    const swing = () => {
+      beetle.x = state.player.x + 14;
+      beetle.knock = 0;
+      run(state, 1, { attackPressed: true });
+      run(state, 16);
+    };
+    swing();
+    expect(beetle.alive).toBe(true);
+    expect(beetle.hp).toBe(1);
+    swing();
+    expect(beetle.alive).toBe(false);
+  });
+
+  it("breaks crates with the axe", () => {
+    const crates = level(["..........", "..P.C.H...", "##########"]);
+    const state = createGame(crates);
+    settle(state);
+    run(state, 1, { attackPressed: true });
+    run(state, 16);
+    expect(state.tiles[1][4]).toBe(".");
+    expect(state.pickups.some((p) => p.kind === "shard")).toBe(true);
+  });
+
+  it("loses a heart on contact, then is safe for a moment", () => {
+    const arena = level(["............", "..P.s.......", "############"]);
+    const state = createGame(arena);
+    state.enemies[0].x = state.player.x + 4;
+    run(state, 1);
+    expect(state.hearts).toBe(2);
+    expect(state.player.invuln).toBeGreaterThan(0);
+    state.enemies[0].x = state.player.x;
+    run(state, 1);
+    expect(state.hearts).toBe(2);
+  });
+
+  it("ends in game over at zero hearts, and Retry refills them", () => {
+    const arena = level(["............", "..P.s.......", "############"]);
+    const state = createGame(arena);
+    for (let i = 0; i < 3; i++) {
+      state.player.invuln = 0;
+      state.enemies[0].x = state.player.x;
+      state.enemies[0].y = state.player.y;
+      run(state, 1);
+    }
+    expect(state.status).toBe("gameover");
+    retryFromCheckpoint(state);
+    expect(state.status).toBe("playing");
+    expect(state.hearts).toBe(3);
+  });
+
+  it("sends a fall back to the checkpoint for a heart", () => {
+    const pit = level([
+      "................",
+      "..P...K.........",
+      "#########...####",
+      "#########...####",
+    ]);
+    const runUntilRespawn = (state: GameState) => {
+      for (let i = 0; i < 400; i++) {
+        run(state, 1, { right: true });
+        if (eventTypes(state).includes("respawn")) {
+          return;
+        }
+      }
+    };
+    const state = createGame(pit);
+    runUntilRespawn(state);
+    expect(state.checkpointsReached.size).toBe(1);
+    expect(state.hearts).toBe(2);
+    expect(Math.floor(state.player.x / TILE)).toBe(6);
+
+    const safe = createGame(pit, { maxHearts: 3, safePits: true });
+    runUntilRespawn(safe);
+    expect(eventTypes(safe)).toContain("respawn");
+    expect(safe.hearts).toBe(3);
+  });
+
+  it("hurts on thorns", () => {
+    const thorns = level(["............", "..P.^^^^....", "############"]);
+    const state = createGame(thorns);
+    run(state, 40, { right: true });
+    expect(state.hearts).toBeLessThan(3);
+  });
+
+  it("collects shards, meat and runes, and wins at the totem", () => {
+    const course = level([
+      "..............",
+      "..P.oMR....G..",
+      "##############",
+    ]);
+    const state = createGame(course);
+    state.hearts = 2;
+    run(state, 120, { right: true });
+    expect(state.shards).toBe(1);
+    expect(state.hearts).toBe(3);
+    expect(state.runes).toBe(1);
+    expect(state.status).toBe("won");
+  });
+
+  it("gives a heart back every 50 shards", () => {
+    const state = createGame(FLAT);
+    state.hearts = 1;
+    state.shards = 49;
+    state.pickups.push({
+      h: 12,
+      id: 999,
+      kind: "shard",
+      taken: false,
+      w: 10,
+      x: state.player.x,
+      y: state.player.y,
+    });
+    run(state, 1);
+    expect(state.shards).toBe(50);
+    expect(state.hearts).toBe(2);
+  });
+
+  it("is deterministic for the same input", () => {
+    const script = (state: GameState) => {
+      run(state, 20, { right: true });
+      run(state, 1, { jumpHeld: true, jumpPressed: true, right: true });
+      run(state, 30, { jumpHeld: true, right: true });
+      run(state, 1, { attackPressed: true });
+      run(state, 40, { left: true });
+      return JSON.stringify({ p: state.player, t: state.time });
+    };
+    expect(script(createGame(FLAT))).toBe(script(createGame(FLAT)));
+  });
+
+  it("banks leftover time between frames", () => {
+    const state = createGame(FLAT);
+    const input = createInput();
+    let banked = advanceGame(state, input, STEP * 2.5);
+    expect(state.frame).toBe(2);
+    banked = advanceGame(state, input, banked + STEP * 0.6);
+    expect(state.frame).toBe(3);
+    expect(banked).toBeCloseTo(STEP * 0.1, 5);
+  });
+});

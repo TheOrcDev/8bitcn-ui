@@ -7,6 +7,7 @@ const publicRoutes = [
   "",
   "/about",
   "/character-sheet",
+  "/play",
   "/contributors",
   "/profile-creator",
   "/sponsors",

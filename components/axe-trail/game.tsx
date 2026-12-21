@@ -1,0 +1,465 @@
+"use client";
+
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { Hud, type HudState, LevelProgress } from "@/components/axe-trail/hud";
+import {
+  type GameSettings,
+  type LevelResult,
+  type MenuActions,
+  Menus,
+  type Screen,
+} from "@/components/axe-trail/menus";
+import { type PadAction, TouchPads } from "@/components/axe-trail/touch-pads";
+import { applyAction, KEY_ACTIONS } from "@/lib/games/axe-trail/controls";
+import {
+  advanceGame,
+  createGame,
+  createInput,
+  type GameEvent,
+  type GameState,
+  levelProgress,
+  MAX_FRAME_DELTA,
+  retryFromCheckpoint,
+  VIEW_HEIGHT,
+  VIEW_WIDTH,
+} from "@/lib/games/axe-trail/engine";
+import { LEVELS } from "@/lib/games/axe-trail/levels";
+import {
+  type Art,
+  biomePoster,
+  createArt,
+  renderGame,
+} from "@/lib/games/axe-trail/render";
+import {
+  EMPTY_SAVE,
+  loadSave,
+  recordWin,
+  type SaveData,
+  writeSave,
+} from "@/lib/games/axe-trail/save";
+import { cn } from "@/lib/utils";
+
+import "@/components/ui/8bit/styles/retro.css";
+
+const EMPTY_HUD: HudState = {
+  hearts: 3,
+  maxHearts: 3,
+  progress: 0,
+  runes: 0,
+  runesTotal: 0,
+  seconds: 0,
+  shards: 0,
+};
+
+const HUD_EVERY_FRAMES = 6;
+const SLOW_SPEED = 0.8;
+
+const isFirstOfBiome = (index: number) =>
+  index === 0 || LEVELS[index - 1]?.biome !== LEVELS[index]?.biome;
+
+const levelIndexOf = (state: GameState) =>
+  LEVELS.findIndex((l) => l.id === state.level.def.id);
+
+const ANNOUNCEMENTS: Partial<
+  Record<GameEvent["type"], (state: GameState) => string>
+> = {
+  checkpoint: () => "Checkpoint reached.",
+  gameover: () => "Game over.",
+  hurt: (s) => `Ouch. ${s.hearts} ${s.hearts === 1 ? "heart" : "hearts"} left.`,
+  meat: () => "Meat. One heart back.",
+  rune: (s) => `Runestone found, ${s.runes} of ${s.runesTotal}.`,
+  won: () => "The totem is lit. Level complete.",
+};
+
+/** The last thing worth saying out loud from this frame's events. */
+function announcementFor(state: GameState): string | null {
+  let text: string | null = null;
+  for (const event of state.events) {
+    text = ANNOUNCEMENTS[event.type]?.(state) ?? text;
+  }
+  return text;
+}
+
+function hudFrom(state: GameState): HudState {
+  return {
+    hearts: state.hearts,
+    maxHearts: state.maxHearts,
+    progress: Math.round(levelProgress(state) * 50) / 50,
+    runes: state.runes,
+    runesTotal: state.runesTotal,
+    seconds: Math.floor(state.time),
+    shards: state.shards,
+  };
+}
+
+const sameHud = (a: HudState, b: HudState) =>
+  (Object.keys(a) as (keyof HudState)[]).every((k) => a[k] === b[k]);
+
+/** Whole device pixels per game pixel, so the art stays crisp. */
+function canvasScale(width: number): number {
+  const dpr = window.devicePixelRatio || 1;
+  const devicePixels = Math.max(1, Math.floor((width * dpr) / VIEW_WIDTH));
+  return devicePixels / dpr;
+}
+
+export default function AxeTrailGame() {
+  const controlsId = useId();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef<GameState | null>(null);
+  const artCache = useRef(new Map<string, Art>());
+  const inputRef = useRef(createInput());
+
+  const [screen, setScreen] = useState<Screen>("title");
+  const [levelIndex, setLevelIndex] = useState(0);
+  const [hud, setHud] = useState<HudState>(EMPTY_HUD);
+  const [save, setSave] = useState<SaveData>(EMPTY_SAVE);
+  const [announcement, setAnnouncement] = useState("");
+  const [poster, setPoster] = useState<string | undefined>();
+  const [scale, setScale] = useState(1);
+  const [touch, setTouch] = useState(false);
+  const [result, setResult] = useState<LevelResult | null>(null);
+  const [settings, setSettings] = useState<GameSettings>({
+    extraHearts: false,
+    reduceMotion: false,
+    safePits: false,
+    slow: false,
+  });
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  const level = LEVELS[levelIndex];
+
+  // Saved progress, reduced motion and touch, read once on the client.
+  useEffect(() => {
+    setSave(loadSave());
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setSettings((s) => ({ ...s, reduceMotion: motion.matches }));
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
+    const onTouch = () => setTouch(true);
+    window.addEventListener("touchstart", onTouch, {
+      once: true,
+      passive: true,
+    });
+    return () => window.removeEventListener("touchstart", onTouch);
+  }, []);
+
+  // Fit the canvas to its column in whole device pixels.
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) {
+      return;
+    }
+    const update = () => setScale(canvasScale(frame.clientWidth));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  const artFor = useCallback((index: number): Art => {
+    const biome = LEVELS[index].biome;
+    let art = artCache.current.get(biome);
+    if (!art) {
+      art = createArt(biome);
+      artCache.current.set(biome, art);
+    }
+    return art;
+  }, []);
+
+  const syncHud = useCallback((state: GameState) => {
+    const next = hudFrom(state);
+    setHud((prev) => (sameHud(prev, next) ? prev : next));
+    const canvas = canvasRef.current;
+    if (canvas) {
+      canvas.dataset.playerX = String(Math.round(state.player.x));
+      canvas.dataset.playerY = String(Math.round(state.player.y));
+    }
+  }, []);
+
+  const releaseInput = useCallback(() => {
+    Object.assign(inputRef.current, createInput());
+  }, []);
+
+  const focusStage = useCallback(() => {
+    stageRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const play = useCallback(() => {
+    setScreen("playing");
+    focusStage();
+  }, [focusStage]);
+
+  const pause = useCallback(() => {
+    releaseInput();
+    setScreen((s) => (s === "playing" ? "paused" : s));
+  }, [releaseInput]);
+
+  const startLevel = useCallback(
+    (index: number) => {
+      const current = settingsRef.current;
+      const state = createGame(LEVELS[index], {
+        maxHearts: current.extraHearts ? 5 : 3,
+        safePits: current.safePits,
+      });
+      stateRef.current = state;
+      setLevelIndex(index);
+      releaseInput();
+      syncHud(state);
+      const ctx = canvasRef.current?.getContext("2d");
+      if (ctx) {
+        renderGame(ctx, state, artFor(index), {
+          reduceMotion: current.reduceMotion,
+        });
+      }
+      if (isFirstOfBiome(index)) {
+        setPoster(biomePoster(artFor(index)));
+        setScreen("intro");
+      } else {
+        play();
+      }
+    },
+    [artFor, play, releaseInput, syncHud]
+  );
+
+  const finishLevel = useCallback((state: GameState) => {
+    if (state.status === "gameover") {
+      setScreen("gameover");
+      return;
+    }
+    const record = { runes: state.runes, time: state.time };
+    setResult({
+      runes: state.runes,
+      runesTotal: state.runesTotal,
+      shards: state.shards,
+      time: state.time,
+    });
+    setSave((prev) => {
+      const next = recordWin(
+        prev,
+        levelIndexOf(state),
+        state.level.def.id,
+        record,
+        LEVELS.length
+      );
+      writeSave(next);
+      return next;
+    });
+    setScreen("won");
+  }, []);
+
+  // The loop: fixed steps from requestAnimationFrame, only while playing.
+  useEffect(() => {
+    const state = stateRef.current;
+    const ctx = canvasRef.current?.getContext("2d");
+    if (screen !== "playing" || !state || !ctx) {
+      return;
+    }
+    const art = artFor(levelIndexOf(state));
+    const input = inputRef.current;
+    let last = performance.now();
+    let banked = 0;
+    let lastHudFrame = state.frame;
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const delta = Math.min((now - last) / 1000, MAX_FRAME_DELTA);
+      last = now;
+      const speed = settingsRef.current.slow ? SLOW_SPEED : 1;
+      banked = advanceGame(state, input, banked + delta * speed);
+      const said = announcementFor(state);
+      if (said) {
+        setAnnouncement(said);
+      }
+      const eventful = state.events.length > 0;
+      state.events.length = 0;
+      renderGame(ctx, state, art, {
+        reduceMotion: settingsRef.current.reduceMotion,
+      });
+      if (eventful || state.frame - lastHudFrame >= HUD_EVERY_FRAMES) {
+        lastHudFrame = state.frame;
+        syncHud(state);
+      }
+      if (state.status === "playing") {
+        frameId = requestAnimationFrame(tick);
+      } else {
+        finishLevel(state);
+      }
+    };
+    frameId = requestAnimationFrame(tick);
+
+    const onHidden = () => {
+      if (document.hidden) {
+        pause();
+      }
+    };
+    window.addEventListener("blur", pause);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("blur", pause);
+      document.removeEventListener("visibilitychange", onHidden);
+    };
+  }, [artFor, finishLevel, pause, screen, syncHud]);
+
+  // Menus take focus when they open, so the keyboard can drive them.
+  useEffect(() => {
+    if (screen === "playing") {
+      return;
+    }
+    overlayRef.current
+      ?.querySelector<HTMLElement>("button:not([disabled]), [role=switch]")
+      ?.focus({ preventScroll: true });
+  }, [screen]);
+
+  const togglePause = (event: ReactKeyboardEvent) => {
+    if (screen === "playing") {
+      event.preventDefault();
+      pause();
+    } else if (screen === "paused") {
+      event.preventDefault();
+      play();
+    }
+  };
+
+  const onKey = (event: ReactKeyboardEvent<HTMLDivElement>, down: boolean) => {
+    const action = KEY_ACTIONS[event.code];
+    if (action === "pause") {
+      if (down) {
+        togglePause(event);
+      }
+      return;
+    }
+    if (!action || screen !== "playing") {
+      return;
+    }
+    event.preventDefault();
+    applyAction(inputRef.current, action, down, !event.repeat);
+  };
+
+  const onPad = useCallback((action: PadAction, down: boolean) => {
+    if (action !== "dash") {
+      applyAction(inputRef.current, action, down, true);
+    }
+  }, []);
+
+  const actions: MenuActions = useMemo(
+    () => ({
+      goTo: setScreen,
+      play,
+      retry: () => {
+        const state = stateRef.current;
+        if (state) {
+          retryFromCheckpoint(state);
+          syncHud(state);
+          play();
+        }
+      },
+      setSettings,
+      startLevel,
+    }),
+    [play, startLevel, syncHud]
+  );
+
+  const canvasWidth = VIEW_WIDTH * scale;
+  const canvasHeight = VIEW_HEIGHT * scale;
+  const overlay = screen !== "playing";
+  const inLevel = screen === "playing" || screen === "paused";
+
+  return (
+    <div
+      className="flex flex-col gap-3"
+      data-game="axe-trail"
+      data-level={level.id}
+      data-screen={screen}
+    >
+      <div className={cn("min-h-10", !inLevel && "invisible")}>
+        <Hud
+          hud={hud}
+          levelLabel={`${level.id} ${level.name}`}
+          onPause={pause}
+        />
+      </div>
+
+      <div className="w-full" ref={frameRef}>
+        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the game region reads the keyboard while playing */}
+        <div
+          aria-describedby={controlsId}
+          aria-label="Axe Trail game"
+          aria-roledescription="game"
+          className={cn(
+            "relative mx-auto overflow-hidden border-4 border-foreground bg-[#1a1a2e] outline-none focus-visible:ring-4 focus-visible:ring-ring dark:border-ring",
+            overlay && "min-h-[26rem]"
+          )}
+          onKeyDown={(e) => onKey(e, true)}
+          onKeyUp={(e) => onKey(e, false)}
+          ref={stageRef}
+          role="application"
+          style={{ width: canvasWidth + 8 }}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the game region must take focus to read the keyboard
+          tabIndex={0}
+        >
+          <canvas
+            className="block [image-rendering:pixelated]"
+            data-scene="axe-trail"
+            height={VIEW_HEIGHT}
+            ref={canvasRef}
+            style={{ height: canvasHeight, width: canvasWidth }}
+            width={VIEW_WIDTH}
+          />
+          {overlay ? (
+            <div
+              className="absolute inset-0 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center"
+              ref={overlayRef}
+            >
+              <div className="w-full max-w-lg">
+                <Menus
+                  actions={actions}
+                  level={level}
+                  levelIndex={levelIndex}
+                  poster={poster}
+                  result={result}
+                  save={save}
+                  screen={screen}
+                  settings={settings}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+        {touch && inLevel ? (
+          <div
+            className="mx-auto"
+            style={{ maxWidth: Math.max(canvasWidth, 320) }}
+          >
+            <TouchPads dash={false} onPress={onPad} />
+          </div>
+        ) : null}
+      </div>
+
+      <div className={cn(!inLevel && "invisible")}>
+        <LevelProgress value={hud.progress} />
+      </div>
+      <p className="sr-only" id={controlsId}>
+        Arrow keys or A and D move, Space jumps, X swings the axe, Escape
+        pauses.
+      </p>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
+    </div>
+  );
+}
