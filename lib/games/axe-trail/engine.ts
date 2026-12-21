@@ -7,6 +7,9 @@
 import {
   createEnemy,
   ENEMY_CHARS,
+  enemyChoppable,
+  enemyDrowns,
+  enemyHarms,
   moveEnemy,
 } from "@/lib/games/axe-trail/enemies";
 import {
@@ -483,11 +486,12 @@ function updateEnemies(state: GameState): void {
     e.flash = Math.max(0, e.flash - 1);
     moveEnemy(state, e);
     const lost = e.y > state.level.height * TILE + PIT_MARGIN;
-    if (lost || (e.kind !== "gnats" && inLiquid(state, e))) {
+    if (lost || (enemyDrowns(e) && inLiquid(state, e))) {
       e.alive = false;
       continue;
     }
-    if (!chopEnemy(state, e, hitbox) && overlaps(p, e)) {
+    const chopped = enemyChoppable(e) && chopEnemy(state, e, hitbox);
+    if (!chopped && enemyHarms(e) && overlaps(p, e)) {
       hurtPlayer(state, centerX(e));
     }
   }

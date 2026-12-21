@@ -35,6 +35,7 @@ export interface GameSettings {
   reduceMotion: boolean;
   safePits: boolean;
   slow: boolean;
+  sound: boolean;
 }
 
 export interface LevelResult {
@@ -140,6 +141,7 @@ const SETTING_ROWS: readonly {
   key: keyof GameSettings;
   label: string;
 }[] = [
+  { hint: "Chiptune sound effects, no music.", key: "sound", label: "Sound" },
   {
     hint: "Start each level with 5 hearts.",
     key: "extraHearts",

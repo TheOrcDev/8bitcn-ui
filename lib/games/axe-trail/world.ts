@@ -78,6 +78,7 @@ export function consumePresses(input: GameInput): void {
 export type GameEventType =
   | "checkpoint"
   | "crate"
+  | "crumble"
   | "dash"
   | "gameover"
   | "hit"
@@ -87,6 +88,7 @@ export type GameEventType =
   | "land"
   | "meat"
   | "respawn"
+  | "rock"
   | "rune"
   | "shard"
   | "splash"
@@ -116,7 +118,13 @@ export interface Player extends Box {
   vy: number;
 }
 
-export type EnemyKind = "stumpling" | "thornback" | "frog" | "gnats";
+export type EnemyKind =
+  | "stumpling"
+  | "thornback"
+  | "frog"
+  | "gnats"
+  | "rock"
+  | "bat";
 
 export interface Enemy extends Box {
   alive: boolean;
@@ -130,6 +138,8 @@ export interface Enemy extends Box {
   /** Where it spawned (flyers circle around it). */
   ox: number;
   oy: number;
+  /** What a falling rock or swooping bat is doing (see enemies.ts). */
+  phase: number;
   t: number;
   vx: number;
   vy: number;
@@ -215,15 +225,16 @@ export function emit(
 
 // --- Tiles ------------------------------------------------------------------
 
-const SOLID_TILES = new Set(["#", "C", "H", "x"]);
+const SOLID_TILES = new Set(["#", "C", "H", "x", "m"]);
 const ONE_WAY_TILES = new Set(["=", "_"]);
-const LIQUID_TILES = new Set(["~"]);
+const LIQUID_TILES = new Set(["~", "L"]);
 
 /** Frames a fragile tile holds once stood on, and frames until it returns. */
 export const FRAGILE_TIMING: Readonly<
   Record<string, { hold: number; back: number }>
 > = {
   _: { back: 150, hold: 45 },
+  m: { back: 180, hold: 30 },
 };
 
 export const isSolidTile = (ch: string) => SOLID_TILES.has(ch);
@@ -356,7 +367,7 @@ export function standingOn(state: GameState, body: Box): boolean {
   });
 }
 
-/** True when the lower half of a box is in bog water (or lava, later). */
+/** True when the lower half of a box is in bog water or lava. */
 export function inLiquid(state: GameState, body: Box): boolean {
   let wet = false;
   const feet = {
@@ -384,6 +395,9 @@ export function touchFragile(state: GameState, body: Box): void {
     const key = tileKey(state, tx, ty);
     if (FRAGILE_TIMING[ch] && !state.fragile.has(key)) {
       state.fragile.set(key, { ch, gone: 0, t: 0 });
+      if (ch === "m") {
+        emit(state, "crumble", (tx + 0.5) * TILE, ty * TILE);
+      }
     }
   }
 }

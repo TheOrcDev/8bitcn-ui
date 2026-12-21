@@ -13,8 +13,8 @@ import {
 // hard, but it fails a level with a gap or a ledge nobody can make.
 
 const SOLID = new Set(["#", "C", "H"]);
-const STAND_ON = new Set(["#", "C", "H", "=", "_", "x"]);
-const HAZARD = new Set(["^", "~"]);
+const STAND_ON = new Set(["#", "C", "H", "=", "_", "x", "m"]);
+const HAZARD = new Set(["^", "~", "L"]);
 const DASH_REACH = 5;
 const MAX_RISE = 3;
 const WIDE = /wide/;

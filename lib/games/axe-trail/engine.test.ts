@@ -401,6 +401,85 @@ describe("Axe Trail engine", () => {
     expect(Math.abs(gnats.x - gnats.ox)).toBeLessThanOrEqual(36);
   });
 
+  it("crumbles a ledge sooner than a log sinks", () => {
+    const state = createGame(
+      level(["........", "..P.....", "..mm....", "........", "########"], "ash")
+    );
+    run(state, 12);
+    expect(state.player.grounded).toBe(true);
+    expect(eventTypes(state)).toContain("crumble");
+    run(state, 26);
+    expect(state.tiles[2][2]).toBe(".");
+    expect(state.player.grounded).toBe(false);
+  });
+
+  it("costs a heart and sends you back from lava", () => {
+    const state = createGame(
+      level(["..........", "..P.......", "##LLLLLLL#", "##LLLLLLL#"], "ash")
+    );
+    for (let i = 0; i < 120 && !eventTypes(state).includes("respawn"); i++) {
+      run(state, 1, { right: true });
+    }
+    expect(eventTypes(state)).toContain("splash");
+    expect(state.hearts).toBe(2);
+  });
+
+  it("drops a rock on an orc that stands under it, after a warning", () => {
+    const rows = [
+      "##########",
+      "..r.......",
+      "..........",
+      "..P.......",
+      "##########",
+    ];
+    const state = createGame(level(rows, "ash"));
+    const rock = state.enemies[0];
+    run(state, 20);
+    expect(rock.y).toBe(rock.oy);
+    expect(state.hearts).toBe(3);
+    run(state, 40);
+    expect(state.hearts).toBe(2);
+  });
+
+  it("lets a rock fall harmlessly behind an orc that keeps running", () => {
+    const rows = [
+      "##############",
+      "..r...........",
+      "..............",
+      "..P...........",
+      "##############",
+    ];
+    const state = createGame(level(rows, "ash"));
+    run(state, 90, { right: true });
+    expect(state.hearts).toBe(3);
+    expect(eventTypes(state)).not.toContain("hurt");
+  });
+
+  it("swoops a cinder bat down at the orc", () => {
+    const state = createGame(
+      level(
+        [
+          "..........",
+          "......v...",
+          "..........",
+          "..........",
+          "..P.......",
+          "##########",
+        ],
+        "ash"
+      )
+    );
+    const bat = state.enemies[0];
+    const startX = bat.x;
+    let lowest = bat.y;
+    for (let i = 0; i < 100; i++) {
+      run(state, 1);
+      lowest = Math.max(lowest, bat.y);
+    }
+    expect(lowest).toBeGreaterThan(bat.oy + TILE);
+    expect(bat.x).toBeLessThan(startX);
+  });
+
   it("is deterministic for the same input", () => {
     const script = (state: GameState) => {
       run(state, 20, { right: true });

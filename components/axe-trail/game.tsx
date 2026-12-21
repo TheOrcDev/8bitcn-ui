@@ -19,6 +19,7 @@ import {
   type Screen,
 } from "@/components/axe-trail/menus";
 import { type PadAction, TouchPads } from "@/components/axe-trail/touch-pads";
+import { createSfx, type Sfx } from "@/lib/games/axe-trail/audio";
 import { applyAction, KEY_ACTIONS } from "@/lib/games/axe-trail/controls";
 import {
   advanceGame,
@@ -172,8 +173,10 @@ export default function AxeTrailGame() {
     reduceMotion: false,
     safePits: false,
     slow: false,
+    sound: false,
   });
   const settingsRef = useRef(settings);
+  const sfxRef = useRef<Sfx | null>(null);
   useEffect(() => {
     settingsRef.current = settings;
   }, [settings]);
@@ -334,6 +337,7 @@ export default function AxeTrailGame() {
       if (said) {
         setAnnouncement(said);
       }
+      sfxRef.current?.playEvents(state.events);
       const eventful = state.events.length > 0;
       state.events.length = 0;
       renderGame(ctx, state, art, {
@@ -438,7 +442,14 @@ export default function AxeTrailGame() {
           play();
         }
       },
-      setSettings,
+      setSettings: (update) => {
+        // Runs inside the switch's click, so the browser lets audio start.
+        const next = update(settingsRef.current);
+        sfxRef.current ??= createSfx();
+        sfxRef.current.setEnabled(next.sound);
+        settingsRef.current = next;
+        setSettings(next);
+      },
       startLevel,
     }),
     [play, startLevel, syncHud]

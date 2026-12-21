@@ -4,9 +4,12 @@
 // then each frame is a few hundred drawImage calls. The canvas is scaled up
 // by CSS with `image-rendering: pixelated`, so every pixel stays crisp.
 
+import { ROCK_GONE, ROCK_WARN } from "@/lib/games/axe-trail/enemies";
 import { attackHitbox } from "@/lib/games/axe-trail/engine";
 import { type BiomeId, TILE } from "@/lib/games/axe-trail/levels";
 import {
+  BAT_DOWN,
+  BAT_UP,
   BIOME_PALETTES,
   type BiomePalette,
   FROG,
@@ -14,6 +17,7 @@ import {
   MEAT,
   ORC,
   type OrcFrame,
+  ROCK,
   RUNE,
   SHARD,
   type Sprite,
@@ -238,6 +242,22 @@ function liquidTile(p: BiomePalette, phase: number, surface: boolean): Canvas {
   return canvas;
 }
 
+/** A ledge of loose stone that crumbles soon after it is stood on. */
+function crumbleTile(p: BiomePalette): Canvas {
+  const [canvas, ctx] = makeCanvas(TILE, TILE);
+  rect(ctx, OUTLINE, 0, 0, TILE, 10);
+  rect(ctx, p.dirt, 1, 1, 14, 8);
+  rect(ctx, p.topHighlight, 1, 1, 14, 1);
+  rect(ctx, p.dirtDark, 1, 6, 14, 3);
+  rect(ctx, OUTLINE, 5, 1, 1, 4);
+  rect(ctx, OUTLINE, 6, 5, 1, 2);
+  rect(ctx, OUTLINE, 11, 3, 1, 5);
+  for (let i = 0; i < 4; i++) {
+    rect(ctx, OUTLINE, 2 + i * 4, 10, 2, 1 + (i % 2) * 2);
+  }
+  return canvas;
+}
+
 function crackedTile(p: BiomePalette): Canvas {
   const [canvas, ctx] = makeCanvas(TILE, TILE);
   rect(ctx, p.dirtDark, 0, 0, TILE, TILE);
@@ -350,11 +370,13 @@ function skyLayer(p: BiomePalette): Canvas {
 // --- Art --------------------------------------------------------------------
 
 export interface Art {
+  bat: [Baked, Baked];
   biome: BiomeId;
   checkpoint: { lit: Canvas; unlit: Canvas };
   cracked: Canvas;
   crate: Canvas;
   crateMeat: Canvas;
+  crumble: Canvas;
   far: Canvas;
   frog: [Baked, Baked];
   ground: { inner: Canvas[]; top: Canvas[] };
@@ -364,6 +386,7 @@ export interface Art {
   mid: Canvas;
   orc: Record<OrcFrame, Baked>;
   plank: Canvas;
+  rock: Baked;
   rune: Baked;
   shard: Baked;
   sky: Canvas;
@@ -377,11 +400,13 @@ export function createArt(biome: BiomeId): Art {
   const p: BiomePalette = BIOME_PALETTES[biome];
   const variants = [0, 1, 2, 3];
   return {
+    bat: [bake(BAT_DOWN), bake(BAT_UP)],
     biome,
     checkpoint: { lit: checkpointTile(true), unlit: checkpointTile(false) },
     crate: crateTile(false),
     crateMeat: crateTile(true),
     cracked: crackedTile(p),
+    crumble: crumbleTile(p),
     far: farLayer(biome, p),
     frog: [bake(FROG), bake(FROG_JUMP)],
     liquid: {
@@ -404,6 +429,7 @@ export function createArt(biome: BiomeId): Art {
       swing: bake(ORC.swing),
     },
     plank: plankTile(),
+    rock: bake(ROCK),
     rune: bake(RUNE),
     shard: bake(SHARD),
     sky: skyLayer(p),
@@ -436,12 +462,13 @@ function tileImage(
   ty: number,
   phase: number
 ): Canvas | null {
-  const above = ty > 0 ? state.tiles[ty - 1][tx] : ".";
+  // The top row counts as the inside of a ceiling, not a grassy top.
+  const above = ty > 0 ? state.tiles[ty - 1][tx] : ch;
   if (ch === "#") {
     const set = above === "#" ? art.ground.inner : art.ground.top;
     return set[Math.floor(hash(tx, ty) * 4)];
   }
-  if (ch === "~") {
+  if (ch === "~" || ch === "L") {
     const set = above === ch ? art.liquid.inner : art.liquid.surface;
     return set[(phase + tx) % 2];
   }
@@ -452,14 +479,28 @@ function tileImage(
     H: art.crateMeat,
     "^": art.thorns,
     x: art.cracked,
+    m: art.crumble,
   };
   return simple[ch] ?? null;
 }
 
-/** How far a stood-on log has sunk, in pixels. */
-function sinkOffset(state: GameState, tx: number, ty: number): number {
+/** How far a stood-on log has sunk, or a crumbling ledge shakes, in pixels. */
+function fragileOffset(
+  state: GameState,
+  ch: string,
+  tx: number,
+  ty: number,
+  calm: boolean
+): Point {
   const tile = state.fragile.get(ty * state.level.width + tx);
-  return tile ? Math.floor(tile.t / 8) : 0;
+  if (!tile) {
+    return { x: 0, y: 0 };
+  }
+  if (ch === "_") {
+    return { x: 0, y: Math.floor(tile.t / 8) };
+  }
+  const shake = calm ? 0 : (Math.floor(tile.t / 3) % 2) * 2 - 1;
+  return { x: shake, y: Math.floor(tile.t / 12) };
 }
 
 function drawTiles(
@@ -485,8 +526,12 @@ function drawTiles(
       const ch = state.tiles[ty][tx];
       const img = tileImage(state, art, ch, tx, ty, phase);
       if (img) {
-        const sink = ch === "_" ? sinkOffset(state, tx, ty) : 0;
-        ctx.drawImage(img, tx * TILE - cam.x, ty * TILE - cam.y + sink);
+        const off = fragileOffset(state, ch, tx, ty, calm);
+        ctx.drawImage(
+          img,
+          tx * TILE - cam.x + off.x,
+          ty * TILE - cam.y + off.y
+        );
       }
     }
   }
@@ -523,6 +568,10 @@ function enemySprite(art: Art, e: Enemy, frame: number): Baked | null {
       return art.frog[Math.abs(e.vy) > 1 ? 1 : 0];
     case "thornback":
       return art.thornback;
+    case "rock":
+      return art.rock;
+    case "bat":
+      return art.bat[e.phase === 0 ? 0 : Math.floor(frame / 6) % 2];
     default:
       return null;
   }
@@ -577,7 +626,8 @@ function drawEnemies(
 ): void {
   for (const e of state.enemies) {
     const blinking = e.flash > 0 && !calm && e.flash % 4 < 2;
-    if (!e.alive || blinking) {
+    const regrowing = e.kind === "rock" && e.phase === ROCK_GONE;
+    if (!e.alive || blinking || regrowing) {
       continue;
     }
     const baked = enemySprite(art, e, state.frame);
@@ -586,7 +636,9 @@ function drawEnemies(
       continue;
     }
     const img = e.dir > 0 ? baked.left : baked.right;
-    const x = Math.round(e.x + e.w / 2 - 8 - cam.x);
+    const warning = e.kind === "rock" && e.phase === ROCK_WARN && !calm;
+    const shake = warning ? (Math.floor(e.t / 2) % 2) * 2 - 1 : 0;
+    const x = Math.round(e.x + e.w / 2 - 8 - cam.x) + shake;
     ctx.drawImage(img, x, Math.round(e.y + e.h - 14 - cam.y));
   }
 }

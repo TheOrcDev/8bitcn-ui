@@ -239,6 +239,74 @@ export const FROG_JUMP: Sprite = {
   ],
 };
 
+export const ROCK: Sprite = {
+  pal: { G: "#9a9aa6", g: "#6e6e78", k: "#121212" },
+  rows: [
+    "................",
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kgggGgggggGk..",
+    "..kggggggggggk..",
+    "...kgGgggggGk...",
+    "...kggggggggk...",
+    "....kgggggGk....",
+    "....kggggggk....",
+    ".....kgggGk.....",
+    ".....kggggk.....",
+    "......kggk......",
+    "......kggk......",
+    ".......kk.......",
+    "................",
+    "................",
+  ],
+};
+
+const BAT_PALETTE = { e: "#a8505e", k: "#121212", y: "#ffe14d" };
+
+export const BAT_UP: Sprite = {
+  pal: BAT_PALETTE,
+  rows: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "k..............k",
+    "kek..........kek",
+    "keek..kkkk..keek",
+    ".keekkeeeekkeek.",
+    "..kkeeyeeyeekk..",
+    "....keeeeeek....",
+    ".....kkeekk.....",
+    ".......kk.......",
+    "................",
+    "................",
+  ],
+};
+
+export const BAT_DOWN: Sprite = {
+  pal: BAT_PALETTE,
+  rows: [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "......kkkk......",
+    ".....keeeek.....",
+    "..kkkeyeeyekkk..",
+    ".keeeeeeeeeeeek.",
+    "keek.keeeek.keek",
+    "kk....kkkk....kk",
+    "................",
+    "................",
+  ],
+};
+
 export const SHARD: Sprite = {
   pal: { H: "#fff1a0", k: "#6a2a00", o: "#e8701e", y: "#ffb02e" },
   rows: [

@@ -7,6 +7,7 @@ import { expect, type Page, test } from "@playwright/test";
 const PLAY = "/play";
 // A string only the game chunk contains (the renderer's canvas check).
 const GAME_MARKER = "Axe Trail needs a 2D canvas";
+const BOG_LEVEL = /2-1/;
 
 const game = (page: Page) => page.locator("[data-game=axe-trail]");
 const canvas = (page: Page) => page.locator("canvas[data-scene=axe-trail]");
@@ -111,6 +112,49 @@ test.describe("Axe Trail", () => {
     await expect(
       page.getByRole("switch", { name: "Reduce motion" })
     ).toBeChecked();
+    await context.close();
+  });
+
+  test("Sound starts off and plays effects without errors once on", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(PLAY);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Options" }).click();
+    const sound = page.getByRole("switch", { name: "Sound" });
+    await expect(sound).not.toBeChecked();
+    await sound.click();
+    await expect(sound).toBeChecked();
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "New game" }).click();
+    await page.getByRole("button", { name: "Start 1-1" }).click();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("KeyX");
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+  });
+
+  test("shows the DASH pad from the bog on", async ({ browser }) => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { height: 740, width: 360 },
+    });
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "axe-trail:v1",
+        JSON.stringify({ best: {}, unlocked: 2 })
+      );
+    });
+    await page.goto(PLAY);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Levels" }).click();
+    await page.getByRole("button", { name: BOG_LEVEL }).click();
+    await page.getByRole("button", { name: "Start 2-1" }).click();
+    await expect(page.getByRole("button", { name: "Chop-dash" })).toBeVisible();
     await context.close();
   });
 
