@@ -15,8 +15,8 @@ import { mythicSponsors } from "@/components/sponsors";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { docsMetaDescription } from "@/lib/docs-meta-description";
-import { expandDocSource } from "@/lib/expand-doc-source";
 import { techArticleJsonLd } from "@/lib/json-ld";
+import { pageMarkdown } from "@/lib/page-markdown";
 import { siteConfig } from "@/lib/site";
 import { source } from "@/lib/source";
 import { absoluteUrl } from "@/lib/utils";
@@ -87,7 +87,6 @@ export async function generateMetadata(props: {
   };
 }
 
-const MDX_EXT = /\.mdx$/;
 const SPONSOR_HEART_CELLS =
   "40,104 40,88 184,72 56,72 120,88 104,88 136,88 104,72 136,72 200,88 200,104 56,88 88,88 72,88 184,88 168,88 152,88 120,104 104,104 136,104 56,104 88,104 72,104 184,104 168,104 152,104 104,120 88,120 120,120 72,120 56,120 152,120 136,120 184,120 168,120 104,136 88,136 120,136 72,136 152,136 136,136 168,136 104,152 88,152 120,152 104,168 152,152 136,152 136,168 120,168 120,184 88,56 72,56 168,56 152,56 168,72 152,72 88,72 72,72"
     .split(" ")
@@ -104,9 +103,9 @@ async function CopyPageButton({
   if (!page) {
     return null;
   }
-  const raw = await page.data.getText("raw");
-  const expanded = expandDocSource(raw, page.path.replace(MDX_EXT, ""));
-  return <DocsCopyPage page={expanded} url={absoluteUrl(pageUrl)} />;
+  return (
+    <DocsCopyPage page={await pageMarkdown(page)} url={absoluteUrl(pageUrl)} />
+  );
 }
 
 export default async function Page(props: {

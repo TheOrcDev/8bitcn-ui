@@ -1,9 +1,7 @@
-import { expandDocSource } from "@/lib/expand-doc-source";
+import { pageMarkdown } from "@/lib/page-markdown";
 import { siteConfig } from "@/lib/site";
 import { source } from "@/lib/source";
 import { absoluteUrl } from "@/lib/utils";
-
-const MDX_EXT = /\.mdx$/;
 
 export async function GET() {
   const pages = [...source.getPages()].toSorted((a, b) =>
@@ -12,8 +10,7 @@ export async function GET() {
 
   const sections = await Promise.all(
     pages.map(async (page) => {
-      const raw = await page.data.getText("raw");
-      const expanded = expandDocSource(raw, page.path.replace(MDX_EXT, ""));
+      const expanded = await pageMarkdown(page);
       return `# ${page.data.title}\n\nURL: ${absoluteUrl(page.url)}\n\n${expanded.trim()}`;
     })
   );
