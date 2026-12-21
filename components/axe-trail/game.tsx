@@ -152,18 +152,32 @@ function menuPadStep(
     return;
   }
   // From outside the menu, down goes to the first item and up to the last.
-  const from = at < 0 && step > 0 ? -1 : at;
+  const from = at < 0 && step < 0 ? 0 : at;
   const next = (from + step + items.length) % items.length;
   items[next].focus({ preventScroll: true });
 }
 
-/** True while the player is typing (the site search, say): keys are theirs. */
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
+/** Page controls that answer keys themselves (Space presses a button). */
+const PAGE_CONTROL =
+  "a[href], button, input, select, textarea, summary, [contenteditable], [role=button], [role=checkbox], [role=link], [role=menuitem], [role=option], [role=radio], [role=switch], [role=tab]";
+/** Open popups: every key in them belongs to the popup. */
+const PAGE_POPUP =
+  "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+
+/**
+ * True when a key press belongs to the page, not the game: a shortcut with
+ * Cmd, Ctrl or Alt (Ctrl+K opens the search), or a key on a focused control
+ * or open popup outside the game, such as the HUD Pause button or a dialog.
+ */
+function isPageKey(event: KeyboardEvent, stage: HTMLElement | null): boolean {
+  if (event.metaKey || event.ctrlKey || event.altKey) {
+    return true;
+  }
+  const target = event.target;
+  if (!(target instanceof Element) || stage?.contains(target)) {
     return false;
   }
-  const field = ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName);
-  return field || target.isContentEditable;
+  return target.closest(`${PAGE_CONTROL}, ${PAGE_POPUP}`) !== null;
 }
 
 /** Screens that belong to an open level: the HUD shows and keys are read. */
@@ -460,14 +474,21 @@ export default function AxeTrailGame() {
         setScreen("paused");
       }
     };
-    const onKey = (event: KeyboardEvent) => {
+    // A release always lets go, so a key held into a shortcut or the search
+    // box can't stick; it has no default to block.
+    const onKeyUp = (event: KeyboardEvent) => {
       const action = KEY_ACTIONS[event.code];
-      if (!action || isTyping(event.target)) {
+      if (action && action !== "pause") {
+        applyAction(inputRef.current, action, false, false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const action = KEY_ACTIONS[event.code];
+      if (!action || isPageKey(event, stageRef.current)) {
         return;
       }
-      const down = event.type === "keydown";
       if (action === "pause") {
-        if (down && !event.repeat) {
+        if (!event.repeat) {
           event.preventDefault();
           togglePause();
         }
@@ -477,13 +498,13 @@ export default function AxeTrailGame() {
         return;
       }
       event.preventDefault();
-      applyAction(inputRef.current, action, down, !event.repeat);
+      applyAction(inputRef.current, action, true, !event.repeat);
     };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onKey);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
     return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
     };
   }, [pause, play, screen]);
 

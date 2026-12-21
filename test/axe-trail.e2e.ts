@@ -10,6 +10,7 @@ const GAME_MARKER = "Axe Trail needs a 2D canvas";
 const BOG_LEVEL = /2-1/;
 const BOSS_LEVEL = /4-1/;
 const DOCS_URL = /\/docs/;
+const PAUSE_BUTTON = /^Pause/;
 
 const game = (page: Page) => page.locator("[data-game=axe-trail]");
 const canvas = (page: Page) => page.locator("canvas[data-scene=axe-trail]");
@@ -125,6 +126,42 @@ test.describe("Axe Trail", () => {
     await page.keyboard.up("ArrowRight");
     await page.keyboard.press("Escape");
     await expect(game(page)).toHaveAttribute("data-screen", "paused");
+  });
+
+  test("Ctrl+K opens the site search without a chop-dash", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "axe-trail:v1",
+        JSON.stringify({ best: {}, unlocked: 2 })
+      );
+    });
+    await page.goto(PLAY);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Levels" }).click();
+    await page.getByRole("button", { name: BOG_LEVEL }).click();
+    await page.getByRole("button", { name: "Start 2-1" }).click();
+    await expect(game(page)).toHaveAttribute("data-screen", "playing");
+    // K alone dashes from the bog on; with Ctrl or Cmd it is the search.
+    const before = await playerX(page);
+    await page.keyboard.press("ControlOrMeta+KeyK");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await playerX(page)).toBe(before);
+    // Escape closes the search and leaves the game running.
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(game(page)).toHaveAttribute("data-screen", "playing");
+  });
+
+  test("Space on the focused Pause button pauses, not jumps", async ({
+    page,
+  }) => {
+    await startFirstLevel(page);
+    const y = Number(await canvas(page).getAttribute("data-player-y"));
+    await page.getByRole("button", { name: PAUSE_BUTTON }).focus();
+    await page.keyboard.press("Space");
+    await expect(game(page)).toHaveAttribute("data-screen", "paused");
+    expect(Number(await canvas(page).getAttribute("data-player-y"))).toBe(y);
   });
 
   test("opens Options from the pause menu and goes back to it", async ({
