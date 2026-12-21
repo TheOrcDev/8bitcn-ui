@@ -32,11 +32,7 @@ export const CONTROL_ROWS: readonly ControlRow[] = [
   { action: "Move", keys: ["Arrows", "A", "D"], touch: "Left and right pads" },
   { action: "Jump", keys: ["Space", "Up", "W", "Z"], touch: "JUMP" },
   { action: "Axe", keys: ["X", "J"], touch: "AXE" },
-  {
-    action: "Chop-dash (from the bog on)",
-    keys: ["C", "K", "Shift"],
-    touch: "DASH",
-  },
+  { action: "Dash", keys: ["C", "K", "Shift"], touch: "DASH" },
   { action: "Pause", keys: ["Esc", "P"], touch: "Pause" },
 ];
 

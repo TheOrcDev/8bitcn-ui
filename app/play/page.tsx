@@ -61,9 +61,11 @@ export default function PlayPage() {
           ))}
         </ul>
         <p className="text-muted-foreground text-xs">
-          Three hearts, checkpoints along the way, and assists in Options (extra
-          hearts, a slower game, safe pits, reduced motion). Ember shards give a
-          heart back every 50; every level hides three runestones.
+          The chop-dash opens up in Bog Hollow and breaks cracked walls. Three
+          hearts, checkpoints along the way, and assists in Options (sound,
+          extra hearts, a slower game, safe pits, reduced motion). Ember shards
+          give a heart back every 50; every level hides three runestones. A
+          gamepad works too.
         </p>
       </section>
     </div>

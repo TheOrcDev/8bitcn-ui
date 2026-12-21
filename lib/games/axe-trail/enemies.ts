@@ -251,9 +251,8 @@ const WARDEN_WINDUP_FRAMES = 30;
 const WARDEN_LEAP_VELOCITY = 300;
 const WARDEN_LEAP_SPEED = 150;
 const WARDEN_STUN_FRAMES = 90;
-/** How far it strays from where it slept, so it stays in its arena. */
+/** How far left it strays from where it slept; the level's end wall stops it on the right. */
 const WARDEN_ARENA_LEFT = TILE * 14;
-const WARDEN_ARENA_RIGHT = TILE * 2;
 const WAVE_SPEED = 120;
 const WAVE_FRAMES = 110;
 
@@ -303,8 +302,7 @@ function wardenStep(state: GameState, e: Enemy): void {
   }
   wardenThink(e, dx);
   const move = fall(state, e);
-  const left = e.ox - WARDEN_ARENA_LEFT;
-  e.x = Math.max(left, Math.min(e.ox + WARDEN_ARENA_RIGHT, e.x));
+  e.x = Math.max(e.ox - WARDEN_ARENA_LEFT, e.x);
   if (e.phase === WARDEN_LEAP && move.landed && e.t > 2) {
     e.vx = 0;
     state.shake = 14;
