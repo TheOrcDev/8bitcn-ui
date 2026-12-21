@@ -1,12 +1,21 @@
 // Axe Trail controls: one table for the keyboard handler, the gamepad poll
 // and the how-to-play list on the page.
 
-export type Action = "left" | "right" | "jump" | "attack" | "dash" | "pause";
+export type Action =
+  | "left"
+  | "right"
+  | "jump"
+  | "attack"
+  | "dash"
+  | "down"
+  | "pause";
 
 export const KEY_ACTIONS: Readonly<Record<string, Action>> = {
   ArrowLeft: "left",
   KeyA: "left",
   ArrowRight: "right",
+  // Nothing uses down yet; claiming it keeps the page from scrolling.
+  ArrowDown: "down",
   KeyD: "right",
   Space: "jump",
   ArrowUp: "jump",

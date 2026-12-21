@@ -56,6 +56,8 @@ const SOUNDS: Partial<Record<GameEventType, readonly Tone[]>> = {
 const MASTER_VOLUME = 0.12;
 
 export interface Sfx {
+  /** Releases the AudioContext, when the game goes away. */
+  close(): void;
   /** Plays each kind of event once, however many happened this frame. */
   playEvents(events: readonly GameEvent[]): void;
   /** Turns sound on or off; call it from the click that turns it on. */
@@ -126,6 +128,13 @@ export function createSfx(): Sfx {
   };
 
   return {
+    close() {
+      enabled = false;
+      ctx?.close().catch(() => undefined);
+      ctx = null;
+      out = null;
+      noise = null;
+    },
     playEvents(events) {
       if (!(enabled && ctx && out && noise) || ctx.state !== "running") {
         return;

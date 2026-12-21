@@ -16,16 +16,39 @@ const KEY = "axe-trail:v1";
 
 export const EMPTY_SAVE: SaveData = { best: {}, unlocked: 0 };
 
-export function loadSave(): SaveData {
+const isRecord = (value: unknown): value is LevelRecord =>
+  typeof value === "object" &&
+  value !== null &&
+  Number.isFinite((value as LevelRecord).runes) &&
+  Number.isFinite((value as LevelRecord).time);
+
+/** Keeps only well-formed best times; anything else in storage is dropped. */
+function readBest(value: unknown): Record<string, LevelRecord> {
+  if (typeof value !== "object" || value === null) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(value).filter(([, record]) => isRecord(record))
+  );
+}
+
+/**
+ * Reads saved progress. `unlocked` is clamped to the levels that exist, so
+ * an edited or stale value (say 99) can't point past the last level.
+ */
+export function loadSave(levelCount: number): SaveData {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) {
       return EMPTY_SAVE;
     }
     const parsed = JSON.parse(raw) as Partial<SaveData>;
+    const unlocked = Number.isInteger(parsed.unlocked)
+      ? Number(parsed.unlocked)
+      : 0;
     return {
-      best: typeof parsed.best === "object" && parsed.best ? parsed.best : {},
-      unlocked: Number.isInteger(parsed.unlocked) ? Number(parsed.unlocked) : 0,
+      best: readBest(parsed.best),
+      unlocked: Math.max(0, Math.min(levelCount - 1, unlocked)),
     };
   } catch {
     return EMPTY_SAVE;

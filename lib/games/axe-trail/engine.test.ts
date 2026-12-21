@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createEnemy,
   WARDEN_LEAP,
+  WARDEN_RECOIL,
   WARDEN_SLEEP,
   WARDEN_STUNNED,
   WARDEN_WALK,
@@ -61,6 +63,13 @@ function settle(state: GameState) {
   run(state, 10);
   expect(state.player.grounded).toBe(true);
 }
+
+/** A frog standing on the orc's floor, for contact tests. */
+const bossLessEnemy = (state: GameState) => {
+  const frog = createEnemy(500, "frog", 0, 0);
+  frog.y = state.player.y + state.player.h - frog.h;
+  return frog;
+};
 
 const eventTypes = (state: GameState) => state.events.map((e) => e.type);
 
@@ -320,6 +329,21 @@ describe("Axe Trail engine", () => {
     expect(bog).toBeLessThan(TILE * 6);
   });
 
+  it("still shields the orc on the dash's last frame", () => {
+    const state = createGame(
+      level(["..............", "..P...........", "##############"], "bog")
+    );
+    settle(state);
+    run(state, 1, { dashPressed: true });
+    run(state, 10);
+    expect(state.player.dash).toBe(1);
+    const frog = { ...bossLessEnemy(state), x: state.player.x + 12 };
+    state.enemies.push(frog);
+    run(state, 1);
+    expect(state.hearts).toBe(3);
+    expect(state.player.dash).toBe(0);
+  });
+
   it("dashes once per jump", () => {
     const state = createGame(
       level(["..............", "..P...........", "##############"], "bog")
@@ -518,6 +542,97 @@ describe("Axe Trail engine", () => {
     expect(leapt).toBe(true);
     expect(warden?.phase).toBe(WARDEN_STUNNED);
     expect(waves).toBe(2);
+  });
+
+  it("never hurts the orc on the frames after a hit, even against a wall", () => {
+    // The Warden stands against the level's right edge, the orc overlapping it.
+    const state = createGame(
+      level(["..........", "..........", "G....P..W.", "##########"], "forge")
+    );
+    const warden = bossOf(state);
+    if (!warden) {
+      throw new Error("no Warden in the test level");
+    }
+    settle(state);
+    warden.phase = WARDEN_STUNNED;
+    warden.t = 0;
+    warden.x = state.player.x + 6;
+    run(state, 1, { attackPressed: true });
+    run(state, 4);
+    expect(warden.phase).toBe(WARDEN_RECOIL);
+    for (let i = 0; i < 40; i++) {
+      run(state, 1);
+      expect(eventTypes(state)).not.toContain("hurt");
+    }
+    expect(warden.hp).toBe(2);
+    expect(state.hearts).toBe(3);
+  });
+
+  it("puts the Warden, its shockwaves and the orc's timers back on Retry", () => {
+    const state = createGame(
+      level(
+        [
+          "..................",
+          "..................",
+          "..P.K.......W....G",
+          "##################",
+        ],
+        "forge"
+      )
+    );
+    run(state, 30, { right: true });
+    const warden = bossOf(state);
+    if (!warden) {
+      throw new Error("no Warden in the test level");
+    }
+    warden.hp = 1;
+    warden.phase = WARDEN_STUNNED;
+    state.enemies.push({ ...warden, id: 99, kind: "wave" });
+    Object.assign(state.player, {
+      coyote: 3,
+      dashCooldown: 9,
+      dashUsed: true,
+      jumpBuffer: 4,
+    });
+    state.status = "gameover";
+    retryFromCheckpoint(state);
+    const fresh = bossOf(state);
+    expect(fresh?.hp).toBe(3);
+    expect(fresh?.phase).toBe(WARDEN_SLEEP);
+    expect(state.enemies.some((e) => e.kind === "wave")).toBe(false);
+    expect(state.player).toMatchObject({
+      coyote: 0,
+      dashCooldown: 0,
+      dashUsed: false,
+      grounded: false,
+      jumpBuffer: 0,
+    });
+  });
+
+  it("drops spent shockwaves from the enemy list", () => {
+    const state = createGame(
+      level(["............", "..P.........", "############"], "forge")
+    );
+    const wave = createEnemy(600, "wave", 8, 1);
+    wave.alive = false;
+    state.enemies.push(wave);
+    run(state, 1);
+    expect(state.enemies).not.toContain(wave);
+  });
+
+  it("keeps a swooping bat inside the level", () => {
+    const state = createGame(
+      level(
+        ["v.........", "..........", "..........", ".P........", "##########"],
+        "ash"
+      )
+    );
+    const bat = state.enemies[0];
+    for (let i = 0; i < 200; i++) {
+      run(state, 1);
+      expect(bat.x).toBeGreaterThanOrEqual(0);
+      expect(bat.y).toBeGreaterThanOrEqual(0);
+    }
   });
 
   it("only takes axe hits while stunned, and falls after three", () => {

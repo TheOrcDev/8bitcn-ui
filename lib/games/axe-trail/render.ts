@@ -648,12 +648,26 @@ function enemyHidden(e: Enemy, calm: boolean): boolean {
   return !e.alive || blinking || regrowing;
 }
 
-/** A one-pixel shake for a rock about to drop or a Warden about to leap. */
+/** A rock about to drop or a Warden about to leap. */
+const enemyWarning = (e: Enemy) =>
+  (e.kind === "rock" && e.phase === ROCK_WARN) ||
+  (e.kind === "warden" && e.phase === WARDEN_WINDUP);
+
+/** A one-pixel shake for a warning, when motion is allowed. */
 function enemyShake(e: Enemy, calm: boolean): number {
-  const warning =
-    (e.kind === "rock" && e.phase === ROCK_WARN) ||
-    (e.kind === "warden" && e.phase === WARDEN_WINDUP);
-  return warning && !calm ? (Math.floor(e.t / 2) % 2) * 2 - 1 : 0;
+  return enemyWarning(e) && !calm ? (Math.floor(e.t / 2) % 2) * 2 - 1 : 0;
+}
+
+/**
+ * A still "!" over a warning enemy: the telegraph that stays when reduced
+ * motion turns the shake off. Under a rock it hangs below, over the path.
+ */
+function drawWarning(ctx: Ctx, e: Enemy, cam: Point): void {
+  const x = Math.round(e.x + e.w / 2 - 1 - cam.x);
+  const y = Math.round((e.kind === "rock" ? e.y + e.h + 3 : e.y - 14) - cam.y);
+  rect(ctx, OUTLINE, x - 1, y - 1, 4, 11);
+  rect(ctx, "#ffd060", x, y, 2, 6);
+  rect(ctx, "#ffd060", x, y + 7, 2, 2);
 }
 
 function drawEnemies(
@@ -681,6 +695,9 @@ function drawEnemies(
     const x = Math.round(e.x + e.w / 2 - img.width / 2 - cam.x);
     const y = Math.round(e.y + e.h - (img.height - 2) - cam.y);
     ctx.drawImage(img, x + enemyShake(e, calm), y);
+    if (enemyWarning(e)) {
+      drawWarning(ctx, e, cam);
+    }
   }
 }
 
@@ -696,6 +713,8 @@ function drawPlayer(
   if (flicker && !calm) {
     return;
   }
+  // Reduced motion: no blinking, a steady see-through orc instead.
+  const alpha = calm && p.invuln > 0 ? 0.6 : 1;
   const baked = art.orc[orcFrame(state)];
   const img = p.facing > 0 ? baked.right : baked.left;
   const x = p.facing > 0 ? p.x - 2 : p.x - 8;
@@ -705,7 +724,7 @@ function drawPlayer(
       rect(ctx, "#fff6b0", tx, Math.round(p.y + 4 + i * 3 - cam.y), 4, 1);
     }
   }
-  ctx.globalAlpha = flicker ? 0.5 : 1;
+  ctx.globalAlpha = alpha;
   ctx.drawImage(img, Math.round(x - cam.x), Math.round(p.y + p.h - 19 - cam.y));
   ctx.globalAlpha = 1;
 

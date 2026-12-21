@@ -15,6 +15,7 @@ import {
   isSolidTile,
   MAX_FALL,
   moveBody,
+  overlaps,
   STEP,
   standingOn,
   tileAt,
@@ -216,8 +217,10 @@ function swoop(state: GameState, e: Enemy): void {
   const p = state.player;
   if (e.phase === BAT_SWOOP) {
     const k = Math.min(1, e.t / BAT_SWOOP_FRAMES);
-    e.x = e.ox + e.dir * k * BAT_SWOOP_ACROSS;
-    e.y = e.oy + Math.sin(Math.PI * k) * e.vy;
+    const maxX = state.level.width * TILE - e.w;
+    const maxY = state.level.height * TILE - e.h;
+    e.x = Math.max(0, Math.min(maxX, e.ox + e.dir * k * BAT_SWOOP_ACROSS));
+    e.y = Math.max(0, Math.min(maxY, e.oy + Math.sin(Math.PI * k) * e.vy));
     if (k >= 1) {
       e.ox = e.x;
       setPhase(e, BAT_HANG);
@@ -244,6 +247,8 @@ export const WARDEN_WALK = 1;
 export const WARDEN_WINDUP = 2;
 export const WARDEN_LEAP = 3;
 export const WARDEN_STUNNED = 4;
+/** Knocked back by a hit: harmless until it has backed off the orc. */
+export const WARDEN_RECOIL = 5;
 const WARDEN_WAKE_RANGE = TILE * 11;
 const WARDEN_WALK_SPEED = 30;
 const WARDEN_WALK_FRAMES = 80;
@@ -251,6 +256,8 @@ const WARDEN_WINDUP_FRAMES = 30;
 const WARDEN_LEAP_VELOCITY = 300;
 const WARDEN_LEAP_SPEED = 150;
 const WARDEN_STUN_FRAMES = 90;
+const WARDEN_RECOIL_FRAMES = 30;
+const WARDEN_RECOIL_MAX_FRAMES = 120;
 /** How far left it strays from where it slept; the level's end wall stops it on the right. */
 const WARDEN_ARENA_LEFT = TILE * 14;
 const WAVE_SPEED = 120;
@@ -288,7 +295,20 @@ function wardenThink(e: Enemy, dx: number): void {
     setPhase(e, WARDEN_LEAP);
   } else if (e.phase === WARDEN_STUNNED && e.t >= WARDEN_STUN_FRAMES) {
     setPhase(e, WARDEN_WALK);
+  } else if (e.phase === WARDEN_RECOIL) {
+    e.knock = Math.max(0, e.knock - 1);
+    if (e.knock === 0) {
+      e.vx = 0;
+    }
   }
+}
+
+/** A recoiling Warden walks again once it is clear of the orc. */
+function wardenRecovers(state: GameState, e: Enemy): boolean {
+  const clear = !overlaps(state.player, e);
+  return (
+    (e.t >= WARDEN_RECOIL_FRAMES && clear) || e.t >= WARDEN_RECOIL_MAX_FRAMES
+  );
 }
 
 function wardenStep(state: GameState, e: Enemy): void {
@@ -301,6 +321,9 @@ function wardenStep(state: GameState, e: Enemy): void {
     return;
   }
   wardenThink(e, dx);
+  if (e.phase === WARDEN_RECOIL && wardenRecovers(state, e)) {
+    setPhase(e, WARDEN_WALK);
+  }
   const move = fall(state, e);
   e.x = Math.max(e.ox - WARDEN_ARENA_LEFT, e.x);
   if (e.phase === WARDEN_LEAP && move.landed && e.t > 2) {
@@ -312,9 +335,12 @@ function wardenStep(state: GameState, e: Enemy): void {
   }
 }
 
-/** A hit while stunned knocks the Warden back into its walk. */
+/**
+ * A hit while stunned knocks the Warden back. It stays harmless while it
+ * recoils, so a hit never costs the orc a heart on the next frame.
+ */
 export function wardenHit(e: Enemy): void {
-  setPhase(e, WARDEN_WALK);
+  setPhase(e, WARDEN_RECOIL);
 }
 
 /** Shockwaves roll along the floor until they hit a wall or fade. */
@@ -331,7 +357,7 @@ export const enemyHarms = (e: Enemy) => {
     return e.phase === ROCK_FALL;
   }
   if (e.kind === "warden") {
-    return e.phase !== WARDEN_STUNNED;
+    return e.phase !== WARDEN_STUNNED && e.phase !== WARDEN_RECOIL;
   }
   return true;
 };

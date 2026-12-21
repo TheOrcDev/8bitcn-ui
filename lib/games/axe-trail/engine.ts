@@ -16,6 +16,7 @@ import {
 import {
   hasDash,
   type LevelDef,
+  type ParsedLevel,
   parseLevel,
   TILE,
 } from "@/lib/games/axe-trail/levels";
@@ -104,16 +105,21 @@ function createPlayer(x: number, y: number): Player {
   };
 }
 
+/** Every enemy the level places, fresh. Ids run from 1 in level order. */
+function spawnEnemies(level: ParsedLevel): Enemy[] {
+  return level.entities.map(({ ch, tx, ty }, i) =>
+    createEnemy(i + 1, ENEMY_CHARS[ch], tx, ty)
+  );
+}
+
 export function createGame(
   def: LevelDef,
   options: GameOptions = DEFAULT_OPTIONS
 ): GameState {
   const level = parseLevel(def);
   const start = spawnPoint(level.start.tx, level.start.ty);
-  let nextId = 1;
-  const enemies: Enemy[] = level.entities.map(({ ch, tx, ty }) =>
-    createEnemy(nextId++, ENEMY_CHARS[ch], tx, ty)
-  );
+  const enemies = spawnEnemies(level);
+  let nextId = enemies.length + 1;
   const pickups: Pickup[] = level.pickups.map(({ ch, tx, ty }) => ({
     h: 12,
     id: nextId++,
@@ -233,6 +239,11 @@ function placeAtCheckpoint(state: GameState): void {
   p.vy = 0;
   p.attack = 0;
   p.dash = 0;
+  p.dashCooldown = 0;
+  p.dashUsed = false;
+  p.coyote = 0;
+  p.jumpBuffer = 0;
+  p.grounded = false;
   p.stun = 0;
   p.invuln = HURT_INVULN_FRAMES;
   snapCamera(state);
@@ -332,12 +343,7 @@ function dashPlayer(state: GameState): void {
   const p = state.player;
   p.vx = p.facing * DASH_SPEED;
   p.vy = 0;
-  p.dash -= 1;
-  if (p.dash === 0) {
-    p.vx = p.facing * RUN_SPEED;
-    p.dashCooldown = DASH_COOLDOWN_FRAMES;
-  }
-  const reach = dashHitbox({ ...p, dash: 1 });
+  const reach = dashHitbox(p);
   if (reach) {
     breakTiles(state, reach, true);
   }
@@ -504,6 +510,10 @@ function updateEnemies(state: GameState): void {
       hurtPlayer(state, centerX(e));
     }
   }
+  // Spent shockwaves are dropped; everything else stays for the kill count.
+  if (state.enemies.some((e) => e.kind === "wave" && !e.alive)) {
+    state.enemies = state.enemies.filter((e) => e.alive || e.kind !== "wave");
+  }
 }
 
 // --- Pickups and markers ----------------------------------------------------
@@ -601,7 +611,23 @@ export function stepGame(state: GameState, input: GameInput): void {
   if (state.status === "playing") {
     collect(state);
   }
+  endDashFrame(state.player);
   updateCamera(state);
+}
+
+/**
+ * Counts a chop-dash frame down at the end of the step, so the dash still
+ * protects the orc from enemies and thorns on its last frame.
+ */
+function endDashFrame(p: Player): void {
+  if (p.dash === 0) {
+    return;
+  }
+  p.dash -= 1;
+  if (p.dash === 0) {
+    p.vx = p.facing * RUN_SPEED;
+    p.dashCooldown = DASH_COOLDOWN_FRAMES;
+  }
 }
 
 /**
@@ -625,10 +651,21 @@ export function advanceGame(
 }
 
 /** Game Over's Retry: full hearts, back at the last checkpoint. */
+/**
+ * Game over, then Retry: full hearts at the last checkpoint, every enemy
+ * (the boss too) back where it started, and sunk or crumbled tiles back.
+ */
 export function retryFromCheckpoint(state: GameState): void {
   state.hearts = state.maxHearts;
   state.status = "playing";
   state.shake = 0;
+  state.enemies = spawnEnemies(state.level);
+  for (const [key, tile] of state.fragile) {
+    const tx = key % state.level.width;
+    const ty = Math.floor(key / state.level.width);
+    state.tiles[ty][tx] = tile.ch;
+  }
+  state.fragile.clear();
   placeAtCheckpoint(state);
 }
 

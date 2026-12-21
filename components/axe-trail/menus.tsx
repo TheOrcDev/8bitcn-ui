@@ -27,6 +27,7 @@ export type Screen =
   | "intro"
   | "playing"
   | "paused"
+  | "pauseOptions"
   | "won"
   | "gameover";
 
@@ -162,8 +163,12 @@ const SETTING_ROWS: readonly {
 
 function OptionsCard({
   actions,
+  backTo,
   settings,
-}: Pick<MenusProps, "actions" | "settings">) {
+}: Pick<MenusProps, "actions" | "settings"> & {
+  /** Where Back goes: the title, or the pause menu mid-level. */
+  backTo: Screen;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -198,7 +203,7 @@ function OptionsCard({
             </div>
           );
         })}
-        <Button onClick={() => actions.goTo("title")} variant="ghost">
+        <Button onClick={() => actions.goTo(backTo)} variant="ghost">
           Back
         </Button>
       </CardContent>
@@ -215,7 +220,8 @@ function IntroCard({
     <div className="flex flex-col gap-3">
       <ChapterIntro
         backgroundSrc={poster}
-        className="[&_p]:text-foreground"
+        // The posters are dark skies in every theme: light text reads on all.
+        className="[&_h2]:text-white [&_p]:text-white"
         headingAs="h2"
         height="sm"
         subtitle={BIOME_TAGLINES[level.biome]}
@@ -253,7 +259,7 @@ function EndingCard({
           { id: 2, stats: result.shards, title: "Shards" },
         ]}
       />
-      <p className="text-center text-foreground text-xs">
+      <p className="bg-background px-3 py-2 text-center text-foreground text-xs">
         The clan's fire is home. Thanks for playing Axe Trail.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
@@ -321,22 +327,32 @@ export function Menus(props: MenusProps) {
     case "levels":
       return <LevelsCard {...props} />;
     case "options":
-      return <OptionsCard {...props} />;
+      return <OptionsCard {...props} backTo="title" />;
+    case "pauseOptions":
+      return <OptionsCard {...props} backTo="paused" />;
     case "intro":
       return <IntroCard {...props} />;
     case "paused":
       return (
-        <PauseMenu
-          onSelect={(item) => {
-            if (item === "resume") {
-              actions.play();
-            } else if (item === "restart") {
-              actions.startLevel(levelIndex);
-            } else {
-              actions.goTo("title");
-            }
-          }}
-        />
+        <div className="flex flex-col gap-3">
+          <PauseMenu
+            onSelect={(item) => {
+              if (item === "resume") {
+                actions.play();
+              } else if (item === "restart") {
+                actions.startLevel(levelIndex);
+              } else {
+                actions.goTo("title");
+              }
+            }}
+          />
+          <Button
+            onClick={() => actions.goTo("pauseOptions")}
+            variant="outline"
+          >
+            Options
+          </Button>
+        </div>
       );
     case "gameover":
       return (

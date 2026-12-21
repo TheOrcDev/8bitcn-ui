@@ -9,6 +9,7 @@ const PLAY = "/play";
 const GAME_MARKER = "Axe Trail needs a 2D canvas";
 const BOG_LEVEL = /2-1/;
 const BOSS_LEVEL = /4-1/;
+const DOCS_URL = /\/docs/;
 
 const game = (page: Page) => page.locator("[data-game=axe-trail]");
 const canvas = (page: Page) => page.locator("canvas[data-scene=axe-trail]");
@@ -94,12 +95,78 @@ test.describe("Axe Trail", () => {
     await expect(game(page)).toHaveAttribute("data-screen", "paused");
   });
 
-  test("arrow keys don't scroll the page while playing", async ({ page }) => {
+  test("game keys don't scroll a page that has room to scroll", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 650, width: 1280 });
     await startFirstLevel(page);
+    const room = await page.evaluate(
+      () =>
+        document.documentElement.scrollHeight -
+        window.innerHeight -
+        window.scrollY
+    );
+    expect(room).toBeGreaterThan(40);
     const scroll = await page.evaluate(() => window.scrollY);
-    await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowDown");
+    for (const key of ["ArrowDown", "Space", "ArrowUp"]) {
+      await page.keyboard.press(key);
+    }
     expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  });
+
+  test("keys keep working after a click outside the game", async ({ page }) => {
+    await startFirstLevel(page);
+    await page.getByRole("heading", { name: "How to play" }).click();
+    const before = await playerX(page);
+    await page.keyboard.down("ArrowRight");
+    await expect
+      .poll(() => playerX(page), { timeout: 5000 })
+      .toBeGreaterThan(before + 40);
+    await page.keyboard.up("ArrowRight");
+    await page.keyboard.press("Escape");
+    await expect(game(page)).toHaveAttribute("data-screen", "paused");
+  });
+
+  test("opens Options from the pause menu and goes back to it", async ({
+    page,
+  }) => {
+    await startFirstLevel(page);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Options" }).click();
+    await expect(page.getByRole("switch", { name: "Sound" })).toBeVisible();
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(game(page)).toHaveAttribute("data-screen", "paused");
+    await page.getByRole("button", { name: "RESUME" }).click();
+    await expect(game(page)).toHaveAttribute("data-screen", "playing");
+  });
+
+  test("closes its audio when the player leaves /play", async ({ page }) => {
+    await page.addInitScript(() => {
+      const contexts: AudioContext[] = [];
+      const Real = window.AudioContext;
+      window.AudioContext = class extends Real {
+        constructor(options?: AudioContextOptions) {
+          super(options);
+          contexts.push(this);
+        }
+      };
+      Object.assign(window, { axeTrailContexts: contexts });
+    });
+    await page.goto(PLAY);
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Options" }).click();
+    await page.getByRole("switch", { name: "Sound" }).click();
+    const states = () =>
+      page.evaluate(() =>
+        (
+          (window as unknown as { axeTrailContexts: AudioContext[] })
+            .axeTrailContexts ?? []
+        ).map((c) => c.state)
+      );
+    await expect.poll(states).toEqual(["running"]);
+    await page.getByRole("link", { name: "Docs", exact: true }).first().click();
+    await page.waitForURL(DOCS_URL);
+    await expect.poll(states).toEqual(["closed"]);
   });
 
   test("reduced motion turns on the Reduce motion option", async ({
@@ -156,6 +223,22 @@ test.describe("Axe Trail", () => {
     await page.getByRole("button", { name: BOG_LEVEL }).click();
     await page.getByRole("button", { name: "Start 2-1" }).click();
     await expect(page.getByRole("button", { name: "Chop-dash" })).toBeVisible();
+    // All five pads sit inside the game frame, and nothing scrolls sideways.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBeLessThanOrEqual(360);
+    const frame = await page.getByRole("application").boundingBox();
+    const pads = page.locator("[data-touch-pads] button");
+    await expect(pads).toHaveCount(5);
+    for (const box of await pads.evaluateAll((els) =>
+      els.map((el) => el.getBoundingClientRect().toJSON())
+    )) {
+      expect(box.left).toBeGreaterThanOrEqual((frame?.x ?? 0) - 0.5);
+      expect(box.right).toBeLessThanOrEqual(
+        (frame?.x ?? 0) + (frame?.width ?? 0) + 0.5
+      );
+      expect(box.width).toBeGreaterThanOrEqual(44);
+    }
     await context.close();
   });
 

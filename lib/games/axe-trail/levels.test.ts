@@ -12,7 +12,7 @@ import {
 // when falling). It ignores ceilings, so it can pass a level a player finds
 // hard, but it fails a level with a gap or a ledge nobody can make.
 
-const SOLID = new Set(["#", "C", "H"]);
+const SOLID = new Set(["#", "C", "H", "x", "m"]);
 const STAND_ON = new Set(["#", "C", "H", "=", "_", "x", "m"]);
 const HAZARD = new Set(["^", "~", "L"]);
 const DASH_REACH = 5;

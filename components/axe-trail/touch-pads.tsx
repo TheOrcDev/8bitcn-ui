@@ -42,7 +42,7 @@ function Pad({
   return (
     <button
       aria-label={label}
-      className="retro grid size-14 touch-none select-none place-items-center border-4 border-foreground bg-card text-[10px] text-card-foreground active:translate-y-0.5 active:bg-muted dark:border-ring"
+      className="retro grid aspect-square min-w-0 max-w-14 flex-1 touch-none select-none place-items-center border-4 border-foreground bg-card text-[9px] text-card-foreground active:translate-y-0.5 active:bg-muted dark:border-ring"
       onContextMenu={(event) => event.preventDefault()}
       onLostPointerCapture={up}
       onPointerCancel={up}
@@ -55,14 +55,17 @@ function Pad({
   );
 }
 
-/** On-screen pads for touch: move on the left, actions on the right. */
+/**
+ * On-screen pads for touch: move on the left, actions on the right. Pads are
+ * at most 56 px and shrink together, so all five fit a 320 px game.
+ */
 export function TouchPads({ dash, onPress }: TouchPadsProps) {
   return (
     <div
-      className="flex items-end justify-between gap-4 pt-3"
+      className="flex items-end justify-between gap-3 pt-3"
       data-touch-pads=""
     >
-      <div className="flex gap-3">
+      <div className="flex min-w-0 flex-[2] gap-2">
         <Pad action="left" label="Move left" onPress={onPress}>
           <Arrow />
         </Pad>
@@ -70,7 +73,12 @@ export function TouchPads({ dash, onPress }: TouchPadsProps) {
           <Arrow flip />
         </Pad>
       </div>
-      <div className="flex items-end gap-3">
+      <div
+        className={cn(
+          "flex min-w-0 items-end justify-end gap-2",
+          dash ? "flex-[3]" : "flex-[2]"
+        )}
+      >
         {dash ? (
           <Pad action="dash" label="Chop-dash" onPress={onPress}>
             DASH

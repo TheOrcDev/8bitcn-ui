@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  type KeyboardEvent as ReactKeyboardEvent,
   useCallback,
   useEffect,
   useId,
@@ -149,11 +148,26 @@ function menuPadStep(
   const step =
     Number(justPressed(pad, before, "down")) -
     Number(justPressed(pad, before, "up"));
-  if (step !== 0 && items.length > 0) {
-    const next = (at + step + items.length) % items.length;
-    items[next].focus({ preventScroll: true });
+  if (step === 0 || items.length === 0) {
+    return;
   }
+  // From outside the menu, down goes to the first item and up to the last.
+  const from = at < 0 && step > 0 ? -1 : at;
+  const next = (from + step + items.length) % items.length;
+  items[next].focus({ preventScroll: true });
 }
+
+/** True while the player is typing (the site search, say): keys are theirs. */
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const field = ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName);
+  return field || target.isContentEditable;
+}
+
+/** Screens that belong to an open level: the HUD shows and keys are read. */
+const IN_LEVEL: readonly Screen[] = ["playing", "paused", "pauseOptions"];
 
 /** Whole device pixels per game pixel, so the art stays crisp. */
 function canvasScale(width: number): number {
@@ -200,7 +214,7 @@ export default function AxeTrailGame() {
 
   // Saved progress, reduced motion and touch, read once on the client.
   useEffect(() => {
-    setSave(loadSave());
+    setSave(loadSave(LEVELS.length));
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     setSettings((s) => ({ ...s, reduceMotion: motion.matches }));
     setTouch(window.matchMedia("(pointer: coarse)").matches);
@@ -209,13 +223,26 @@ export default function AxeTrailGame() {
       once: true,
       passive: true,
     });
-    const onPadConnected = () => setGamepad(true);
-    window.addEventListener("gamepadconnected", onPadConnected);
+    // A pad plugged in before the page loaded reports no connect event.
+    const onPads = () => setGamepad(readPad() !== null);
+    onPads();
+    window.addEventListener("gamepadconnected", onPads);
+    window.addEventListener("gamepaddisconnected", onPads);
     return () => {
       window.removeEventListener("touchstart", onTouch);
-      window.removeEventListener("gamepadconnected", onPadConnected);
+      window.removeEventListener("gamepadconnected", onPads);
+      window.removeEventListener("gamepaddisconnected", onPads);
     };
   }, []);
+
+  // Close the audio when the player leaves /play.
+  useEffect(
+    () => () => {
+      sfxRef.current?.close();
+      sfxRef.current = null;
+    },
+    []
+  );
 
   // Fit the canvas to its column in whole device pixels.
   useEffect(() => {
@@ -259,6 +286,8 @@ export default function AxeTrailGame() {
   }, []);
 
   const play = useCallback(() => {
+    // A direction still held on the pad counts again after a pause.
+    padRef.current = { ...padRef.current, left: false, right: false };
     setScreen("playing");
     focusStage();
   }, [focusStage]);
@@ -336,7 +365,7 @@ export default function AxeTrailGame() {
     let frameId = 0;
 
     const tick = (now: number) => {
-      const delta = Math.min((now - last) / 1000, MAX_FRAME_DELTA);
+      const delta = Math.max(0, Math.min((now - last) / 1000, MAX_FRAME_DELTA));
       last = now;
       const pad = readPad() ?? EMPTY_PAD;
       applyPad(input, pad, padRef.current);
@@ -416,30 +445,47 @@ export default function AxeTrailGame() {
       ?.focus({ preventScroll: true });
   }, [screen]);
 
-  const togglePause = (event: ReactKeyboardEvent) => {
-    if (screen === "playing") {
-      event.preventDefault();
-      pause();
-    } else if (screen === "paused") {
-      event.preventDefault();
-      play();
+  // Keys are read at the window while a level is open, so clicking the page
+  // around the game never locks the orc out (and Escape still pauses).
+  useEffect(() => {
+    if (!IN_LEVEL.includes(screen)) {
+      return;
     }
-  };
-
-  const onKey = (event: ReactKeyboardEvent<HTMLDivElement>, down: boolean) => {
-    const action = KEY_ACTIONS[event.code];
-    if (action === "pause") {
-      if (down) {
-        togglePause(event);
+    const togglePause = () => {
+      if (screen === "playing") {
+        pause();
+      } else if (screen === "paused") {
+        play();
+      } else {
+        setScreen("paused");
       }
-      return;
-    }
-    if (!action || screen !== "playing") {
-      return;
-    }
-    event.preventDefault();
-    applyAction(inputRef.current, action, down, !event.repeat);
-  };
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const action = KEY_ACTIONS[event.code];
+      if (!action || isTyping(event.target)) {
+        return;
+      }
+      const down = event.type === "keydown";
+      if (action === "pause") {
+        if (down && !event.repeat) {
+          event.preventDefault();
+          togglePause();
+        }
+        return;
+      }
+      if (screen !== "playing") {
+        return;
+      }
+      event.preventDefault();
+      applyAction(inputRef.current, action, down, !event.repeat);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+    };
+  }, [pause, play, screen]);
 
   const onPad = useCallback((action: PadAction, down: boolean) => {
     applyAction(inputRef.current, action, down, true);
@@ -473,7 +519,7 @@ export default function AxeTrailGame() {
   const canvasWidth = VIEW_WIDTH * scale;
   const canvasHeight = VIEW_HEIGHT * scale;
   const overlay = screen !== "playing";
-  const inLevel = screen === "playing" || screen === "paused";
+  const inLevel = IN_LEVEL.includes(screen);
 
   return (
     <div
@@ -491,7 +537,6 @@ export default function AxeTrailGame() {
       </div>
 
       <div className="w-full" ref={frameRef}>
-        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: the game region reads the keyboard while playing */}
         <div
           aria-describedby={controlsId}
           aria-label="Axe Trail game"
@@ -500,8 +545,6 @@ export default function AxeTrailGame() {
             "relative mx-auto overflow-hidden border-4 border-foreground bg-[#1a1a2e] outline-none focus-visible:ring-4 focus-visible:ring-ring dark:border-ring",
             overlay && "min-h-[26rem]"
           )}
-          onKeyDown={(e) => onKey(e, true)}
-          onKeyUp={(e) => onKey(e, false)}
           ref={stageRef}
           role="application"
           style={{ width: canvasWidth + 8 }}
@@ -537,10 +580,7 @@ export default function AxeTrailGame() {
           ) : null}
         </div>
         {touch && inLevel ? (
-          <div
-            className="mx-auto"
-            style={{ maxWidth: Math.max(canvasWidth, 320) }}
-          >
+          <div className="mx-auto" style={{ maxWidth: canvasWidth + 8 }}>
             <TouchPads dash={hasDash(level.biome)} onPress={onPad} />
           </div>
         ) : null}
