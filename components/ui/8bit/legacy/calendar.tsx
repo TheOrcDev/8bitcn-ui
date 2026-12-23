@@ -47,15 +47,15 @@ function Calendar({ className, classNames, font, ...props }: CalendarProps) {
         )}
         classNames={{
           button_previous: cn(
-            buttonVariants({ variant: "outline" }),
+            buttonVariants({ font: "normal", variant: "outline" }),
             "size-7 bg-transparent p-0 flex items-center justify-center hover:opacity-50 border-2 border-foreground dark:border-ring"
           ),
           button_next: cn(
-            buttonVariants({ variant: "outline" }),
+            buttonVariants({ font: "normal", variant: "outline" }),
             "size-7 bg-transparent p-0 flex items-center justify-center hover:opacity-50 border-2 border-foreground dark:border-ring"
           ),
           day_button: cn(
-            buttonVariants({ variant: "ghost" }),
+            buttonVariants({ font: "normal", variant: "ghost" }),
             "h-10 font-normal aria-selected:opacity-100"
           ),
           day: cn(
