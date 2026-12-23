@@ -13,9 +13,9 @@ export const buttonVariants = cva("", {
       retro: "retro",
     },
     variant: {
-      default: "bg-foreground",
-      destructive: "bg-foreground",
-      outline: "bg-foreground",
+      default: "",
+      destructive: "",
+      outline: "",
       secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
       ghost: "hover:bg-accent hover:text-accent-foreground",
       link: "text-primary underline-offset-4 hover:underline",
@@ -28,6 +28,7 @@ export const buttonVariants = cva("", {
     },
   },
   defaultVariants: {
+    font: "retro",
     variant: "default",
     size: "default",
   },
@@ -89,9 +90,9 @@ function Button({
     <ShadcnButton
       {...props}
       className={cn(
+        buttonVariants({ font, size, variant }),
         "rounded-none active:translate-y-1 transition-transform relative inline-flex items-center justify-center gap-1.5 border-none",
         size === "icon" && "mx-1 my-0",
-        font !== "normal" && "retro",
         pixelBorder && pixelBorderBase,
         pixelBorder && pixelBorderStyles[pixelBorder],
         className
